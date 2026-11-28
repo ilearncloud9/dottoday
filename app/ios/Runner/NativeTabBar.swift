@@ -168,6 +168,15 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
     } else {
       look.configureWithDefaultBackground()
     }
+    // Inactive items #6E6E73 (ED-154: 4.75:1; the system grey is 2.75:1);
+    // the selected one stays teal. iOS 26's glass bar keeps its own (ED-262).
+    for item in [look.stackedLayoutAppearance, look.inlineLayoutAppearance,
+                 look.compactInlineLayoutAppearance] {
+      item.normal.iconColor = tabOff
+      item.normal.titleTextAttributes = [.foregroundColor: tabOff]
+      item.selected.iconColor = teal
+      item.selected.titleTextAttributes = [.foregroundColor: teal]
+    }
     bar.standardAppearance = look
     if #available(iOS 15.0, *) { bar.scrollEdgeAppearance = look }
     bar.layer.cornerCurve = .continuous
@@ -190,6 +199,13 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
         self.styleCompat(bar)
       }
     }
+  }
+
+  /// Inactive tabs (app/lib/core/theme/tokens.dart: tabOff, ED-154).
+  private let tabOff = UIColor { traits in
+    traits.userInterfaceStyle == .dark
+      ? UIColor(red: 0xC7 / 255, green: 0xBE / 255, blue: 0xC4 / 255, alpha: 1)
+      : UIColor(red: 0x6E / 255, green: 0x6E / 255, blue: 0x73 / 255, alpha: 1)
   }
 
   /// The card and secondary roles with Increase Contrast's step

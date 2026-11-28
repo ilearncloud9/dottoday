@@ -94,12 +94,14 @@ final class AlertChoice<T> {
 /// pass): UIAlertController on iPhone and iPad and NSAlert on the Mac
 /// through the alert bridge; Material's on Android and the web, and the
 /// Cupertino copy where the bridge is missing. The chosen value, or null
-/// when dismissed.
+/// when dismissed. [sheet] asks for an action sheet on iPhone (the
+/// iPad and the Mac keep the alert).
 Future<T?> showChoiceAlert<T>(
   BuildContext context, {
   required List<AlertChoice<T>> choices,
   String? title,
   String? message,
+  bool sheet = false,
 }) async {
   if (appleApp(context)) {
     final preferred = choices.indexWhere((c) => c.primary);
@@ -119,6 +121,7 @@ Future<T?> showChoiceAlert<T>(
       ],
       preferred: preferred < 0 ? null : preferred,
       tint: hexOf(DotTheme.of(context).colors.accentText),
+      sheet: sheet,
     );
     if (index != null) return index < 0 ? null : choices[index].value;
   }

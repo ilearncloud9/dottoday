@@ -14,6 +14,7 @@ import 'package:dottoday/domain/recurrence/repeat_rule.dart';
 import 'package:dottoday/domain/suggestions/suggestion_service.dart';
 import 'package:dottoday/domain/thinking/thinking_proposals.dart';
 import 'package:dottoday/domain/time/clock_time.dart';
+import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/create/create_task_pickers.dart';
 import 'package:dottoday/features/task_editor/add/state/add_flow.dart';
 import 'package:dottoday/features/task_editor/add/widgets/add_learned_lines.dart';
@@ -303,6 +304,7 @@ class _CreateTaskFormState extends ConsumerState<CreateTaskForm> {
                     today: state.draft.today,
                   ),
                 );
+            AddDraftGuard.leave(context);
             unawaited(Navigator.of(context).maybePop());
           },
         ),

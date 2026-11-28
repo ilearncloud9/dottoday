@@ -93,6 +93,33 @@ void main() {
     expect(892 - add.bottom, 32);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  // The handoff's G3-6 insets: gesture navigation reports side back-gesture
+  // insets and a ~24 handle inset; 3-button navigation a taller inset only.
+  for (final (name, bottom, sides, toolbar) in [
+    ('gesture navigation: 24 from the edge', 24.0, 30.0, 24.0),
+    ('3-button navigation: 16 above the system bar', 48.0, 0.0, 64.0),
+  ]) {
+    testWidgets('Android toolbar, $name', (tester) async {
+      await _size(tester, 412, 892);
+      tester.view
+        ..padding = FakeViewPadding(bottom: bottom)
+        ..viewPadding = FakeViewPadding(bottom: bottom)
+        ..systemGestureInsets = FakeViewPadding(left: sides, right: sides);
+      await tester.pumpWidget(_shell());
+      final bar = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(MaterialBarShell),
+              matching: find.byType(PositionedDirectional),
+            )
+            .first,
+      );
+      expect(892 - bar.bottom, toolbar);
+      final add = tester.getRect(find.byTooltip('Add a task'));
+      expect(add.center.dy, closeTo(bar.center.dy, 0.01));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  }
+
   testWidgets('medium on Android and the web: the rail, its menu opens the '
       'drawer with every place (E-R2-1)', (tester) async {
     await _size(tester, 700);

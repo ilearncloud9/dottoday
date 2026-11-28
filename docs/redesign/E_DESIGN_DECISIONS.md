@@ -6182,6 +6182,28 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 
 ---
 
+### ED-504 · M21.1 part 1: the handoff triaged, two owner answers, and the fix round
+- **Date:** 2026-11-28. **Owner:** "Go"; triage page (https://claude.ai/artifact/H7DYChber8duhEVAtqPS1G): "yes go with the recommended, but make sure to check the current app"; proposal with live captures (https://claude.ai/artifact/1MAY1pty7tEQ3kjnxYb5e5): "approved 3-11, the 1-2 stays as built"; review page (https://claude.ai/artifact/TZiCuQoVp4674zWSfxmD26). **Approved 2026-11-28: "Approve".**
+- **Triage:** every unticked handoff box (121 lines) checked against the code and tests: `M21_QA_LEDGER.md` lists each with its group and evidence, and records every run. 29 boxes ticked (tests, this round's runs, superseded decisions).
+- **Owner decisions:**
+  - **The phones' + stay as built (departure from ED-091 / G2-8):** no Task · Brain dump · Routine menu on Android's +, no hold menu on the iPhone's +. Brain dump and Routine stay one tap away in Create task's tabs; tablets keep their menus (ED-396). Handoff boxes struck.
+  - **The app opens on Today (Now in Less) after a relaunch:** no tab restore. Deep links still open where they point. The handoff's restore lines are closed with this reason.
+  - **Typed text in Add is never thrown away silently:** with a title typed, Cancel, ✕, Back, Esc or a tap outside ask "Discard this task?" (iPhone: Apple's action sheet; Android and the web: the Material dialog; Mac: NSAlert), buttons in ink (ED-336). A drag down closes Flutter's sheets without a question, so its text is kept in memory for the next Add. A save, Accept, More or a hand-off to Brain dump neither asks nor keeps (`AddDraftGuard`).
+- **Built (approved designs that had no code):**
+  - iPhone on iOS 16–25: inactive tabs #6E6E73 (dark #C7BEC4) through the native bar's unselected appearance (ED-154; iOS 26 left to iOS, ED-262).
+  - Android's toolbar: 24 from the screen edge with gesture navigation, 16 above the system bar with 3-button navigation (handoff G3-6); the + stays centred on it; toasts and content follow.
+  - ⌘K: "+15 min" with "Need More Time" beside it, and "Need More Time…" opening its items in the palette; Esc steps back (ED-163). No new shortcut.
+  - Mobile web: the bar and "+ Add" step aside while the on-screen keyboard is up (ED-172).
+  - Web first paint: color-scheme and the ground (#FBF7F1 / #171416) in index.html, and the theme picked in the app kept in the browser for a same-origin `theme_boot.js` (the CSP allows no inline script); theme-color unchanged until M22.4.
+  - The dark thread on the Mac and web Day canvas #7B7279 (ED-179) through a `RaisedSurface` scope; the ground keeps #6B6369; dark sheets are the ground colour.
+  - Tests: the named colours' ahead rings and amber's ink tick; docking at 100 / 130 / 200 %; switching theme with Create task open.
+- **Runs:** iPhone 16 Pro simulator (iOS 18.6), Android emulator (API 37), the Mac app and Chromium, before and after (`M21_QA_LEDGER.md`).
+- **Checks:** analyze clean, format; full suite 8,720 passed, only the 5 Supabase setups failed (Docker off); 20 dark expanded goldens updated (the thread only).
+- **Not checked:** the mobile web keyboard in a real phone browser; iOS 16 and 17; a real iPhone.
+- **Open findings:** the Mac sidebar icons with a dark custom App colour; an error inside flutter_local_notifications when Android restarts the app on a navigation-mode change.
+
+---
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

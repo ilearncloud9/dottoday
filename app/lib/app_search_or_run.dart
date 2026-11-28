@@ -41,7 +41,7 @@ void openSearchOrRun(
   unawaited(
     showSearchOrRun(
       context,
-      commands: paletteCommands(menus, web: web),
+      commands: paletteCommands(menus, web: web, submenu: l10n.paletteSubmenu),
       placeholder: minimal
           ? l10n.settingsEverythingElse
           : l10n.workspaceSearchOrRun,
@@ -51,20 +51,44 @@ void openSearchOrRun(
 
 /// The palette's commands from [menus], in menu order: no Edit items a
 /// text field needs (Undo, Redo, Delete), one row per name, the Mac's
-/// key caps (the web's single keys are in its shortcut list).
+/// key caps (the web's single keys are in its shortcut list). A submenu is
+/// one row named by [submenu] ("Need more time…") that lists its items,
+/// and a child marked [MenuCommand.palette] is also a row of its own
+/// ("+15 min", ED-163).
 @visibleForTesting
-List<PaletteCommand> paletteCommands(List<AppMenu> menus, {required bool web}) {
+List<PaletteCommand> paletteCommands(
+  List<AppMenu> menus, {
+  required bool web,
+  required String Function(String label) submenu,
+}) {
   final seen = <String>{};
+  PaletteCommand row(MenuCommand c, {String? detail}) => PaletteCommand(
+    c.label,
+    c.onSelected!,
+    keys: web || c.key == null ? null : _keys(c),
+    detail: detail,
+  );
   return [
     for (final m in menus)
       for (final g in m.groups)
         for (final c in g)
-          if (!c.textEdit && c.onSelected != null && seen.add(c.label))
-            PaletteCommand(
-              c.label,
-              c.onSelected!,
-              keys: web || c.key == null ? null : _keys(c),
-            ),
+          if (c.textEdit)
+            ...const <PaletteCommand>[]
+          else if (c.children.isNotEmpty) ...[
+            for (final child in c.children)
+              if (child.palette && child.onSelected != null)
+                row(child, detail: c.label),
+            if (seen.add(c.label))
+              PaletteCommand(
+                submenu(c.label),
+                () {},
+                children: [
+                  for (final child in c.children)
+                    if (child.onSelected != null) row(child),
+                ],
+              ),
+          ] else if (c.onSelected != null && seen.add(c.label))
+            row(c),
   ];
 }
 

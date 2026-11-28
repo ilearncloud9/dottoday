@@ -109,6 +109,30 @@ void main() {
     );
   });
 
+  // ED-168 M, handoff § G4-2: both sides of the line at 100, 130 and 200 %
+  // text; 130 % still needs 480, only above it 600.
+  for (final (scale, min) in [
+    (1.0, AppLayout.todayMin),
+    (1.3, AppLayout.todayMin),
+    (2.0, AppLayout.todayMinLarge),
+  ]) {
+    testWidgets('at ${(scale * 100).round()} % text it docks with exactly '
+        '$min beside the panel, not one less', (tester) async {
+      final edge = min + DotSize.sidePanel + DotSpace.hairline;
+      final (at, under) = await _read(
+        tester,
+        const Size(1600, 900),
+        (c) => (
+          AppLayout.docks(c, available: edge),
+          AppLayout.docks(c, available: edge - 1),
+        ),
+        scale: scale,
+      );
+      expect(at, isTrue);
+      expect(under, isFalse);
+    });
+  }
+
   testWidgets('a short window never docks (H1)', (tester) async {
     bool docks(BuildContext c) => AppLayout.docks(c, available: 1280);
     expect(await _read(tester, const Size(1280, 460), docks), isFalse);

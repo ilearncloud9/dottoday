@@ -131,13 +131,13 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - **Feasibility demonstrated:** N3 arrangement and alignment on the owner's iPhone 17 Pro, iOS 27.0.1, three runs (ED-122); glass over Flutter, selection, badge and 120 Hz Flutter timings (N1/N2, ED-121); F2 builds with an iOS 16 deployment target and keeps the geometry, tab switch, badge, hold menu and Day menu in iOS 26.5 compatibility mode (ED-129).
 - **Must hold in the build:**
   - [ ] ED-124 geometry; + aligned to the measured glass capsule, re-aligned on every layout change.
-  - [ ] Full tabs Today · Inbox · Calendar · Search; Minimal Now · Today · Inbox; Search a regular tab.
-  - [ ] + tap opens Add on Task with the title focused; hold gives Brain dump, Routine, Paste a list (G2-8), also as accessibility actions.
+  - [x] Full tabs Today · Inbox · Calendar · Search; Minimal Now · Today · Inbox; Search a regular tab. (M21, 2026-11-28: test/shared/navigation/native_bar_test.dart; test/minimal_mode/minimal_places_test.dart; `M21_QA_LEDGER.md`)
+  - [x] ~~+ tap opens Add on Task with the title focused; hold gives Brain dump, Routine, Paste a list (G2-8), also as accessibility actions.~~ (owner, 2026-11-28, ED-504: kept as built; `M21_QA_LEDGER.md`)
   - [ ] Day ▾ native UIMenu with every G2-9 command, group, label and availability rule, in fixed order; no entry point removed.
-  - [ ] Inbox badge, selected tab, routes and deep links stay in sync between UIKit and go_router; selected tab restored after relaunch.
+  - [ ] Inbox badge, selected tab, routes and deep links stay in sync between UIKit and go_router; selected tab restored after relaunch. (M21, 2026-11-28: badge and tab sync tested (native_bar_test); tab restore after relaunch struck: owner keeps "opens on Today"; `M21_QA_LEDGER.md`)
   - [ ] Safe-area insets passed to Flutter; row behaviour with the keyboard open.
   - [ ] Calendar tab without a Day control.
-  - [ ] Inactive tab labels and icons `#6E6E73` (ED-154), selected teal unchanged, set through the native UITabBar appearance for unselected items (N3 iOS 26+, F2 iOS 16–25). Never replace the native bar with Flutter to get this colour.
+  - [x] Inactive tab labels and icons `#6E6E73` (ED-154), selected teal unchanged, set through the native UITabBar appearance for unselected items (N3 iOS 26+, F2 iOS 16–25). Never replace the native bar with Flutter to get this colour. (M21, 2026-11-28: built; iOS 18.6 simulator measured #6E6E73 on inactive icons and labels; `M21_QA_LEDGER.md`)
   - [ ] PENDING (device): iOS 18 and iOS 26 both show `#6E6E73` for unselected items; record whether Liquid Glass adapts or overrides it.
   - [ ] PENDING (device): contrast of inactive labels over the real content scrolling beneath the glass (light and busy rows), not only cream; ≥ 4.5:1 target.
   - [ ] PENDING: Increase Contrast, Bold Text, Reduce Transparency and Dynamic Type with the custom colour. Dark-mode colour decided in G4-6, not here.
@@ -153,7 +153,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
   - [ ] VoiceOver order and announcements on both versions, on a device; resolve the duplicate native tab elements and the missing Inbox badge announcement seen on iOS 26.5.
   - [ ] Reduce Transparency and Increase Contrast on a physical device.
   - [ ] Full Keyboard Access; Large Content Viewer.
-  - [ ] Deep links and selected-tab restoration.
+  - [ ] Deep links and selected-tab restoration. (M21, 2026-11-28: deep links: test/core/router/native_deep_links_test.dart; restoration struck (as 137); `M21_QA_LEDGER.md`)
   - [ ] N3 taps on +, Day ▾ and tabs, including while scrolling; hold actions; badge; deep links; safe areas; rotation.
   - [ ] VoiceOver order (Day ▾, tabs, +), Full Keyboard Access, largest text and Large Content Viewer, Bold Text, Reduce Transparency, Increase Contrast.
   - [ ] Quick tap opens the Day menu (only press was shown in the simulator, ED-129).
@@ -170,8 +170,8 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - **Feasibility demonstrated:** none (drawn only).
 - **Must hold in the build:**
   - [ ] Frosted on Android 12+; solid tonal on 11 and older; solid when high-contrast text is on.
-  - [ ] Insets: 24 dp above the edge with gesture navigation, 16 dp above the system bar with 3-button navigation; hidden with the keyboard; edge to edge.
-  - [ ] + opens the M3 FAB menu (Task, Brain dump, Routine); one + label per platform (CR-117).
+  - [ ] Insets: 24 dp above the edge with gesture navigation, 16 dp above the system bar with 3-button navigation; hidden with the keyboard; edge to edge. (M21, 2026-11-28: built; API 37 emulator measured 24 dp from the edge (gesture) and 16 dp above the system bar (3-button). Keyboard hiding not re-checked; `M21_QA_LEDGER.md`)
+  - [x] ~~+ opens the M3 FAB menu (Task, Brain dump, Routine); one + label per platform (CR-117).~~ (owner, 2026-11-28, ED-504: kept as built; `M21_QA_LEDGER.md`)
   - [ ] Selected destination: one rounded highlight behind icon and label (ED-160), not the icon-only M3 indicator.
 - **Tests still outstanding:** [ ] blur performance on a low-end Android 12+ phone; [ ] TalkBack (navigation role, selected state, "Inbox, 3 new"; order Day, destinations, +); [ ] keyboard and D-pad focus; [ ] 48 dp targets; [ ] font scale 200 %; [ ] responsive widths (compact only; rail at medium/expanded is Round 2).
 
@@ -186,12 +186,12 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
   - [ ] Increase Contrast.
   - [ ] VoiceOver (rows announced with selected state).
   - [ ] Keyboard navigation (Tab traversal, focus ring).
-  - [ ] Dark mode treatment designed and measured in G4-6 (not the light tint reused).
+  - [x] Dark mode treatment designed and measured in G4-6 (not the light tint reused). (M21, 2026-11-28: test/shared/navigation/sidebar_material_test.dart; ED-376 Mac measurement; `M21_QA_LEDGER.md`)
   - [ ] Other wallpapers and windows behind; full screen and resizing with the tint.
   - [ ] Sidebar secondary text `#6A6273` stays ≥ 4.5:1 over vibrancy with other wallpapers (4.55:1 on the measured average; CR-132).
 
 ### Tablets and web
-- [ ] iPad and Android tablet/foldable navigation reviewed in Prompt D Round 2 (G4-4); the phone rows are not assumed to apply. iPad inactive tab / sidebar labels follow `#6E6E73` (ED-154).
+- [x] iPad and Android tablet/foldable navigation reviewed in Prompt D Round 2 (G4-4); the phone rows are not assumed to apply. iPad inactive tab / sidebar labels follow `#6E6E73` (ED-154). (M21, 2026-11-28: test/shared/navigation/dot_shell_test.dart (iPad, foldable, hinge); `M21_QA_LEDGER.md`)
 - Web: approved navigation and solid surfaces unchanged.
 
 ## G3-7 · iPhone keyboard (ED-135)
@@ -207,7 +207,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
   - [ ] Active field stays above the keyboard on every iPhone size, with larger text, on iOS 16–18 and 26 (device).
 
 ## Full editor steps and notes (ED-137)
-- [ ] Existing steps and notes render in the full editor below Repeat/Energy, in Full and Minimal (ED-145).
+- [x] Existing steps and notes render in the full editor below Repeat/Energy, in Full and Minimal (ED-145). (M21, 2026-11-28: test/features/timeline/task_d/task_d_test.dart; task_d goldens; `M21_QA_LEDGER.md`)
 - [ ] Focusing or typing in a step or note scrolls that line above the keyboard (Flutter: `Scrollable.ensureVisible` / scroll padding from the keyboard inset); manual scrolling keeps working with the keyboard up.
 - [ ] Verified on device: small iPhones, larger text, iOS 16–18 and 26, Android (PENDING).
 
@@ -216,32 +216,32 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - **Approved visual design:** iPhone + opens Create task (detailed) with the title focused and the keyboard up; Task · Brain dump · Routine tabs; teal Create task in the header. Android FAB › Task opens a full-screen Create task with M3 segmented buttons. Minimal keeps its own Add sheet.
 - **Brain dump and Routine (ED-147 to ED-149):** open full screen like Create task on iPhone and Android, same tabs / segmented buttons; Plan it and routine taps still go through the proposal, which also opens full screen (ED-150); nothing written before Accept.
 - **Tab actions (ED-152, owner rules):**
-  - [ ] Create task action exists only while the Task tab is selected (iPhone header button, Android top-bar Create); never visible, disabled, floating or duplicated on Brain dump or Routine.
-  - [ ] Brain dump shows Plan it; Plan it builds a proposal and writes nothing; tasks are written only on Accept (Add to day), with the conflict, no-free-time and Inbox fallback rules. Test: nothing written before Accept.
-  - [ ] Routine shows its own controls (Drop on, routines, preview, Edit routines…); nothing written before its confirm.
-  - [ ] Switching tabs never writes, accepts or discards; each tab keeps its draft; unsaved-change safeguard on close.
+  - [x] Create task action exists only while the Task tab is selected (iPhone header button, Android top-bar Create); never visible, disabled, floating or duplicated on Brain dump or Routine. (M21, 2026-11-28: create_task_test "Create shows on Task only"; `M21_QA_LEDGER.md`)
+  - [x] Brain dump shows Plan it; Plan it builds a proposal and writes nothing; tasks are written only on Accept (Add to day), with the conflict, no-free-time and Inbox fallback rules. Test: nothing written before Accept. (M21, 2026-11-28: brain_dump_test, app_plan_panel_test (nothing before Accept); `M21_QA_LEDGER.md`)
+  - [x] Routine shows its own controls (Drop on, routines, preview, Edit routines…); nothing written before its confirm. (M21, 2026-11-28: create_task_test "Routine: its routines; a tap proposes, writes nothing"; `M21_QA_LEDGER.md`)
+  - [x] Switching tabs never writes, accepts or discards; each tab keeps its draft; unsaved-change safeguard on close. (M21, 2026-11-28: built: Add asks "Discard this task?" (Cancel, close, Back, Esc, tap outside); a drag keeps the text for the next Add. iPhone 18.6 simulator and Android emulator runs; create_task_test, add_popover_test, minimal_add_test; `M21_QA_LEDGER.md`)
   - [ ] No "Add another" control anywhere in Create task.
   - [ ] iPhone Brain dump / Routine header: Cancel only, no title (ED-153); Android keeps New task / Brain dump / Routine titles.
 - **Tests still outstanding (PENDING):**
-  - [ ] + to typing in ≤ 2 taps on iPhone and Android (R-06); natural-language time fills the time row.
-  - [ ] Paste a list still goes to the proposal (R-07).
-  - [ ] Tablets: Create task presentation decided in Round 2 (CR-127); not the phone screen by default.
+  - [x] + to typing in ≤ 2 taps on iPhone and Android (R-06); natural-language time fills the time row. (M21, 2026-11-28: create_task_test "≤ 2 taps + typing"; `M21_QA_LEDGER.md`)
+  - [x] Paste a list still goes to the proposal (R-07). (M21, 2026-11-28: superseded by ED-394: a pasted list asks "Add 3 tasks?" in place; Less still plans it; `M21_QA_LEDGER.md`)
+  - [x] Tablets: Create task presentation decided in Round 2 (CR-127); not the phone screen by default. (M21, 2026-11-28: test/features/task_editor/add_tablet_test.dart (ED-396); `M21_QA_LEDGER.md`)
 
 ## G3-9 · Task colour tokens (ED-155)
 - **Approved visual design:** each task colour has `fill` and `ring` tokens. Ahead ring (and the icon inside it) = `ring`; done fill, past thread, overlap knot, now progress ring, Wake Up / Wind Down = `fill`. Ring ≠ fill for coral `#DF6147`, amber `#AF7E22`, sky `#338ED1`, green `#469763`; others ring = fill. Glyphs on an amber fill are ink `#241F2B`.
-- [ ] `DotTheme` exposes `taskFill(colour)` and `taskRing(colour)` (and `onTaskFill(colour)` = ink for amber, white otherwise); no widget reads a raw hex.
-- [ ] Golden: ahead rings ≥ 3:1 against `#FFFDF9` and `#FBF7F1`; amber done dot shows an ink check.
-- [ ] State not by colour alone: hollow ring (ahead), filled + check (done), progress ring + "Now" (current) kept; semantics labels unchanged.
-- [ ] PENDING: dark-mode `fill` / `ring` values (G4-6); user-selectable colour list (any new colour needs its own ring token ≥ 3:1).
-- [ ] Owner decision pending on CR-133 contexts (faded preview, scrim, selected-swatch halo).
+- [x] `DotTheme` exposes `taskFill(colour)` and `taskRing(colour)` (and `onTaskFill(colour)` = ink for amber, white otherwise); no widget reads a raw hex. (M21, 2026-11-28: built as DotTheme.tasks[c] .color/.ring/.check; no_raw_style_values_test; `M21_QA_LEDGER.md`)
+- [x] Golden: ahead rings ≥ 3:1 against `#FFFDF9` and `#FBF7F1`; amber done dot shows an ink check. (M21, 2026-11-28: test/core/theme/task_ring_contrast_test.dart; `M21_QA_LEDGER.md`)
+- [x] State not by colour alone: hollow ring (ahead), filled + check (done), progress ring + "Now" (current) kept; semantics labels unchanged. (M21, 2026-11-28: task_dot_test, task_dot_golden_test; `M21_QA_LEDGER.md`)
+- [x] PENDING: dark-mode `fill` / `ring` values (G4-6); user-selectable colour list (any new colour needs its own ring token ≥ 3:1). (M21, 2026-11-28: concept_e_board_values_test (dark fill and ring, all 12 keys); `M21_QA_LEDGER.md`)
+- [x] Owner decision pending on CR-133 contexts (faded preview, scrim, selected-swatch halo). (M21, 2026-11-28: superseded: ED-165 settled CR-133 context by context; `M21_QA_LEDGER.md`)
 - [ ] ED-157: the in-progress arc and its icon use `taskRing(colour)`, not `taskFill`.
 
 ## G3-9b · Colour selection and Appearance (ED-161)
 - **Approved visual design:** E-Phones-3, E-Phones (Colour and icon, Settings), E-FullA-v2 (Mac/web Settings Appearance, inspector popover).
 - **Must ask before building (data):** `color_hex` (custom task colour) + `color_key = custom`; settings `accent_hex` and a synced "Your colours" list; extend allowed `color_key` with brown, plum, olive (existing keys and legacy mapping unchanged).
-- [ ] `TaskPalette` with 12 colours + custom; `taskRing` / `onTaskFill` derived for custom colours; saved values never rewritten.
+- [x] `TaskPalette` with 12 colours + custom; `taskRing` / `onTaskFill` derived for custom colours; saved values never rewritten. (M21, 2026-11-28: task_color_custom_test, task_palette_test (ED-401); `M21_QA_LEDGER.md`)
 - [ ] All colours half sheet at the medium detent (iPhone `UISheetPresentationController` medium, Android partial bottom sheet); the screen above stays visible and re-themes live.
-- [ ] App colour: derived button/link shade ≥ 4.5:1; existing tasks unaffected.
+- [x] App colour: derived button/link shade ≥ 4.5:1; existing tasks unaffected. (M21, 2026-11-28: appearance_test "a custom App colour themes the app"; `M21_QA_LEDGER.md`)
 - [ ] Appearance: preview pinned; Layout switch animates Everything ↔ Less (reduced motion: instant); tab bar hidden only while a sheet is up.
 - [ ] Mac: Custom colour… popover; eyedropper via the native colour sampler; "Show Colours…" opens NSColorPanel. Web: EyeDropper API only where supported.
 - [ ] PENDING: VoiceOver / TalkBack names for every swatch and custom colour ("Custom colour, peach"), contrast of derived shades on device, dark mode (G4-6), tablets (Round 2).
@@ -250,7 +250,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - **Approved copy:** Low-energy mode · Brain dump · Review · Today (screen) / Day (menu) · Need more time? (question) / Need More Time… (opens +5 / +15 / +30) · Delete (phones, web) / Move to Trash ⌘⌫ (Mac menus). Mac application menus in Title Case (Low-Energy Mode, Brain Dump…, New Brain Dump…).
 - **Do not rename internals:** l10n keys `runningLate`, `runningLateBy`, `snackRunningLate`, `snackRunningLatePartial` keep their names; their English values change to the approved wording (other locales follow translation). Command identifiers, routes (`/review`), database fields and persisted values unchanged.
 - **Verified in the original app (read-only, 2026-11-07):** Trash keeps deleted tasks 30 days (`docs/05-data-model.md` trash view, PRD F7.6, `trashServiceProvider.purgeExpired`), Undo for 30 s (M2.5); copy "It goes to Trash for 30 days. You can undo right after." Delete and Move to Trash use this one workflow.
-- [ ] String audit: no "Running late", "Reviews", "Gentle Day", "Low-energy day" in any locale's visible strings (de/fr/es translations of `runningLate` currently say "I'm late" equivalents: retranslate).
+- [x] String audit: no "Running late", "Reviews", "Gentle Day", "Low-energy day" in any locale's visible strings (de/fr/es translations of `runningLate` currently say "I'm late" equivalents: retranslate). (M21, 2026-11-28: superseded: owner kept "Running late" (ED-348); the other three terms are absent from app_en.arb; `M21_QA_LEDGER.md`)
 - [ ] Mac menu titles use Title Case; phones and web use sentence case.
 
 ## G3-11 · Need more time amounts (ED-163)
@@ -258,7 +258,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - [ ] Widget test per platform shell: three choices present, each with semantics label "Extend task by N minutes".
 - [ ] Test the chosen amount is applied exactly once (double tap does not extend twice) and keeps the task's date.
 - [ ] Phone chips ≥ 44 pt; golden at 200 % text shows the chips wrapping, not clipped.
-- [ ] ⌘K: one "+15 min" quick command; the others via Need More Time….
+- [x] ⌘K: one "+15 min" quick command; the others via Need More Time…. (M21, 2026-11-28: built; Mac app run: "time" finds +15 min and Need More Time…, which lists its items; search_or_run_test; `M21_QA_LEDGER.md`)
 - [ ] Tablets: covered by Prompt D Round 2.
 
 ## G3-12 · Earlier fold (ED-164) · design requirement, not built
@@ -268,7 +268,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - [ ] Semantics tests: "Earlier, done tasks" + expanded/collapsed; no number in the label; reopen announcement.
 - [ ] Keyboard (Mac, web): Tab reaches it, Space/Return toggle, Mac → / ←; focus ring.
 - [ ] Reduced motion: rows appear without sliding. Goldens: collapsed, expanded, reopened, none, at 200 % text.
-- [ ] Policy: the `FeatureId`/doc 14 §3 row for Today is unchanged (still Shown/Simplified); add the fold to the minimal Today widget test that enumerates controls (doc 14 §7).
+- [x] Policy: the `FeatureId`/doc 14 §3 row for Today is unchanged (still Shown/Simplified); add the fold to the minimal Today widget test that enumerates controls (doc 14 §7). (M21, 2026-11-28: minimal_today_test, layout_policy_test; `M21_QA_LEDGER.md`)
 - [ ] Tablets: Prompt D Round 2.
 
 ## Group 3 follow-ups (ED-165) · design requirements, not built
@@ -276,7 +276,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - [ ] Every sheet drawn over a dimmed backdrop is modal: the background is excluded from touch and from screen readers (iOS `accessibilityViewIsModal`, Android dialog semantics, web `aria-modal` and inert).
 - [ ] A selected colour swatch shows a check glyph at 3:1 or better (white or ink per ED-161), as well as the halo; golden for coral and the pale colours.
 - [ ] Hit areas 44 pt / 48 dp for tip dismiss, the Android Day button and date chips, with drawn sizes unchanged; check native toolbar buttons on a device.
-- [ ] Colour data: no change authorised; see `E_COLOUR_DATA_REVIEW.md` before any palette or key work.
+- [x] Colour data: no change authorised; see `E_COLOUR_DATA_REVIEW.md` before any palette or key work. (M21, 2026-11-28: superseded: ED-401 built the approved colour changes; hosted push is M22.1; `M21_QA_LEDGER.md`)
 
 ## G4-1 · Round 2 order (ED-166)
 - Planning only. Round 2 draws: core journey → interaction and recovery → supporting experiences. Nothing is built from this decision.
@@ -286,7 +286,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - [ ] Widget tests: resizing across 1160 (both directions) keeps the same editor state (text, fields, steps, notes, focus, scroll); nothing is saved; an open proposal is not committed; the selected task and date are unchanged; no second editor.
 - [ ] Goldens at 599/600, 839/840, 960, 1099/1100, 1159/1160 and 1280, plus 200 % text.
 - [ ] H1 (ED-168): a layout decision from usable height (after safe areas, ignoring the keyboard's `viewInsets`) under 480 → compact; never dock. Tests at 874 × 402, 915 × 412, 667 × 375, 1280 × 460 (web keeps web chrome), a foldable tabletop half, and Split View; check the keyboard opening and closing causes no class change and no editor reset.
-- [ ] M (ED-168): docking predicate = width ≥ 1160 AND width − sidebar − dividers − gutters − editor ≥ Today minimum (480, or 600 when text scale > 1.3). Unit-test the predicate at 100 / 130 / 200 % on both sides of each boundary; no hardcoded 1236.
+- [x] M (ED-168): docking predicate = width ≥ 1160 AND width − sidebar − dividers − gutters − editor ≥ Today minimum (480, or 600 when text scale > 1.3). Unit-test the predicate at 100 / 130 / 200 % on both sides of each boundary; no hardcoded 1236. (M21, 2026-11-28: test/core/layout/app_layout_test.dart at 100 / 130 / 200 %, both sides; `M21_QA_LEDGER.md`)
 - [ ] Mode safety: class or presentation changes never switch Full/Minimal.
 - [ ] Tablets: G4-4 / Round 2.
 
@@ -296,7 +296,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - [ ] Minimal Day-column fold (ED-170): compute the fold point from the measured Now minimum + Day column 290 + sidebar 200 + dividers at the current text scale (not a constant). Folded: a 44 px "Day" edge button (`Semantics(button, expanded)`, tooltip, no shortcut) toggles one Day-column instance shown as a non-modal panel; Esc and ✕ close it; focus returns to the button. ⌘1–⌘4 and ⌘K unchanged.
 - [ ] Narrow toolbar: hide the status text below ≈ 1000; the "Search or run" icon keeps ⌘K and its accessible name; the Search screen stays ⌘4.
 - [ ] Short window: under 720 tall, the now-dot at ≈ 72 %; above 130 % text keep full size, no numeral growth, the pane scrolls.
-- [ ] C1 (a): `WorkspaceInspector` (248) and `TaskEditorPanel` (420) are separate widgets with separate docking predicates; the inspector docks at ≥ 1160 when grid ≥ 476 (3 days).
+- [x] C1 (a): `WorkspaceInspector` (248) and `TaskEditorPanel` (420) are separate widgets with separate docking predicates; the inspector docks at ≥ 1160 when grid ≥ 476 (3 days). (M21, 2026-11-28: inspector_test "docks at 1280, floats over a narrower window"; `M21_QA_LEDGER.md`)
 - [ ] Resizing with unsaved edits: no save, no loss, no mode change. VoiceOver order and Tab order at 840 and 1042.
 
 ## G4-4 · Tablet navigation (ED-171) · strategy only
@@ -308,7 +308,7 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - Routes unchanged (ED-097, hash). `?task=` guard per D2 when built.
 - **No address for view states (ED-242):** the Minimal Day column shown or hidden is a per-device setting (not synced). The narrow Day panel and the Search or run palette add no history and no address; Esc or ✕ closes them. Tests: no history entry on toggle or open; refresh shows the page without the layer.
 - [ ] Tests (web): Back/Forward/refresh restore view, date and task; closing a task removes `?task=` (Back step or replace as ED-097); resizing across 600 replaces the entry; unsaved edits survive reflow.
-- [ ] The bottom bar hides when the keyboard is open (`visualViewport`); fields, Add and actions never covered; safe-area insets; screen-reader landmarks; single-key shortcuts can be turned off.
+- [ ] The bottom bar hides when the keyboard is open (`visualViewport`); fields, Add and actions never covered; safe-area insets; screen-reader landmarks; single-key shortcuts can be turned off. (M21, 2026-11-28: keyboard part built and tested (web_bar_test); not run in a phone browser (Chrome first-run terms not accepted). Landmarks, safe areas and single keys not re-checked; `M21_QA_LEDGER.md`)
 - [ ] No custom edge-swipe; the browser's Back gesture works.
 
 ## G4-6 · Dark mode (ED-173 to ED-181) · approved design, not built · also ED-183 (text fit) and ED-184 (Plan panel)
@@ -318,14 +318,14 @@ Round 2 is complete (R2-1 to R2-31, ED-267 to ED-334) and closed out (ED-335). C
 - Mac (ED-176): NSVisualEffectView `.sidebar` dark + #3B2F2A at 30 %; selected row label #F3ECE4, teal pill, selected icon #A3E2D9 (I1). Light keeps #EFE7DB at 35 %.
 - Detail tokens (ED-177, ED-178 final): caps, now-dot (no shadow), thread #6B6369 dotted, knot and now-bead as in rules §10.
 - [ ] Golden pairs light/dark for every screen, using the `-Dark` boards as references.
-- [ ] Theme switching (Light · Dark · Auto) keeps editor state, proposals, task, date, navigation and mode; widget tests switch theme with an open editor.
-- [ ] Device: glass dark, Reduce Transparency, Increase Contrast, VoiceOver and TalkBack. Web: `color-scheme` and `theme-color` set before first paint.
+- [x] Theme switching (Light · Dark · Auto) keeps editor state, proposals, task, date, navigation and mode; widget tests switch theme with an open editor. (M21, 2026-11-28: create_task_test "switching theme with Create task open keeps it…"; `M21_QA_LEDGER.md`)
+- [ ] Device: glass dark, Reduce Transparency, Increase Contrast, VoiceOver and TalkBack. Web: `color-scheme` and `theme-color` set before first paint. (M21, 2026-11-28: web first paint built and measured in Chromium (#171416 for system dark and for Dark picked in the app); web_first_paint_test. Device glass and screen readers still pending; `M21_QA_LEDGER.md`)
 - [ ] ED-186 / rules §12.4 (pending visual approval): one state kit; sync status from `SyncStatus` (state, pending, conflicts, clockSkew) shown as icon + words; map expired session during sync to "Sign in again" (CR-158); request persistent web storage on sign-in (CR-159); keep the draft open on StorageFailure and retry the same write; conflict cards as drawn; optional Undo after resolving (Q3). Tests: announcements (polite/assertive), largest text without truncation, Reduce Transparency/Increase Contrast swaps, offline web after first visit.
 - [ ] ED-184 / rules §9.16: Plan panel as a collapsible split pane (Mac NSSplitViewItem-style behaviour in Flutter: toolbar toggle, View menu ⌥⌘P, drag to collapse, auto-hide below 3 visible days, overlay when hidden with pin/Esc), folding Inbox/Routines/Brain dump sections with remembered state; web ⌘K command. Widget tests: toggle, auto-hide at 840, overlay focus return, persisted state.
 - [ ] ED-183 / rules §12.3: controls never wrap or clip (single-line labels, controls size to them); toolbars collapse items into pop-ups/menus when short of room; fixed-size blocks end titles with an ellipsis and keep the full text in the semantics label and tooltip; menus stay inside the window. Add golden and widget tests at the narrowest width and at 200 % text that fail on overflow (Flutter overflow errors, no clipped text).
 - [x] Stage 2 screens approved (ED-180); dark companions of every active board drawn (ED-181). Build dark from the `-Dark` boards and rules §10.
 - [ ] ED-181: blurred shadows stay dark (no light glow); scrims black; custom colours get a derived dark shade at draw time (≥ 4.5:1 text, ≥ 3:1 rings), never stored; system chrome follows the platform dark appearance.
-- [ ] ED-179: the dotted ahead thread picks #6B6369 on the ground and #7B7279 on lighter surfaces (surface, raised, sheet, tinted rows); add a test that every thread colour reaches ≥ 3:1 on its parent surface. Placeholder text token #6F6978 (light) / #A0999F (dark); hex-field "#" prefix uses secondary text.
+- [x] ED-179: the dotted ahead thread picks #6B6369 on the ground and #7B7279 on lighter surfaces (surface, raised, sheet, tinted rows); add a test that every thread colour reaches ≥ 3:1 on its parent surface. Placeholder text token #6F6978 (light) / #A0999F (dark); hex-field "#" prefix uses secondary text. (M21, 2026-11-28: built; Mac app measured #7B7279 on the Day canvas; thread_surface_test. Hex "#" prefix not checked; `M21_QA_LEDGER.md`)
 
 ## G4-7 Q2 · Persistent browser storage (ED-188 to ED-192) · design CLOSED, not built
 

@@ -1,5 +1,6 @@
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/shared/dot/thread_axis.dart';
+import 'package:dottoday/shared/dot/thread_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -35,7 +36,7 @@ class ThreadRowFrame extends StatelessWidget {
       painter: _AxisAtStart(
         ThreadAxisPainter(
           piece: piece,
-          hairline: c.threadAhead,
+          hairline: threadColor(context),
           accent: c.accent,
           card: c.card,
           ghostSide: Directionality.of(context) == TextDirection.rtl ? 1 : -1,

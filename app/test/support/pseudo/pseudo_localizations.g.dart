@@ -6049,6 +6049,21 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudo(super.paletteSearchFor(query));
 
   @override
+  String paletteSubmenu(String label) => pseudo(super.paletteSubmenu(label));
+
+  @override
+  String get addDiscardTitle => pseudo(super.addDiscardTitle);
+
+  @override
+  String get addDiscardBody => pseudo(super.addDiscardBody);
+
+  @override
+  String get addDiscard => pseudo(super.addDiscard);
+
+  @override
+  String get addKeepEditing => pseudo(super.addKeepEditing);
+
+  @override
   String get paletteFooter => pseudo(super.paletteFooter);
 
   @override

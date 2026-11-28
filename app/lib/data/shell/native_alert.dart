@@ -35,12 +35,14 @@ abstract final class NativeAlert {
     required List<NativeAlertButton> buttons,
     required int? preferred,
     required String tint,
+    bool sheet = false,
   }) => _ask<int>('choose', {
     'title': title,
     'message': message,
     'tint': tint,
     'buttons': [for (final b in buttons) b.toWire()],
     'preferred': preferred,
+    'sheet': sheet,
   });
 
   /// `{ok, text}` from an alert with one text field, or null without a

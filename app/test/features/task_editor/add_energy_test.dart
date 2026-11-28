@@ -108,6 +108,11 @@ void main() {
       expect(find.text('Reset for this task on this device'), findsNothing);
       await tester.tapAt(const Offset(4, 4)); // the explanation away
       await tester.pumpAndSettle();
+      // A tap outside Add with a title typed asks first (M21 fix round).
+      if (find.text('Keep editing').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Keep editing'));
+        await tester.pumpAndSettle();
+      }
       if (find.byType(AddPopover).evaluate().isEmpty) {
         await _add(tester, 'Write report 3pm');
       }

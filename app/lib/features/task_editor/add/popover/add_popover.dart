@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dottoday/core/editing/add_modes.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/layout/touch_content.dart';
+import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/add_submit.dart';
 import 'package:dottoday/features/task_editor/add/create/add_mode_tabs.dart';
 import 'package:dottoday/features/task_editor/add/popover/add_popover_task.dart';
@@ -41,6 +42,12 @@ class _AddPopoverState extends ConsumerState<AddPopover> {
 
   void _close() => unawaited(Navigator.of(context).maybePop());
 
+  /// Brain dump or Routine accepted: their own result, not a discard.
+  void _done() {
+    AddDraftGuard.leave(context);
+    _close();
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(addFlowProvider(_request)).value;
@@ -49,7 +56,7 @@ class _AddPopoverState extends ConsumerState<AddPopover> {
     final args = (
       day: state.draft.day,
       today: state.draft.today,
-      done: _close,
+      done: _done,
       embedded: true,
     );
     Widget tab(AddMode m, Widget Function() build) => Offstage(

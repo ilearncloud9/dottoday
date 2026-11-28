@@ -4,6 +4,7 @@ import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/domain/undo/undo_service.dart';
 import 'package:dottoday/shared/feedback/undo_toast.dart';
 import 'package:dottoday/shared/navigation/dot_rail.dart';
+import 'package:dottoday/shared/navigation/material_nav_bar.dart';
 import 'package:flutter/material.dart';
 
 /// Shows [message] with an "Undo" action for [UndoService.window] (R-11,
@@ -103,11 +104,11 @@ SnackBar dotToast(
       persist: true,
       padding: padding,
       margin: android
-          ? const EdgeInsets.fromLTRB(
+          ? EdgeInsets.fromLTRB(
               DotSpace.l,
               0,
               DotSpace.l,
-              DotSize.androidBar + DotSize.androidBarBottom + DotSpace.s,
+              MaterialBarShell.clearance(context, DotSpace.s),
             )
           : null,
     );

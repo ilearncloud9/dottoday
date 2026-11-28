@@ -1,6 +1,7 @@
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/shared/dot/task_dot.dart';
 import 'package:dottoday/shared/dot/thread_axis.dart';
+import 'package:dottoday/shared/dot/thread_surface.dart';
 import 'package:flutter/material.dart';
 
 /// Points per minute of the `ThreadPicker` slice (~42 pt per hour,
@@ -123,7 +124,7 @@ class PickerDay extends StatelessWidget {
                       above: t.tasks[b.color].color,
                       state: DotState.upcoming,
                     ),
-                    hairline: t.colors.threadAhead,
+                    hairline: threadColor(context),
                     accent: t.colors.accent,
                     card: t.colors.card,
                   ),

@@ -71,6 +71,9 @@ class _SearchOrRunState extends ConsumerState<SearchOrRun> {
 
   /// The highlighted row, across tasks then commands.
   int _at = 0;
+
+  /// The submenu being shown, or null for the whole palette.
+  PaletteCommand? _open;
   List<PaletteItem> _items = const [];
 
   @override
@@ -90,6 +93,8 @@ class _SearchOrRunState extends ConsumerState<SearchOrRun> {
         setState(() => _at = (_at - 1 + n) % n);
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
         if (n > 0) _run(_items[_at.clamp(0, n - 1)]);
+      case LogicalKeyboardKey.escape when _open != null:
+        _show(null);
       case LogicalKeyboardKey.escape:
         Navigator.of(context).pop();
       default:
@@ -98,8 +103,23 @@ class _SearchOrRunState extends ConsumerState<SearchOrRun> {
     return KeyEventResult.handled;
   }
 
-  /// Closes the palette, then does what [item] says.
+  /// Shows [submenu]'s commands, or the whole palette again.
+  void _show(PaletteCommand? submenu) {
+    setState(() {
+      _open = submenu;
+      _field.clear();
+      _at = 0;
+    });
+    // Back in the field, so typing filters and Esc steps back.
+    _focus.requestFocus();
+  }
+
+  /// Closes the palette, then does what [item] says; a submenu opens in
+  /// place.
   void _run(PaletteItem item) {
+    if (item case PaletteRun(:final command) when command.children.isNotEmpty) {
+      return _show(command);
+    }
     Navigator.of(context).pop();
     final host = widget.host;
     switch (item) {
@@ -124,9 +144,20 @@ class _SearchOrRunState extends ConsumerState<SearchOrRun> {
     );
   }
 
+  /// By name, or by where it lives ("time" finds +15 min · Need more time).
+  static bool _matches(PaletteCommand c, String q) =>
+      c.label.toLowerCase().contains(q) ||
+      (c.detail?.toLowerCase().contains(q) ?? false);
+
   List<PaletteItem> _build(String query) {
     final l10n = context.l10n;
     final q = query.toLowerCase();
+    if (_open case final open?) {
+      return [
+        for (final c in open.children)
+          if (_matches(c, q)) PaletteRun(c),
+      ];
+    }
     final List<Occurrence> tasks = q.isEmpty
         ? const []
         : (ref.watch(searchHitsProvider(query)).value ?? const [])
@@ -143,7 +174,7 @@ class _SearchOrRunState extends ConsumerState<SearchOrRun> {
           ),
         ),
       for (final c in widget.commands)
-        if (c.label.toLowerCase().contains(q)) PaletteRun(c),
+        if (_matches(c, q)) PaletteRun(c),
     ];
   }
 
@@ -221,7 +252,7 @@ class _SearchOrRunState extends ConsumerState<SearchOrRun> {
             autocorrect: false,
             onChanged: (_) => setState(() => _at = 0),
             decoration: InputDecoration(
-              hintText: widget.placeholder,
+              hintText: _open?.label ?? widget.placeholder,
               hintStyle: t.styles.body.copyWith(color: t.colors.secondary),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,

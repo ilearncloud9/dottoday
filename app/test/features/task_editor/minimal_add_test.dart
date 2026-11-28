@@ -106,10 +106,16 @@ void main() {
     expect(find.textContaining('overlaps Lunch'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('Cancel closes, adding nothing', (tester) async {
+  testWidgets('Cancel asks first (typed text), then closes, adding nothing', (
+    tester,
+  ) async {
     final rows = await pump(tester);
     await type(tester, 'Nope');
+    await tester.pump();
     await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this task?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(AddFlowSheet), findsNothing);
     expect(rows.rows.where((o) => o.title == 'Nope'), isEmpty);

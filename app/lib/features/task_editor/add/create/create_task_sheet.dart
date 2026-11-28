@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dottoday/core/editing/add_modes.dart';
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/add_submit.dart';
 import 'package:dottoday/features/task_editor/add/create/add_mode_tabs.dart';
 import 'package:dottoday/features/task_editor/add/create/create_task_form.dart';
@@ -44,6 +45,12 @@ class _CreateTaskSheetState extends ConsumerState<CreateTaskSheet> {
 
   void _close() => unawaited(Navigator.of(context).maybePop());
 
+  /// Brain dump or Routine accepted: their own result, not a discard.
+  void _done() {
+    AddDraftGuard.leave(context);
+    _close();
+  }
+
   Future<void> _create() => submitAdd(context, ref, _request);
 
   Future<void> _addMany() => submitMany(context, ref, _request);
@@ -59,7 +66,7 @@ class _CreateTaskSheetState extends ConsumerState<CreateTaskSheet> {
     final args = (
       day: state.draft.day,
       today: state.draft.today,
-      done: _close,
+      done: _done,
       embedded: false,
     );
     return Column(

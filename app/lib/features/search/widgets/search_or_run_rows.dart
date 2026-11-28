@@ -14,11 +14,25 @@ import 'package:timezone/timezone.dart' as tz;
 /// ([keys], "⇧⌘N"), and what it does.
 @immutable
 final class PaletteCommand {
-  const PaletteCommand(this.label, this.run, {this.keys, this.search = false});
+  const PaletteCommand(
+    this.label,
+    this.run, {
+    this.keys,
+    this.detail,
+    this.children = const [],
+    this.search = false,
+  });
 
   final String label;
   final VoidCallback run;
   final String? keys;
+
+  /// Where it lives, beside the name ("+15 min · Need more time", ED-163).
+  final String? detail;
+
+  /// A submenu: picking it lists these in the palette instead of closing
+  /// ("Need more time…" → +5 / +15 / +30, ED-163).
+  final List<PaletteCommand> children;
 
   /// "Search for …", drawn with the magnifier.
   final bool search;
@@ -264,6 +278,7 @@ class _CommandLine extends StatelessWidget {
             style: t.styles.rowMeta.copyWith(color: t.colors.ink),
           ),
         ),
+        if (command.detail case final d?) Text(d, style: t.styles.sidebarHint),
         if (command.keys case final k?)
           ExcludeSemantics(child: Text(k, style: t.styles.sidebarHint)),
       ],

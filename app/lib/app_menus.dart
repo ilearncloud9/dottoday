@@ -29,7 +29,11 @@ final class MenuCommand {
     this.alt = false,
     this.textEdit = false,
     this.children = const [],
+    this.palette = false,
   });
+
+  /// A submenu item that is also its own ⌘K row (+15 min, ED-163).
+  final bool palette;
 
   /// A submenu (Day › Need More Time ▸ +5 / +15 / +30, ED-093).
   final List<MenuCommand> children;
@@ -183,14 +187,18 @@ List<AppMenu> appMenus({
 /// the day on screen, which runs it as its Day ▾ does. Keys stay in the
 /// other menus (Copy Day as Text ⇧⌘C in Edit, Show Less ⇧⌘L in View).
 List<List<MenuCommand>> dayMenuGroups(AppLocalizations l10n, bool minimal) {
-  MenuCommand day(String label, DayAction a) =>
-      MenuCommand(label, () => sendToFocus(DayActionIntent(a)));
+  MenuCommand day(String label, DayAction a, {bool palette = false}) =>
+      MenuCommand(
+        label,
+        () => sendToFocus(DayActionIntent(a)),
+        palette: palette,
+      );
   final needMore = MenuCommand(
     l10n.menuDayNeedMoreTime,
     null,
     children: [
       day(l10n.runningLateBy(5), DayAction.extend5),
-      day(l10n.runningLateBy(15), DayAction.extend15),
+      day(l10n.runningLateBy(15), DayAction.extend15, palette: true),
       day(l10n.runningLateBy(30), DayAction.extend30),
       day(l10n.menuDayThenShift, DayAction.thenShiftRest),
     ],

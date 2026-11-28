@@ -7,6 +7,7 @@ import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/data/scheduling/day_room_providers.dart';
 import 'package:dottoday/domain/scheduling/inbox_plan.dart';
 import 'package:dottoday/domain/scheduling/slot_fit.dart';
+import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/add_save.dart';
 import 'package:dottoday/features/task_editor/add/create/create_task_sheet.dart';
 import 'package:dottoday/features/task_editor/add/state/add_flow.dart';
@@ -130,6 +131,7 @@ class AddMinimalWhat extends ConsumerWidget {
     final root = Navigator.of(context, rootNavigator: true).context;
     // The same providers wherever the root navigator sits.
     final container = ProviderScope.containerOf(context, listen: false);
+    AddDraftGuard.leave(context);
     navigator.pop();
     final next = AddRequest(
       languageCode: request.languageCode,
@@ -143,7 +145,10 @@ class AddMinimalWhat extends ConsumerWidget {
         fullHeight: true,
         builder: (_) => UncontrolledProviderScope(
           container: container,
-          child: CreateTaskSheet(request: next),
+          child: AddDraftGuard(
+            request: next,
+            child: CreateTaskSheet(request: next),
+          ),
         ),
       ),
     );
@@ -169,6 +174,7 @@ class AddMinimalWhat extends ConsumerWidget {
   void _toBrainDump(BuildContext context, WidgetRef ref) {
     final text = ref.read(addFlowProvider(request)).value?.text ?? state.text;
     ref.read(pendingBrainDumpProvider.notifier).request(text);
+    AddDraftGuard.leave(context);
     unawaited(Navigator.of(context).maybePop());
   }
 }

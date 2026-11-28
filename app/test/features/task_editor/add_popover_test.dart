@@ -222,15 +222,30 @@ void main() {
     expect(find.byType(AddPopover), findsNothing);
   });
 
-  _macTest('Esc closes and keeps nothing', (tester) async {
+  _macTest('Esc with text asks; Discard closes and keeps nothing', (
+    tester,
+  ) async {
     final repo = await _pump(tester);
     final before = repo.rows.length;
     await _open(tester);
     await _type(tester, 'Nope 5pm');
+    await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this task?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(AddPopover), findsNothing);
     expect(repo.rows, hasLength(before));
+  });
+
+  _macTest('Esc with nothing typed closes at once', (tester) async {
+    await _pump(tester);
+    await _open(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Discard this task?'), findsNothing);
+    expect(find.byType(AddPopover), findsNothing);
   });
 
   _macTest('the dot opens Colour and icon', (tester) async {

@@ -8,6 +8,7 @@ import 'package:dottoday/data/quick_add/quick_add_actions.dart';
 import 'package:dottoday/data/trash/trash_providers.dart';
 import 'package:dottoday/domain/quick_add/add_draft.dart';
 import 'package:dottoday/domain/undo/undo_service.dart';
+import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/add_flow_sheet.dart';
 import 'package:dottoday/features/task_editor/add/state/add_actions.dart';
 import 'package:dottoday/features/task_editor/add/state/add_flow.dart';
@@ -42,7 +43,10 @@ Future<bool> saveFromSheet(
       ? null
       : _whenText(context, draft, use24h: use24h);
   final shown = container.read(addFlowProvider(request)).value;
-  if (close) navigator.pop();
+  if (close) {
+    AddDraftGuard.leave(context);
+    navigator.pop();
+  }
   final result = await saveDraft(
     container,
     draft,
@@ -96,6 +100,7 @@ Future<void> addManyFromSheet(
   final navigator = Navigator.of(context);
   final l10n = context.l10n;
   final shown = container.read(addFlowProvider(request)).value;
+  AddDraftGuard.leave(context);
   navigator.pop();
   final result = await addFromText(
     container,

@@ -11466,6 +11466,36 @@ abstract class AppLocalizations {
   /// **'Search for “{query}”'**
   String paletteSearchFor(String query);
 
+  /// Search or run: a menu that opens its items in the palette, e.g. Need more time…
+  ///
+  /// In en, this message translates to:
+  /// **'{label}…'**
+  String paletteSubmenu(String label);
+
+  /// Add: asked when closing Add with a title typed (Cancel, close, Back, Esc, tap outside).
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this task?'**
+  String get addDiscardTitle;
+
+  /// Add: the discard question, its message.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed will be lost.'**
+  String get addDiscardBody;
+
+  /// Add: the discard question, the button that throws the typed text away (ink, never red).
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get addDiscard;
+
+  /// Add: the discard question, the button that goes back to Add.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get addKeepEditing;
+
   /// Search or run palette footer: its keys.
   ///
   /// In en, this message translates to:

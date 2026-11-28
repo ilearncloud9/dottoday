@@ -350,13 +350,117 @@ void main() {
     expect(find.byType(CreateTaskSheet), findsOneWidget);
   });
 
-  testWidgets('Cancel discards', (tester) async {
-    final repo = await _pumpApp(tester);
-    await _open(tester);
-    await tester.enterText(_title, 'Nope');
-    await tester.tap(find.byTooltip('Cancel'));
+  // Handoff § G4-6 (ED-173): Light · Dark · Auto never resets work.
+  testWidgets('switching theme with Create task open keeps it, its text, '
+      'the day and the place', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = buildRouter(appScreens);
+    addTearDown(router.dispose);
+    final overrides = timelineOverrides(
+      now: addNow,
+      occurrences: FakeOccurrenceRepository(demoTimed()),
+      profile: testProfile(settings: const Settings(use24h: false)),
+    );
+    Widget app(ThemeMode mode) => testRouterApp(
+      router,
+      themeMode: mode,
+      onQuickAdd: () => openQuickAdd(router),
+      overrides: overrides,
+    );
+    await tester.pumpWidget(app(ThemeMode.light));
+    router.go(AppRoutes.inbox);
     await tester.pumpAndSettle();
-    expect(addedRow(repo, 'Nope'), isNull);
-    expect(find.byType(CreateTaskSheet), findsNothing);
+    await _open(tester);
+    await tester.enterText(_title, 'Pay rent 5pm');
+    await tester.pumpAndSettle();
+    final day = tester.widget<Text>(_in(find.textContaining('Oct'))).data;
+    for (final mode in [ThemeMode.dark, ThemeMode.system, ThemeMode.light]) {
+      await tester.pumpWidget(app(mode));
+      await tester.pumpAndSettle();
+      expect(find.byType(CreateTaskSheet), findsOneWidget, reason: '$mode');
+      expect(tester.widget<TextField>(_title).controller!.text, 'Pay rent 5pm');
+      expect(tester.widget<Text>(_in(find.textContaining('Oct'))).data, day);
+      expect(router.routerDelegate.currentConfiguration.uri.path, '/inbox');
+    }
+  });
+
+  // Typed text is never thrown away silently (owner, M21 fix round; R-08).
+  group('closing with a title typed', () {
+    testWidgets('asks; Keep editing stays, Discard closes and writes nothing', (
+      tester,
+    ) async {
+      final repo = await _pumpApp(tester);
+      await _open(tester);
+      await tester.enterText(_title, 'Nope');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this task?'), findsOneWidget);
+      expect(find.text('What you typed will be lost.'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CreateTaskSheet), findsOneWidget);
+      expect(tester.widget<TextField>(_title).controller!.text, 'Nope');
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CreateTaskSheet), findsNothing);
+      expect(addedRow(repo, 'Nope'), isNull);
+      // Discarded means gone: the next Add is empty.
+      await _open(tester);
+      expect(tester.widget<TextField>(_title).controller!.text, isEmpty);
+    });
+
+    testWidgets('nothing typed: Cancel closes at once', (tester) async {
+      await _pumpApp(tester);
+      await _open(tester);
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this task?'), findsNothing);
+      expect(find.byType(CreateTaskSheet), findsNothing);
+    });
+
+    testWidgets('Back asks too', (tester) async {
+      await _pumpApp(tester);
+      await _open(tester);
+      await tester.enterText(_title, 'Nope');
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this task?'), findsOneWidget);
+    });
+
+    testWidgets('dragged away (closed without asking): the next Add opens '
+        'with it', (tester) async {
+      await _pumpApp(tester);
+      await _open(tester);
+      await tester.enterText(_title, 'Call the bank');
+      await tester.pump();
+      // A drag pops the sheet's route directly, as Flutter's sheets do.
+      Navigator.of(tester.element(find.byType(CreateTaskSheet))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(CreateTaskSheet), findsNothing);
+      await _open(tester);
+      expect(
+        tester.widget<TextField>(_title).controller!.text,
+        'Call the bank',
+      );
+    });
+
+    testWidgets('a save asks nothing and keeps nothing', (tester) async {
+      final repo = await _pumpApp(tester);
+      await _open(tester);
+      await tester.enterText(_title, 'Pay rent 5pm');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this task?'), findsNothing);
+      expect(addedRow(repo, 'Pay rent'), isNotNull);
+      await _open(tester);
+      expect(tester.widget<TextField>(_title).controller!.text, isEmpty);
+    });
   });
 }

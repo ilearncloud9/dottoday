@@ -8,7 +8,10 @@ import 'package:flutter/material.dart';
 /// Compact web (E-MobileWeb, ED-172): its own solid bar on the page
 /// colour with a hairline, labelled icons and the web focus ring; never
 /// the iOS glass bar or the Android toolbar. "+ Add" sits above it at the
-/// end. The browser's own Back and gestures stay the browser's.
+/// end. The browser's own Back and gestures stay the browser's. While the
+/// on-screen keyboard is up (the engine reads the browser's
+/// `visualViewport` into the view insets), both step aside so the field
+/// keeps the room (ED-172).
 class WebBarShell extends StatelessWidget {
   const WebBarShell({required this.bar, required this.body, super.key});
 
@@ -19,7 +22,8 @@ class WebBarShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DotTheme.of(context);
     final c = t.colors;
-    final onAdd = bar.onAdd;
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final onAdd = typing ? null : bar.onAdd;
     return Scaffold(
       body: ChromeClearance(bottom: DotSpace.fabClearance, child: body),
       floatingActionButton: onAdd == null
@@ -42,7 +46,7 @@ class WebBarShell extends StatelessWidget {
                 ),
               ),
             ),
-      bottomNavigationBar: bar.items.isEmpty
+      bottomNavigationBar: bar.items.isEmpty || typing
           ? null
           : DecoratedBox(
               decoration: BoxDecoration(

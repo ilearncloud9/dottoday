@@ -7595,6 +7595,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String paletteSubmenu(String label) {
+    return '$label …';
+  }
+
+  @override
+  String get addDiscardTitle => 'Diese Aufgabe verwerfen?';
+
+  @override
+  String get addDiscardBody => 'Was du eingegeben hast, geht verloren.';
+
+  @override
+  String get addDiscard => 'Verwerfen';
+
+  @override
+  String get addKeepEditing => 'Weiter bearbeiten';
+
+  @override
   String get paletteFooter => '↑↓ wählen · ↵ öffnen · Esc schließen';
 
   @override

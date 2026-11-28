@@ -32,6 +32,19 @@
   <title>Dottoday</title>
   <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+  <!-- The page's ground before Flutter starts (handoff § G4-6, ED-173):
+       the system's light or dark, or the theme picked in the app
+       (theme_boot.js). theme-color above stays as shipped until M22.4. -->
+  <meta name="color-scheme" content="light dark">
+  <style>
+    html, body { background: #FBF7F1; }
+    @media (prefers-color-scheme: dark) { html, body { background: #171416; } }
+    html[data-theme="light"] { color-scheme: light; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FBF7F1; }
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #171416; }
+  </style>
+  <script src="theme_boot.js"></script>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>

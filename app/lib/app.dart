@@ -23,6 +23,7 @@ import 'package:dottoday/data/live_activity/web_live_dot_providers.dart';
 import 'package:dottoday/data/notifications/reminder_refusal.dart';
 import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/data/profile/settings_actions.dart';
+import 'package:dottoday/data/pwa/first_paint_theme.dart';
 import 'package:dottoday/data/pwa/tab_live_dot.dart';
 import 'package:dottoday/data/repositories/repository_providers.dart';
 import 'package:dottoday/domain/entities/enums.dart';
@@ -69,6 +70,11 @@ class DottodayApp extends ConsumerWidget {
     final tab = kIsWeb ? ref.watch(webLiveDotStateProvider) : WebLiveDot.none;
     if (kIsWeb) {
       ref.listen(webLiveDotStateProvider, (_, d) => applyTabLiveDot(d));
+      // The next page load paints in this theme from its first frame.
+      ref.listen(
+        currentProfileProvider.select((p) => p.value?.settings.theme),
+        (_, theme) => rememberFirstPaintTheme(theme),
+      );
     }
     // Start focus from a control, tile or Siri (M10.5).
     // The Live Activity's dismissal event (iOS, M16): the handler lives in

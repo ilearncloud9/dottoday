@@ -34,9 +34,13 @@ final class AlertBridge {
   private static func choose(_ args: [String: Any], _ result: @escaping FlutterResult)
     -> UIAlertController
   {
+    // An action sheet on iPhone when asked (Add's "Discard this task?");
+    // the iPad's would need a popover anchor, so it keeps the alert.
+    let sheet = (args["sheet"] as? Bool ?? false)
+      && UIDevice.current.userInterfaceIdiom == .phone
     let alert = UIAlertController(
       title: args["title"] as? String, message: args["message"] as? String,
-      preferredStyle: .alert)
+      preferredStyle: sheet ? .actionSheet : .alert)
     let buttons = args["buttons"] as? [[String: Any]] ?? []
     let preferred = args["preferred"] as? Int
     for (index, button) in buttons.enumerated() {

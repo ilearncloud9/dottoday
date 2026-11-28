@@ -7583,6 +7583,23 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String paletteSubmenu(String label) {
+    return '$label…';
+  }
+
+  @override
+  String get addDiscardTitle => '¿Descartar esta tarea?';
+
+  @override
+  String get addDiscardBody => 'Se perderá lo que has escrito.';
+
+  @override
+  String get addDiscard => 'Descartar';
+
+  @override
+  String get addKeepEditing => 'Seguir editando';
+
+  @override
   String get paletteFooter =>
       '↑↓ para moverte · ↵ para abrir · Esc para cerrar';
 

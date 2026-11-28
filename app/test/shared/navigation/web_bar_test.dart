@@ -53,4 +53,17 @@ void main() {
     await expectA11yGuidelines(tester);
     handle.dispose();
   });
+
+  testWidgets('the bar and "+ Add" step aside while the keyboard is up, '
+      'and come back (ED-172)', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpWidget(webBar());
+    expect(find.text('Today'), findsNothing);
+    expect(find.text('Add'), findsNothing);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
+  });
 }

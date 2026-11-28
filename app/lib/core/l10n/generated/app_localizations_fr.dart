@@ -7602,6 +7602,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String paletteSubmenu(String label) {
+    return '$label…';
+  }
+
+  @override
+  String get addDiscardTitle => 'Abandonner cette tâche ?';
+
+  @override
+  String get addDiscardBody => 'Ce que vous avez saisi sera perdu.';
+
+  @override
+  String get addDiscard => 'Abandonner';
+
+  @override
+  String get addKeepEditing => 'Continuer la saisie';
+
+  @override
   String get paletteFooter =>
       '↑↓ pour choisir · ↵ pour ouvrir · Échap pour fermer';
 

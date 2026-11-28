@@ -209,11 +209,13 @@ abstract final class DotSize {
   static const double emptyActionWidth = 250;
 
   /// Android's floating toolbar (ED-125): 72 tall, 36 round, 16 from the
-  /// start, 24 above the bottom, the + 56 beside it 8 away.
+  /// start, the + 56 beside it 8 away, centred on it. Its bottom sits 24
+  /// from the screen edge with gesture navigation and 16 above the system
+  /// bar with 3-button navigation (handoff G3-6).
   static const double androidBar = 72;
   static const double androidBarBottom = 24;
+  static const double androidBarAboveButtons = 16;
   static const double androidFab = 56;
-  static const double androidFabBottom = 32;
 
   /// The iPhone's native row (ED-124): about 63 tall (iOS sets it), 21
   /// from the bottom.

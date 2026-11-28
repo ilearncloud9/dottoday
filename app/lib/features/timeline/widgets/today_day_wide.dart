@@ -6,6 +6,7 @@ import 'package:dottoday/features/timeline/widgets/day_page.dart';
 import 'package:dottoday/features/timeline/widgets/spread_header.dart';
 import 'package:dottoday/features/timeline/widgets/today_prompt.dart';
 import 'package:dottoday/features/timeline/workspace/workspace_scope.dart';
+import 'package:dottoday/shared/dot/thread_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,12 +34,15 @@ class TodayDayWide extends ConsumerWidget {
               ? LowEnergyWide(today: today)
               : ColoredBox(
                   color: DotTheme.of(context).colors.canvas,
-                  child: DayPage(
-                    key: ValueKey(shown),
-                    date: shown,
-                    today: today,
-                    page: true,
-                    hours: true,
+                  // The canvas is lighter than the ground (ED-179).
+                  child: RaisedSurface(
+                    child: DayPage(
+                      key: ValueKey(shown),
+                      date: shown,
+                      today: today,
+                      page: true,
+                      hours: true,
+                    ),
                   ),
                 ),
         ),

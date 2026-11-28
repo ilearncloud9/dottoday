@@ -7,11 +7,13 @@ import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
 import 'package:dottoday/domain/layout/feature_id.dart';
 import 'package:dottoday/domain/layout/layout_policy.dart';
+import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/add_minimal_what.dart';
 import 'package:dottoday/features/task_editor/add/add_save.dart';
 import 'package:dottoday/features/task_editor/add/add_when_host.dart';
 import 'package:dottoday/features/task_editor/add/create/create_task_sheet.dart';
 import 'package:dottoday/features/task_editor/add/popover/add_popover.dart';
+import 'package:dottoday/features/task_editor/add/state/add_draft_stash.dart';
 import 'package:dottoday/features/task_editor/add/state/add_flow.dart';
 import 'package:dottoday/features/task_editor/add/widgets/add_header.dart';
 import 'package:dottoday/shared/feedback/save_failure.dart';
@@ -37,22 +39,30 @@ Future<void> showAddFlow(
   AddFlowState? resume,
   AddMode mode = AddMode.task,
 }) {
+  // An Add dragged away kept its text (AddDraftGuard): it comes back.
+  final kept = text.isEmpty && resume == null
+      ? ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(addDraftStashProvider).take()
+      : null;
   final request = AddRequest(
     languageCode: Localizations.localeOf(context).languageCode,
-    text: text,
+    text: kept ?? text,
     startUtc: startUtc,
     day: day,
     resume: resume,
   );
+  Widget guarded(Widget child) => AddDraftGuard(request: request, child: child);
   Widget create(BuildContext _) =>
-      CreateTaskSheet(request: request, mode: mode);
+      guarded(CreateTaskSheet(request: request, mode: mode));
   return switch (_hostOf(context)) {
     // Sized to its content over the keyboard (E-PhonesMinimal frame 3).
     _AddHost.minimal => showAppSheet<void>(
       context: context,
       // Its form scrolls and its foot stays in view above the keyboard.
       scrolls: false,
-      builder: (_) => AddFlowSheet(request: request),
+      builder: (_) => guarded(AddFlowSheet(request: request)),
     ),
     _AddHost.phone => showAppSheet<void>(
       context: context,
@@ -76,7 +86,7 @@ Future<void> showAddFlow(
       context: context,
       anchor: AddAnchor.current(),
       width: DotSize.addPopover,
-      builder: (_) => AddPopover(request: request, mode: mode),
+      builder: (_) => guarded(AddPopover(request: request, mode: mode)),
     ),
   };
 }

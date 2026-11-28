@@ -86,12 +86,103 @@ void main() {
         [MenuCommand('New Task', noop), const MenuCommand('Disabled', null)],
       ]),
     ];
-    final mac = paletteCommands(menus, web: false);
+    final mac = paletteCommands(menus, web: false, submenu: (l) => '$l…');
     expect([for (final c in mac) c.label], ['New Task', 'Show Plan Panel']);
     expect([for (final c in mac) c.keys], ['⌘N', '⌥⌘P']);
-    final web = paletteCommands(menus, web: true);
+    final web = paletteCommands(menus, web: true, submenu: (l) => '$l…');
     expect([for (final c in web) c.keys], [null, null]);
   });
+
+  test('a submenu: one row that lists its items, and its +15 on its own '
+      '(ED-163)', () {
+    final ran = <String>[];
+    final menus = [
+      AppMenu(AppMenuKind.day, 'Day', [
+        [
+          MenuCommand(
+            'Need More Time',
+            null,
+            children: [
+              MenuCommand('+5 min', () => ran.add('5')),
+              MenuCommand('+15 min', () => ran.add('15'), palette: true),
+              MenuCommand('+30 min', () => ran.add('30')),
+            ],
+          ),
+        ],
+      ]),
+    ];
+    final rows = paletteCommands(menus, web: false, submenu: (l) => '$l…');
+    expect([for (final c in rows) c.label], ['+15 min', 'Need More Time…']);
+    expect(rows.first.detail, 'Need More Time');
+    expect(
+      [for (final c in rows.last.children) c.label],
+      ['+5 min', '+15 min', '+30 min'],
+    );
+    rows.first.run();
+    expect(ran, ['15']);
+  });
+
+  testWidgets('"time" finds +15 min by where it lives (ED-163)', (
+    tester,
+  ) async {
+    final router = await pumpCalendar(tester, size: mac);
+    final host =
+        router.routerDelegate.navigatorKey.currentState!.overlay!.context;
+    // ignore: unawaited_futures
+    showSearchOrRun(
+      host,
+      commands: [
+        PaletteCommand('+15 min', () {}, detail: 'Need More Time'),
+        PaletteCommand('New Task', () {}),
+      ],
+      placeholder: 'Search or run',
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'time');
+    await tester.pumpAndSettle();
+    expect(find.text('+15 min'), findsOneWidget);
+    expect(find.text('New Task'), findsNothing);
+  }, variant: macOnly);
+
+  testWidgets('a submenu opens in place; Esc goes back, then closes', (
+    tester,
+  ) async {
+    final router = await pumpCalendar(tester, size: mac);
+    final ran = <String>[];
+    final host =
+        router.routerDelegate.navigatorKey.currentState!.overlay!.context;
+    // ignore: unawaited_futures
+    showSearchOrRun(
+      host,
+      commands: [
+        PaletteCommand(
+          'Need More Time…',
+          () {},
+          children: [
+            PaletteCommand('+5 min', () => ran.add('5')),
+            PaletteCommand('+30 min', () => ran.add('30')),
+          ],
+        ),
+      ],
+      placeholder: 'Search or run',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Need More Time…'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchOrRun), findsOneWidget);
+    expect(find.text('+5 min'), findsOneWidget);
+    expect(find.text('Need More Time…'), findsOneWidget); // the field's hint
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('+5 min'), findsNothing);
+    await tester.tap(find.text('Need More Time…'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchOrRun), findsNothing);
+    expect(ran, ['30']);
+  }, variant: macOnly);
 
   testWidgets('nothing typed: the commands, the keys, the footer', (
     tester,

@@ -8,7 +8,8 @@ import 'package:dottoday/shared/navigation/drag_targets.dart';
 import 'package:flutter/material.dart';
 
 /// Android compact shell (ED-125, revised option C): a floating toolbar
-/// 16 from the start, 24 above the bottom, with the + beside it, both
+/// 16 from the start, [barBottom] above the screen edge, with the + beside
+/// it, both
 /// frosted over the content on Android 12+ ([frosted]) and solid tonal
 /// otherwise or with high contrast. The current place sits in a tonal
 /// block with its name; Settings stays a tab until M18.7.
@@ -24,33 +25,49 @@ class MaterialBarShell extends StatelessWidget {
   final Widget body;
   final bool frosted;
 
+  /// How far the toolbar's bottom sits above the screen edge: 24 with
+  /// gesture navigation (never inside the handle's inset), 16 above the
+  /// system bar with 3-button navigation. Flutter doesn't report the mode;
+  /// gesture navigation is the one with side back-gesture insets.
+  static double barBottom(BuildContext context) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    final sides = MediaQuery.systemGestureInsetsOf(context);
+    final buttons = inset > 0 && sides.left == 0 && sides.right == 0;
+    if (buttons) return inset + DotSize.androidBarAboveButtons;
+    return inset > DotSize.androidBarBottom ? inset : DotSize.androidBarBottom;
+  }
+
+  /// What content and toasts leave free above the safe area for the
+  /// toolbar, plus [gap].
+  static double clearance(BuildContext context, double gap) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    return barBottom(context) - inset + DotSize.androidBar + gap;
+  }
+
   @override
   Widget build(BuildContext context) {
     final onAdd = bar.onAdd;
-    final inset = MediaQuery.paddingOf(context).bottom;
+    final bottom = barBottom(context);
     final glass = frosted && !solidChrome(context);
     return Scaffold(
       body: Stack(
         children: [
           // Content runs under the toolbar; its end clears it.
-          ChromeClearance(
-            bottom: DotSize.androidBar + DotSize.androidBarBottom + DotSpace.l,
-            child: body,
-          ),
+          ChromeClearance(bottom: clearance(context, DotSpace.l), child: body),
           if (bar.items.isNotEmpty)
             PositionedDirectional(
               start: DotSpace.l,
               end: onAdd == null
                   ? DotSpace.l
                   : DotSpace.l + DotSize.androidFab + DotSpace.s,
-              bottom: inset + DotSize.androidBarBottom,
+              bottom: bottom,
               height: DotSize.androidBar,
               child: _Toolbar(bar: bar, glass: glass),
             ),
           if (onAdd != null)
             PositionedDirectional(
               end: DotSpace.l,
-              bottom: inset + DotSize.androidFabBottom,
+              bottom: bottom + (DotSize.androidBar - DotSize.androidFab) / 2,
               child: AddDraggable(
                 child: AddAnchor(
                   child: _Add(onAdd: onAdd, label: bar.addLabel, glass: glass),
