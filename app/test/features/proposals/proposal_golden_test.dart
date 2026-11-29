@@ -52,6 +52,7 @@ void main() {
     goldenMatrix(
       'proposal_sheet_$name',
       height: 1000,
+      a11yVariants: edits == 7,
       overrides: [
         clockProvider.overrideWithValue(
           FakeClock(DateTime.utc(2026, 10, 21, 15, 25)),

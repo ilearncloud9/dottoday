@@ -135,6 +135,7 @@ void main() {
   }
   goldenMatrix(
     'settings_android',
+    a11yVariants: true,
     height: 915,
     platform: TargetPlatform.android,
     widths: const {'compact'},
@@ -226,6 +227,17 @@ void main() {
       build: (_) => _page(SettingsPage.planning),
     );
   }
+  // M21.2 F5: Android's Appearance at 200 %: Everything · Less stacked,
+  // the preview's dates whole.
+  goldenMatrix(
+    'settings_appearance_android',
+    height: 1400,
+    platform: TargetPlatform.android,
+    widths: const {'compact'},
+    a11yVariants: true,
+    overrides: _overrides,
+    build: (_) => _page(SettingsPage.appearance),
+  );
   goldenMatrix(
     'settings_group_android',
     height: 915,
@@ -290,6 +302,7 @@ void main() {
   );
   goldenMatrix(
     'settings_reminders',
+    a11yVariants: true,
     height: 844,
     widths: const {'compact', 'expanded'},
     overrides: reminders,

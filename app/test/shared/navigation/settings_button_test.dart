@@ -4,6 +4,7 @@ import 'package:dottoday/domain/entities/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import '../../support/test_app.dart';
@@ -12,6 +13,9 @@ import '../../support/timeline_fakes.dart';
 /// ED-238: on phones Settings opens from the profile in the top row, and
 /// its Back returns to the screen it was opened from.
 void main() {
+  // The app's fonts: Android's bar shows its names only when they fit
+  // (M21.2 B2), which the 1 em test font never does.
+  setUpAll(loadAppFonts);
   setUpAll(tz_data.initializeTimeZones);
 
   Future<GoRouter> pump(WidgetTester tester, String start) async {

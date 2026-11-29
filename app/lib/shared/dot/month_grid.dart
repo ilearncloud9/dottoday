@@ -66,12 +66,22 @@ class _MonthGridState extends State<MonthGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final t = DotTheme.of(context);
-    final weekdays = widget.weekdays;
     final rows = (days.length / 7).ceil();
     final expanded = style == MonthCellStyle.expanded;
     // E-R2-30: 6 between cards and under the weekday heads.
     final gap = expanded ? DotSpace.xs + DotSpace.xxs : 0.0;
+    // The rows measure their height intrinsically, which a cell's own
+    // LayoutBuilder can't answer: the cell's width comes from here.
+    return LayoutBuilder(
+      builder: (context, box) =>
+          _grid(context, rows, gap, (box.maxWidth - 6 * gap) / 7),
+    );
+  }
+
+  Widget _grid(BuildContext context, int rows, double gap, double cell) {
+    final t = DotTheme.of(context);
+    final weekdays = widget.weekdays;
+    final expanded = style == MonthCellStyle.expanded;
     return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: gap,
@@ -106,14 +116,14 @@ class _MonthGridState extends State<MonthGrid> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: gap,
-              children: [for (var c = 0; c < 7; c++) _cell(r * 7 + c)],
+              children: [for (var c = 0; c < 7; c++) _cell(r * 7 + c, cell)],
             ),
           ),
       ],
     );
   }
 
-  Widget _cell(int i) {
+  Widget _cell(int i, double width) {
     final day = i < days.length ? days[i] : null;
     if (day == null) return const Expanded(child: SizedBox.shrink());
     final onSelect = widget.onSelect;
@@ -124,6 +134,7 @@ class _MonthGridState extends State<MonthGrid> {
           day: day,
           selected: i == widget.selected,
           autofocus: widget.focusSelected && i == widget.selected,
+          width: width,
           onTap: onTap,
         ),
         MonthCellStyle.expanded => Focus(

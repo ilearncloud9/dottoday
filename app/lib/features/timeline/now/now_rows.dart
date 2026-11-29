@@ -65,67 +65,91 @@ class NowRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(DotRadii.card),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: DotTouch.android),
-          child: Row(
-            spacing: DotSpace.m,
-            children: [
-              SizedBox(
-                width: DotSize.nowRowLabel,
-                child: Text(
-                  label,
-                  style: t.styles.rowMeta.copyWith(
-                    color: t.colors.secondary,
-                    fontWeight: android ? FontWeight.w500 : FontWeight.w700,
+          child: _labelled(
+            context,
+            below: below,
+            row: Row(
+              spacing: DotSpace.m,
+              children: [
+                if (!below)
+                  SizedBox(width: DotSize.nowRowLabel, child: _label(context)),
+                TaskDot(
+                  color: TaskColor.fromKey(task.colorKey),
+                  icon: TaskIcon.fromKey(task.iconKey),
+                  state: state,
+                  progress: progress,
+                  label: task.title,
+                  size: size,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          text: task.title,
+                          children: [
+                            if (more case final m?)
+                              TextSpan(
+                                text: ' $m', // l10n-ignore: a space before
+                                style: t.styles.rowMeta.copyWith(
+                                  color: t.colors.secondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                        // An earlier task is quieter (E-R2-26 frame 7).
+                        style: meta == null
+                            ? t.styles.rowTitle.copyWith(
+                                fontWeight: FontWeight.w700,
+                              )
+                            : t.styles.rowMeta.copyWith(color: t.colors.ink),
+                      ),
+                      if (meta case final m?)
+                        Text(
+                          m,
+                          style: t.styles.rowMeta.copyWith(
+                            color: t.colors.secondary,
+                          ),
+                        ),
+                      if (below) when,
+                    ],
                   ),
                 ),
-              ),
-              TaskDot(
-                color: TaskColor.fromKey(task.colorKey),
-                icon: TaskIcon.fromKey(task.iconKey),
-                state: state,
-                progress: progress,
-                label: task.title,
-                size: size,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        text: task.title,
-                        children: [
-                          if (more case final m?)
-                            TextSpan(
-                              text: ' $m', // l10n-ignore: a space before
-                              style: t.styles.rowMeta.copyWith(
-                                color: t.colors.secondary,
-                              ),
-                            ),
-                        ],
-                      ),
-                      // An earlier task is quieter (E-R2-26 frame 7).
-                      style: meta == null
-                          ? t.styles.rowTitle.copyWith(
-                              fontWeight: FontWeight.w700,
-                            )
-                          : t.styles.rowMeta.copyWith(color: t.colors.ink),
-                    ),
-                    if (meta case final m?)
-                      Text(
-                        m,
-                        style: t.styles.rowMeta.copyWith(
-                          color: t.colors.secondary,
-                        ),
-                      ),
-                    if (below) when,
-                  ],
-                ),
-              ),
-              if (!below) when,
-              ?trailing,
-            ],
+                if (!below) when,
+                ?trailing,
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// "Earlier", "Also now", "Next": in its column beside the dot, or at
+  /// large text over the row, where a narrow column broke it mid-word
+  /// ("Earlie-r", M21.2 F5).
+  Widget _labelled(
+    BuildContext context, {
+    required bool below,
+    required Widget row,
+  }) {
+    if (!below || label.isEmpty) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: DotSpace.xxs,
+      children: [_label(context), row],
+    );
+  }
+
+  Widget _label(BuildContext context) {
+    final t = DotTheme.of(context);
+    final android = DotIdiom.of(context) == DotIdiom.material;
+    return Text(
+      label,
+      style: t.styles.rowMeta.copyWith(
+        color: t.colors.secondary,
+        fontWeight: android ? FontWeight.w500 : FontWeight.w700,
       ),
     );
   }

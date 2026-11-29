@@ -60,8 +60,11 @@ void main() {
     List<Occurrence>? blocks,
     ThemeMode mode = ThemeMode.light,
     bool wakeUp = false,
+    double textScale = 1,
   }) async {
     debugDefaultTargetPlatformOverride = p;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     try {
       tester.view
         ..physicalSize = p == TargetPlatform.iOS
@@ -123,6 +126,28 @@ void main() {
 
   testWidgets('golden: Android between tasks', (tester) async {
     await shot(tester, TargetPlatform.android, 'android_next_up', at(11, 15));
+  });
+
+  // M21.2 F5, F6 at 200 % text: "Earlier" over its row, not broken
+  // mid-word; the last row scrolls clear of Day ▾.
+  testWidgets('golden: iPhone between tasks, 200 % text', (tester) async {
+    await shot(
+      tester,
+      TargetPlatform.iOS,
+      'iphone_next_up_t2',
+      at(11, 15),
+      textScale: 2,
+    );
+  });
+
+  testWidgets('golden: Android between tasks, 200 % text', (tester) async {
+    await shot(
+      tester,
+      TargetPlatform.android,
+      'android_next_up_t2',
+      at(11, 15),
+      textScale: 2,
+    );
   });
 
   testWidgets('golden: iPhone, an open day', (tester) async {

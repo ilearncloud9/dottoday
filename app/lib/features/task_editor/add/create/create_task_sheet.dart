@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dottoday/core/editing/add_modes.dart';
 import 'package:dottoday/core/l10n/l10n.dart';
+import 'package:dottoday/core/layout/app_layout.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/features/task_editor/add/add_draft_guard.dart';
 import 'package:dottoday/features/task_editor/add/add_submit.dart';
@@ -164,13 +165,42 @@ class _Header extends StatelessWidget {
       onPressed: onCreate,
       child: Text(android ? l10n.createTaskShort : l10n.createTask),
     );
+    const padding = EdgeInsetsDirectional.fromSTEB(
+      DotSpace.s,
+      DotSpace.s,
+      DotSpace.page,
+      DotSpace.s,
+    );
+    final actions = [
+      if (task) ...[CreateTaskMore(request: request), Flexible(child: create)],
+    ];
+    final large =
+        MediaQuery.textScalerOf(context).scale(1) > AppLayout.largeText;
+    if (!android && large) {
+      // At large text ⋯ and Create task move under Cancel rather than
+      // wrap "Create task" over the sheet's top (M21.2 F4, ED-183:
+      // controls never wrap).
+      return Padding(
+        padding: padding,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: DotSpace.xs,
+          children: [
+            TextButton(onPressed: onCancel, child: Text(l10n.editorCancel)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: DotSpace.s,
+              children: [
+                if (task) ...[CreateTaskMore(request: request), create],
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        DotSpace.s,
-        DotSpace.s,
-        DotSpace.page,
-        DotSpace.s,
-      ),
+      padding: padding,
       child: Row(
         spacing: DotSpace.s,
         children: [
@@ -189,7 +219,6 @@ class _Header extends StatelessWidget {
               }, style: t.styles.topBarTitle),
             ),
           ] else
-            // Large text wraps the labels rather than clip them (§12.1).
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -199,10 +228,7 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
-          if (task) ...[
-            CreateTaskMore(request: request),
-            Flexible(child: create),
-          ],
+          ...actions,
         ],
       ),
     );

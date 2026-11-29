@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dottoday/core/layout/app_layout.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
@@ -18,6 +20,7 @@ import 'package:dottoday/features/timeline/widgets/today_prompt.dart';
 import 'package:dottoday/features/timeline/widgets/today_week_strip.dart';
 import 'package:dottoday/shared/dot/day_pager.dart';
 import 'package:dottoday/shared/dot/week_strip.dart';
+import 'package:dottoday/shared/layout/scroll_away_header.dart';
 import 'package:dottoday/shared/sync/first_sync_row.dart';
 import 'package:dottoday/shared/sync/sync_banner.dart';
 import 'package:flutter/material.dart';
@@ -35,9 +38,19 @@ bool watchDayChip(BuildContext context, WidgetRef ref) =>
     AppLayout.classOf(context) == WidthClass.compact &&
     !AppLayout.isShort(context);
 
+/// Day ▾'s height: 48, or its words' line at large text.
+double dayChipHeight(BuildContext context) {
+  final style = DotTheme.of(context).styles.button;
+  final line =
+      MediaQuery.textScalerOf(context).scale(style.fontSize ?? DotSpace.l) *
+      (style.height ?? 1);
+  return math.max(DotTouch.android, line + 2 * DotSpace.xs);
+}
+
 /// What scrolls at the day's foot ends this far above the shell's insets,
 /// so Day ▾ stays in view (E-R2-23 §4).
-const double dayChipClearance = DotSpace.l + DotTouch.android + DotSpace.s;
+double dayChipClearance(BuildContext context) =>
+    DotSpace.l + dayChipHeight(context) + DotSpace.s;
 
 /// Day ▾'s bottom above the day's own bottom edge: over the floating bar,
 /// which sits on the system's inset.
@@ -48,7 +61,7 @@ double dayChipBottom(BuildContext context) =>
 /// above Day ▾, so Day ▾ stays in view and tappable (ED-505 A; the board
 /// drew the evening card over it).
 double dayChipFloat(BuildContext context) =>
-    dayChipBottom(context) + DotTouch.android + DotSpace.l;
+    dayChipBottom(context) + dayChipHeight(context) + DotSpace.l;
 
 /// chips and the day pager of full-width sheets (`Main`, ADR-0015).
 class TodayCompact extends ConsumerWidget {
@@ -79,7 +92,7 @@ class TodayCompact extends ConsumerWidget {
       children: [
         // What sits at the day's foot (the reality insight) clears Day ▾
         // (E-R2-23 §4).
-        DayFootInset(extra: dayChipClearance, child: day),
+        DayFootInset(extra: dayChipClearance(context), child: day),
         PositionedDirectional(
           start: ios ? null : DotSpace.page,
           end: ios ? DotSpace.page : null,
@@ -115,70 +128,79 @@ class TodayCompact extends ConsumerWidget {
         ],
       );
     }
-    return Column(
-      children: [
-        TodayHeader(
-          date: shown,
-          today: today,
-          menu: menu,
-          monthOpen: view.monthOpen,
-          month: month,
-          onToday: () => onSelect(today),
-        ),
-        _MonthOrStrip(
-          open: view.monthOpen,
-          month: TodayMonth(
-            month: month,
-            shown: shown,
-            today: today,
-            onSelect: onSelect,
-            onMonth: ref.read(todaySelectionProvider.notifier).showMonth,
-          ),
-          // Phone landscape folds the strip into the title row (ED-347):
-          // the title opens the month there.
-          strip: AppLayout.isShort(context)
-              ? const SizedBox.shrink()
-              : TodayWeekStrip(
-                  shown: shown,
-                  today: today,
-                  firstDayOfWeek: firstDayOfWeek,
-                  monthOpen: view.monthOpen,
-                  onSelect: onSelect,
-                ),
-        ),
-        // Offline or changes that need you, under the strip (E-G4-7 B2);
-        // the first sync's progress while the day fills in (A2).
-        const SyncBanner(),
-        if (ref.watch(firstSyncProvider) case final p?)
-          FirstSyncRow(progress: p),
-        AllDayChips(date: shown),
-        TodayPrompt(
-          date: shown,
-          today: today,
-          hint: RevealHintRow(today: today),
-        ),
-        const SizedBox(height: DotSpace.xs),
-        Expanded(
-          // A medium-width window keeps the sheet at a readable width
-          // rather than stretching rows across it (ADR-0015).
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: DotSize.readableColumn,
-              ),
-              child: DayPager(
-                itemCount: pagerReachDays * 2 + 1,
-                initialIndex: _index(base, shown),
-                onChanged: (i) => onSelect(_day(base, i)),
-                itemBuilder: (context, i) =>
-                    DayPage(date: _day(base, i), today: today, page: true),
-              ),
+    return ScrollAwayHeader(
+      header: _header(context, ref, view, menu: menu),
+      body: Padding(
+        padding: const EdgeInsets.only(top: DotSpace.xs),
+        // A medium-width window keeps the sheet at a readable width
+        // rather than stretching rows across it (ADR-0015).
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: DotSize.readableColumn),
+            child: DayPager(
+              itemCount: pagerReachDays * 2 + 1,
+              initialIndex: _index(base, shown),
+              onChanged: (i) => onSelect(_day(base, i)),
+              itemBuilder: (context, i) =>
+                  DayPage(date: _day(base, i), today: today, page: true),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
+
+  /// Everything above the day: at large text it scrolls away with the
+  /// day (M21.2 F1).
+  Widget _header(
+    BuildContext context,
+    WidgetRef ref,
+    TodayView view, {
+    required bool menu,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TodayHeader(
+        date: shown,
+        today: today,
+        menu: menu,
+        monthOpen: view.monthOpen,
+        month: month,
+        onToday: () => onSelect(today),
+      ),
+      _MonthOrStrip(
+        open: view.monthOpen,
+        month: TodayMonth(
+          month: month,
+          shown: shown,
+          today: today,
+          onSelect: onSelect,
+          onMonth: ref.read(todaySelectionProvider.notifier).showMonth,
+        ),
+        // Phone landscape folds the strip into the title row (ED-347):
+        // the title opens the month there.
+        strip: AppLayout.isShort(context)
+            ? const SizedBox.shrink()
+            : TodayWeekStrip(
+                shown: shown,
+                today: today,
+                firstDayOfWeek: firstDayOfWeek,
+                monthOpen: view.monthOpen,
+                onSelect: onSelect,
+              ),
+      ),
+      // Offline or changes that need you, under the strip (E-G4-7 B2);
+      // the first sync's progress while the day fills in (A2).
+      const SyncBanner(),
+      if (ref.watch(firstSyncProvider) case final p?) FirstSyncRow(progress: p),
+      AllDayChips(date: shown),
+      TodayPrompt(
+        date: shown,
+        today: today,
+        hint: RevealHintRow(today: today),
+      ),
+    ],
+  );
 
   /// Calendar day [i] pages after [base]; DateTime arithmetic on local
   /// year/month/day so DST never shifts it.

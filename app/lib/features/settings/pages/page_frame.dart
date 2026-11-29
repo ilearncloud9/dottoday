@@ -7,6 +7,7 @@ import 'package:dottoday/features/settings/settings_places.dart';
 import 'package:dottoday/shared/settings/settings_form.dart';
 import 'package:dottoday/shared/settings/settings_frame.dart';
 import 'package:dottoday/shared/settings/settings_group.dart';
+import 'package:dottoday/shared/text/whole_words_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -140,7 +141,7 @@ class _TitleRow extends StatelessWidget {
     final iphone = DotIdiom.of(context) == DotIdiom.cupertino;
     final heading = Semantics(
       header: true,
-      child: Text(title, style: settingsTitleStyle(context)),
+      child: WholeWordsText(title, style: settingsTitleStyle(context)),
     );
     final icon = place == null
         ? null

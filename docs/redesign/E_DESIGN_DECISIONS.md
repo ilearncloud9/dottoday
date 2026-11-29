@@ -6244,6 +6244,20 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Date:** 2026-11-29. **Owner** (screenshot of "Dottoday is open in another tab"): "Text and icon should be centered to the button and the everything centered to the screen/window".
 - **Changed:** the three recovery screens (another tab, can't open, moved) centre their block in the window and centre the locked dot, title, text, note and the kept-file line over the full-width button; they scroll when they can't fit. Supersedes E-R2-21 §6's top-left placement (a sixth of the way down).
 
+### ED-509 · M21.2: the sweep's fix round
+- **Date:** 2026-11-29. **Owner:** "Fix as proposed" (the M21.2 sweep page: 2 blockers, 6 fixes).
+- **B1, the month:** a date's circle grows with its text up to its cell, then the text stops growing; "18" never reads "1". One rule (`fitInCircle`) for the month, the week strip and the Appearance preview, and it counts the text's height as well as its width (the preview's and the strip's dates were cut at the bottom).
+- **B2, Android's bar:** when the names don't fit their share at the current text size, only the current place shows its name and the others are icons whose names are still spoken (Material's selected-label-only bar). With no current place (Now, Settings), all are icons.
+- **F1, Today at large text:** above 130 % the date, the week strip and the cards slide up as the day scrolls and come back as soon as it scrolls back; pulling past a short day's end hides the rest. The day's own scroll to now leaves them in view.
+- **F2, the learning note:** the note already sized to its text; the day opening at now stopped inside it and cut it to "so far". Opening never stops inside it: the day opens at its foot, with room added under a short day.
+- **F3, page titles:** a title wraps only between words; when one word is wider than the line, the title steps down just enough for it (Settings pages and the Settings root).
+- **F4, Create task (iPhone):** above 130 %, ⋯ and Create task move under Cancel, one line each; the Task · Brain dump · Routine tabs take their own widths and scroll sideways. Below 130 % nothing changes.
+- **F5, Android:** Everything · Less stacks when a choice doesn't fit; Now's "Earlier" (and "Also now", "Next") sits over its row at large text. The theme names were not cut: the capture ended at the scroll's edge.
+- **F6, Now:** its list ends 16 above Day ▾, as Today's foot does (ED-505 A); Day ▾'s clearance follows its height at large text on both screens.
+- **Measuring:** the text-fit helpers measure in the font that is drawn (they fell back to another font, so some layouts stacked or shrank sooner than needed).
+- **Tests:** 200 % and right-to-left goldens for the month, Today, the month screen, the task sheet, the proposal sheet, Day review, Routines, recovery, app lock, Reminders, Android Settings and Appearance, Create task and both phone shells; Now at 200 % on iPhone and Android.
+- **Left:** the tests' stand-in for iOS's native tab bar still cuts names at large text (devices draw the native bar); on Android, Calendar opened by a link doesn't mark its tab (as before).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

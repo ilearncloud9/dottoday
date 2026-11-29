@@ -14,6 +14,7 @@ import 'package:dottoday/features/timeline/now/wide/now_wide.dart';
 import 'package:dottoday/features/timeline/state/timeline_providers.dart';
 import 'package:dottoday/features/timeline/wake_up/wake_up_card_state.dart';
 import 'package:dottoday/features/timeline/widgets/day_menu_chip.dart';
+import 'package:dottoday/features/timeline/widgets/today_compact.dart';
 import 'package:dottoday/features/timeline/widgets/today_menu.dart';
 import 'package:dottoday/features/timeline/widgets/today_top_actions.dart';
 import 'package:dottoday/shared/states/screen_states.dart';
@@ -69,11 +70,13 @@ class NowScreen extends ConsumerWidget {
           child: Stack(
             children: [
               ListView(
-                padding: const EdgeInsets.fromLTRB(
+                // The last row scrolls clear of Day ▾, 16 above it, as
+                // Today's foot does (ED-505 A, M21.2 F6).
+                padding: EdgeInsets.fromLTRB(
                   DotSpace.page,
                   DotSpace.s,
                   DotSpace.page,
-                  DotSize.androidBar * 2,
+                  dayChipFloat(context),
                 ),
                 children: [
                   _Header(
@@ -109,10 +112,7 @@ class NowScreen extends ConsumerWidget {
               PositionedDirectional(
                 end: DotSpace.page,
                 // Above the floating bar, which sits over the system's inset.
-                bottom:
-                    DotSize.androidBar +
-                    DotSpace.l +
-                    MediaQuery.viewPaddingOf(context).bottom,
+                bottom: dayChipBottom(context),
                 child: TodayMenu(
                   date: today,
                   today: today,

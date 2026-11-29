@@ -36,6 +36,7 @@ void main() {
   });
   goldenMatrix(
     'task_sheet',
+    a11yVariants: true,
     height: 760,
     widths: const {'compact', 'medium', 'expanded'},
     build: (_) => _sheet(),

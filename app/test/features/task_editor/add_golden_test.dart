@@ -169,12 +169,14 @@ void main() {
       tester.tap(find.byType(ActionChip).last);
   goldenMatrix(
     'add_when',
+    a11yVariants: true,
     height: 844,
     act: toWhen,
     build: (cell) => addSheet(cell, when),
   );
   goldenMatrix(
     'add_when_android',
+    a11yVariants: true,
     height: 915,
     platform: TargetPlatform.android,
     widths: const {'compact'},

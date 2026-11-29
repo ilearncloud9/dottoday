@@ -39,6 +39,7 @@ Future<void> _pump(
   List<ThreadEntry> entries, {
   bool openAtNow = true,
   bool reduce = false,
+  Widget? note,
 }) async {
   tester.view
     ..physicalSize = const Size(360, 640)
@@ -55,7 +56,11 @@ Future<void> _pump(
           padding: EdgeInsets.only(bottom: _controls),
         ).copyWith(disableAnimations: reduce),
         child: Scaffold(
-          body: DayCard.page(entries: entries, openAtNow: openAtNow),
+          body: DayCard.page(
+            entries: entries,
+            openAtNow: openAtNow,
+            note: note,
+          ),
         ),
       ),
     ),
@@ -135,5 +140,34 @@ void main() {
     expect(animated, isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
     _expectClear(tester, 'Task 20');
+  });
+
+  // M21.2 F2: a short day can't scroll its live row to the top; the edge
+  // then fell inside the learning note and cut it to "so far". It falls
+  // under the note instead, with room added at the foot.
+  testWidgets('opening never cuts the note above the thread', (tester) async {
+    const note = Key('note');
+    await _pump(tester, [
+      const ThreadCap.wake('6:00'),
+      ThreadTaskEntry(_task(1, DotState.done)),
+      ThreadTaskEntry(_task(2, DotState.live)),
+      const ThreadCap.bed('23:00'),
+    ], note: const SizedBox(key: note, height: 460));
+    await tester.pumpAndSettle();
+    // The edge sits at or under the note's foot (460 tall, 4 down).
+    expect(_position(tester).pixels, greaterThanOrEqualTo(464 - 0.5));
+    _expectClear(tester, 'Task 2');
+  });
+
+  testWidgets('a note with the live row in view stays whole', (tester) async {
+    const note = Key('note');
+    await _pump(tester, [
+      const ThreadCap.wake('6:00'),
+      ThreadTaskEntry(_task(1, DotState.live)),
+      const ThreadCap.bed('23:00'),
+    ], note: const SizedBox(key: note, height: 120));
+    await tester.pumpAndSettle();
+    expect(_position(tester).pixels, 0);
+    expect(tester.getTopLeft(find.byKey(note)).dy, greaterThanOrEqualTo(0));
   });
 }

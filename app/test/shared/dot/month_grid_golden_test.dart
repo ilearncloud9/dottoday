@@ -47,6 +47,7 @@ void main() {
   // October 2026 has 5 rows from either week start; August 2026 has 6.
   goldenMatrix(
     'month_compact_oct_sun',
+    a11yVariants: true,
     height: 420,
     build: (_) => _grid(month: 10, weekStart: 0),
   );

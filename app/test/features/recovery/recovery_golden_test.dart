@@ -69,6 +69,7 @@ void main() {
   );
   goldenMatrix(
     'recovery_kept',
+    a11yVariants: true,
     height: 700,
     widths: const {'compact'},
     overrides: [locked()],

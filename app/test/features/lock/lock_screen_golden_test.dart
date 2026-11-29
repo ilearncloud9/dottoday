@@ -28,6 +28,7 @@ void main() {
   setUpAll(loadAppFonts);
   goldenMatrix(
     'lock_screen',
+    a11yVariants: true,
     height: 700,
     widths: const {'compact', 'expanded'},
     overrides: [

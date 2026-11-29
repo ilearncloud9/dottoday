@@ -29,12 +29,14 @@ void main() {
   setUpAll(loadAppFonts);
   goldenMatrix(
     'shell_iphone',
+    a11yVariants: true,
     height: 844,
     widths: const {'compact'},
     build: (_) => const _Shell(),
   );
   goldenMatrix(
     'shell_android',
+    a11yVariants: true,
     height: 915,
     widths: const {'compact'},
     platform: TargetPlatform.android,

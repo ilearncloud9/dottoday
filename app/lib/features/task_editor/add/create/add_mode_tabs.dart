@@ -1,6 +1,8 @@
 import 'package:dottoday/core/editing/add_modes.dart';
 import 'package:dottoday/core/l10n/l10n.dart';
+import 'package:dottoday/core/layout/app_layout.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/core/utils/text_fit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -69,10 +71,33 @@ class AddModeTabs extends StatelessWidget {
     }
 
     if (!popover) {
-      return CupertinoSlidingSegmentedControl<AddMode>(
-        groupValue: mode,
-        onValueChanged: pick,
-        children: children,
+      // At large text a label wider than its equal share ("Brain dump")
+      // would be cut: the tabs take their own widths and scroll sideways
+      // instead (M21.2 F4).
+      return LayoutBuilder(
+        builder: (context, box) {
+          // Only at large text: the drawn layout stays as it is below.
+          final large =
+              MediaQuery.textScalerOf(context).scale(1) > AppLayout.largeText;
+          final share = box.maxWidth / labels.length - 2 * DotSpace.m;
+          final style = CupertinoTheme.of(context).textTheme.textStyle;
+          final fit =
+              !large ||
+              labels.values.every(
+                (l) => textFitsOneLine(context, l, style, share),
+              );
+          final control = CupertinoSlidingSegmentedControl<AddMode>(
+            groupValue: mode,
+            onValueChanged: pick,
+            proportionalWidth: !fit,
+            children: children,
+          );
+          if (fit) return control;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: control,
+          );
+        },
       );
     }
     // The popover's track and raised tab as drawn (E-R2-36); they keep the

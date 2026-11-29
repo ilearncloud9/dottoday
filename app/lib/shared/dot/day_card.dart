@@ -154,8 +154,8 @@ class DayCard extends StatelessWidget {
   /// (a keyboard and a prompt over a small phone), [top] scrolls with the
   /// thread instead of overflowing, as the card's header does (M4.9).
   Widget _pageBody(BuildContext context, BoxConstraints box, List<Widget> top) {
-    List<Widget> thread(GlobalKey? key) => [
-      _thread(key),
+    List<Widget> thread(DayCardKeys keys) => [
+      _thread(keys),
       // The last row scrolls clear of the floating tab bar and + button
       // (their height is in the bottom padding).
       SliverToBoxAdapter(
@@ -172,7 +172,7 @@ class DayCard extends StatelessWidget {
     if (box.maxHeight < _shortCard) {
       return _scroll(
         context,
-        (key) => [
+        (keys) => [
           SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,7 +181,7 @@ class DayCard extends StatelessWidget {
           ),
           SliverPadding(
             padding: const EdgeInsetsDirectional.only(start: DotSpace.xs),
-            sliver: SliverMainAxisGroup(slivers: thread(key)),
+            sliver: SliverMainAxisGroup(slivers: thread(keys)),
           ),
         ],
       );
@@ -204,7 +204,7 @@ class DayCard extends StatelessWidget {
     if (box.maxHeight < _shortCard) {
       return _scroll(
         context,
-        (key) => [SliverToBoxAdapter(child: header), _thread(key)],
+        (keys) => [SliverToBoxAdapter(child: header), _thread(keys)],
       );
     }
     return Column(
@@ -212,13 +212,13 @@ class DayCard extends StatelessWidget {
       children: [
         header,
         // Lazy: only the rows on screen are built (R-15).
-        Expanded(child: _scroll(context, (key) => [_thread(key)])),
+        Expanded(child: _scroll(context, (keys) => [_thread(keys)])),
       ],
     );
   }
 
   /// The card's scroll view, opened at now when [openAtNow] (ED-336).
-  Widget _scroll(BuildContext context, List<Widget> Function(GlobalKey?) of) {
+  Widget _scroll(BuildContext context, List<Widget> Function(DayCardKeys) of) {
     final anchor = openAtNow ? _anchor : null;
     return DayCardScroll(
       anchor: anchor?.fraction,
@@ -231,7 +231,7 @@ class DayCard extends StatelessWidget {
 
   /// The day's thread (and footer), with the card's insets; the now row
   /// carries [anchorKey] while the card opens at it.
-  Widget _thread(GlobalKey? anchorKey) => SliverPadding(
+  Widget _thread(DayCardKeys keys) => SliverPadding(
     // Concept E's 20 gutter (E rules §5.2: thread centre at 44); the now
     // card reaches 10 past it on each side.
     padding: const EdgeInsetsDirectional.fromSTEB(
@@ -244,12 +244,15 @@ class DayCard extends StatelessWidget {
       slivers: [
         // The note scrolls with the thread: pinned, it would grow the
         // header past a short card at the largest text (docs/13 §4.2).
-        if (note case final n?) SliverToBoxAdapter(child: n),
+        if (note case final n?)
+          SliverToBoxAdapter(
+            child: KeyedSubtree(key: keys.lead, child: n),
+          ),
         Thread.sliver(
           entries: entries,
           actions: actions,
           anchorIndex: openAtNow ? _anchor?.index : null,
-          anchorKey: anchorKey,
+          anchorKey: keys.anchor,
           hours: hours,
         ),
         if (footer case final f?) SliverToBoxAdapter(child: f),

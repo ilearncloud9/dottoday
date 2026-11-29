@@ -109,6 +109,7 @@ void main() {
   });
   goldenMatrix(
     'today',
+    a11yVariants: true,
     height: 844,
     widths: const {'compact', 'medium'},
     build: (_) => _today(),
@@ -164,6 +165,7 @@ void main() {
   // spread has no pull-open; Mac/web Month is its own page (M3e.4).
   goldenMatrix(
     'today_month_open',
+    a11yVariants: true,
     height: 1000,
     widths: const {'compact', 'medium'},
     build: (_) => _today(view: (monthOpen: true, month: null)),
@@ -183,6 +185,7 @@ void main() {
   // profile bare, "Wed" over the date with a tonal pill.
   goldenMatrix(
     'today_android',
+    a11yVariants: true,
     height: 844,
     widths: const {'compact'},
     platform: TargetPlatform.android,

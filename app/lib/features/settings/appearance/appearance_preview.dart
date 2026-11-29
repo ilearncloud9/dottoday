@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/core/utils/text_fit.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
 import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/features/settings/widgets/day_shape_group.dart';
@@ -192,14 +193,37 @@ class _Day extends StatelessWidget {
       color: today ? t.colors.onAccent : t.colors.ink,
       fontWeight: FontWeight.w700,
     );
-    return Container(
-      width: DotSize.pickerDot,
-      height: DotSize.pickerDot,
-      alignment: Alignment.center,
-      decoration: today
-          ? BoxDecoration(color: t.colors.accentFill, shape: BoxShape.circle)
-          : null,
-      child: Text(text, style: style),
+    // The circle grows with the text up to the column, as the week strip
+    // does (M21.2 F5: the dates were cut at 200 %).
+    return LayoutBuilder(
+      builder: (context, box) {
+        final (side, scaler) = fitInCircle(
+          context,
+          text,
+          style,
+          least: DotSize.pickerDot,
+          room: box.maxWidth,
+          inset: DotSpace.xxs,
+        );
+        return Container(
+          width: side,
+          height: side,
+          alignment: Alignment.center,
+          decoration: today
+              ? BoxDecoration(
+                  color: t.colors.accentFill,
+                  shape: BoxShape.circle,
+                )
+              : null,
+          child: Text(
+            text,
+            maxLines: 1,
+            softWrap: false,
+            textScaler: scaler,
+            style: style,
+          ),
+        );
+      },
     );
   }
 }

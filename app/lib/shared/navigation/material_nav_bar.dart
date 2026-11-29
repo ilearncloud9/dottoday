@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:dottoday/core/editing/add_anchor.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/core/utils/text_fit.dart';
 import 'package:dottoday/shared/dot/solid_chrome.dart';
 import 'package:dottoday/shared/navigation/dot_shell.dart';
 import 'package:dottoday/shared/navigation/drag_targets.dart';
@@ -152,17 +153,68 @@ class _Toolbar extends StatelessWidget {
           horizontal: DotSpace.xs,
           vertical: DotSpace.xs,
         ),
-        child: Row(
-          children: [
-            for (final (i, d) in bar.items.indexed)
-              Expanded(child: _item(context, i, d)),
-          ],
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final all = _allFit(context, box.maxWidth);
+            final others = (bar.items.length - 1) * DotTouch.android;
+            // Now and Settings select no tab (-1): then every place is
+            // an icon at large text.
+            final current =
+                bar.selected >= 0 && bar.selected < bar.items.length;
+            final own =
+                all ||
+                (current &&
+                    _fits(context, bar.selected, box.maxWidth - others));
+            return Row(
+              children: [
+                for (final (i, d) in bar.items.indexed)
+                  if (all || i == bar.selected)
+                    Expanded(child: _item(context, i, d, labelled: own))
+                  else
+                    SizedBox(
+                      width: DotTouch.android,
+                      child: _item(context, i, d, labelled: false),
+                    ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _item(BuildContext context, int i, ShellDestination d) {
+  /// Whether every name fits its share of the bar on one line. At large
+  /// text they don't ("Calen", M21.2 B2): then only the current place shows
+  /// its name, as Material's selected-label-only bar does, and the others
+  /// are icons whose names are still spoken.
+  bool _allFit(BuildContext context, double width) {
+    final room = width / bar.items.length;
+    return [
+      for (var i = 0; i < bar.items.length; i++) i,
+    ].every((i) => _fits(context, i, room));
+  }
+
+  /// Whether item [i]'s name fits [room] on one line; when even the
+  /// current place's doesn't, it is an icon too, never a cut word.
+  bool _fits(BuildContext context, int i, double room) {
+    final t = DotTheme.of(context);
+    final style = t.styles.androidTab(
+      i == bar.selected ? t.styles.tabLabelActive : t.styles.tabLabel,
+    );
+    return textFitsOneLine(
+      context,
+      bar.items[i].label,
+      style,
+      room - 2 * DotSpace.xxs,
+    );
+  }
+
+  Widget _item(
+    BuildContext context,
+    int i,
+    ShellDestination d, {
+    required bool labelled,
+  }) {
     final t = DotTheme.of(context);
     final c = t.colors;
     final selected = i == bar.selected;
@@ -184,15 +236,17 @@ class _Toolbar extends StatelessWidget {
             spacing: DotSpace.xxs,
             children: [
               ShellIcon(destination: d, active: selected, color: ink),
-              Text(
-                d.label,
-                maxLines: 1,
-                style: t.styles
-                    .androidTab(
-                      selected ? t.styles.tabLabelActive : t.styles.tabLabel,
-                    )
-                    .copyWith(color: ink),
-              ),
+              if (labelled)
+                Text(
+                  d.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: t.styles
+                      .androidTab(
+                        selected ? t.styles.tabLabelActive : t.styles.tabLabel,
+                      )
+                      .copyWith(color: ink),
+                ),
             ],
           ),
         ),

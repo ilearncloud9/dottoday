@@ -1,4 +1,5 @@
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/core/utils/text_fit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -59,14 +60,30 @@ class DotSegmented<T extends Object> extends StatelessWidget {
         },
       );
     }
-    return SegmentedButton<T>(
-      segments: [
-        for (final (v, label) in segments)
-          ButtonSegment(value: v, label: Text(label)),
-      ],
-      selected: {selected},
-      showSelectedIcon: false,
-      onSelectionChanged: (s) => _pick(s.single),
+    return LayoutBuilder(
+      builder: (context, box) => SegmentedButton<T>(
+        // At large text a label wider than its share would break
+        // ("Everythin-g", M21.2 F5): the choices stack instead.
+        direction: _fitsSide(context, box.maxWidth)
+            ? Axis.horizontal
+            : Axis.vertical,
+        segments: [
+          for (final (v, label) in segments)
+            ButtonSegment(value: v, label: Text(label)),
+        ],
+        selected: {selected},
+        showSelectedIcon: false,
+        onSelectionChanged: (s) => _pick(s.single),
+      ),
     );
+  }
+
+  /// Whether every label fits its equal share of [width] on one line,
+  /// inside Material's 12 side padding and the 1 px outline.
+  bool _fitsSide(BuildContext context, double width) {
+    if (!width.isFinite) return true;
+    final style = Theme.of(context).textTheme.labelLarge ?? const TextStyle();
+    final room = width / segments.length - 2 * DotSpace.m - 2;
+    return segments.every((s) => textFitsOneLine(context, s.$2, style, room));
   }
 }

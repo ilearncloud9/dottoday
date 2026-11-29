@@ -81,16 +81,19 @@ void main() {
   testWidgets('Android compact: the floating toolbar 24 above the bottom, '
       'the + beside it (ED-125)', (tester) async {
     await _size(tester, 412, 892);
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(_shell());
     expect(find.byType(MaterialBarShell), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    // Today · Inbox · Calendar · Search (E-Phones, ED-075).
-    expect(find.text('Calendar'), findsOneWidget);
+    // Today · Inbox · Calendar · Search (E-Phones, ED-075). By name: the
+    // 1 em test font is too wide for the bar to show them (M21.2 B2).
+    expect(find.bySemanticsLabel('Calendar'), findsOneWidget);
     final add = tester.getRect(find.byTooltip('Add a task'));
-    final today = tester.getRect(find.text('Today'));
+    final today = tester.getRect(find.bySemanticsLabel('Today'));
     expect(add.right, 412 - 16);
     expect(add.left, greaterThan(today.right));
     expect(892 - add.bottom, 32);
+    semantics.dispose();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   // Box 173 (M21): with the keyboard up the toolbar and + step aside.
@@ -100,13 +103,15 @@ void main() {
     await _size(tester, 412, 892);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     addTearDown(tester.view.resetViewInsets);
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(_shell());
-    expect(find.text('Calendar'), findsNothing);
+    expect(find.bySemanticsLabel('Calendar'), findsNothing);
     expect(find.byTooltip('Add a task'), findsNothing);
     tester.view.resetViewInsets();
     await tester.pump();
-    expect(find.text('Calendar'), findsOneWidget);
+    expect(find.bySemanticsLabel('Calendar'), findsOneWidget);
     expect(find.byTooltip('Add a task'), findsOneWidget);
+    semantics.dispose();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   // The handoff's G3-6 insets: gesture navigation reports side back-gesture
@@ -270,10 +275,12 @@ void main() {
   testWidgets('taps map back to the full destination list', (tester) async {
     await _size(tester, 390);
     final taps = <int>[];
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(_shell(onSelect: taps.add));
-    await tester.tap(find.text('Search'));
-    await tester.tap(find.text('Inbox'));
+    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.tap(find.bySemanticsLabel('Inbox'));
     expect(taps, [3, 1]);
+    semantics.dispose();
   });
 
   testWidgets('the Calendar selected at phone width lights its tab', (

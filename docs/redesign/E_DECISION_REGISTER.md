@@ -1423,3 +1423,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-11-29, ED-506:** M21.1 part 3: the last runs (60, 298, 59, 310, 150 pass); Safari's ⌘[ no longer also steps the day; onboarding's "One more" / "Two more"; the Mac's Control-click opens the right-click menu.
 - **2026-11-29, ED-507:** M21.1 part 4: the Mac Edit menu gains Cut, Copy, Paste and Select All (no key equivalents, as Undo); the folded view picker gets a calendar icon.
 - **2026-11-29, ED-508:** the recovery screens (another tab, can't open, moved) centred in the window, every line centred (owner; supersedes E-R2-21 §6's top-left).
+- **2026-11-29, ED-509:** M21.2 fix round: month dates whole, Android's bar names only the current place at large text, Today's header scrolls away above 130 %, the learning note never cut, titles break between words only, Create task's header and tabs at large text, Android's stacked segments and "Earlier", Now clear of Day ▾.

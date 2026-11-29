@@ -38,6 +38,7 @@ void main() {
   });
   goldenMatrix(
     'routines',
+    a11yVariants: true,
     height: 1200,
     overrides: _overrides(),
     build: (_) => _page(),
@@ -64,6 +65,7 @@ void main() {
   // Dropping Gym day on today: the proposal over the day.
   goldenMatrix(
     'routine_drop',
+    a11yVariants: true,
     height: 1100,
     widths: const {'compact', 'expanded'},
     overrides: _overrides(),

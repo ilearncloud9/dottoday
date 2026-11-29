@@ -123,6 +123,7 @@ void main() {
   });
   goldenMatrix(
     'review_sheet',
+    a11yVariants: true,
     height: 900,
     widths: const {'compact', 'medium'},
     overrides: _overrides(),

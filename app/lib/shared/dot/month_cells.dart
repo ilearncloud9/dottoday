@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/core/utils/text_fit.dart';
 import 'package:dottoday/shared/dot/month_models.dart';
 import 'package:flutter/material.dart';
 
@@ -12,12 +13,17 @@ class CompactMonthCell extends StatelessWidget {
     required this.day,
     this.selected = false,
     this.autofocus = false,
+    this.width = double.infinity,
     this.onTap,
     super.key,
   });
 
   final MonthDay day;
   final bool selected;
+
+  /// The cell's width, which the date's circle grows to at most; from the
+  /// grid, as its rows size intrinsically.
+  final double width;
 
   /// Takes the keys when its month opens (Go to date's day on show).
   final bool autofocus;
@@ -48,23 +54,7 @@ class CompactMonthCell extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: _selection,
-                height: _selection,
-                alignment: Alignment.center,
-                decoration: selected
-                    ? BoxDecoration(shape: BoxShape.circle, color: c.accent)
-                    : day.ringed
-                    ? BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: c.accent,
-                          width: DotSize.smallDotOutline,
-                        ),
-                      )
-                    : null,
-                child: Text(day.date, style: date),
-              ),
+              _date(context, date, width),
               SizedBox(
                 height: DotSize.weekDot + DotSpace.xs,
                 child: _dots(context),
@@ -72,6 +62,43 @@ class CompactMonthCell extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// The date in its selection circle: the circle grows with the text up
+  /// to the cell's width, so "18" stays whole at 200 % (M21.2 B1).
+  Widget _date(BuildContext context, TextStyle date, double room) {
+    final c = DotTheme.of(context).colors;
+    final (side, scaler) = fitInCircle(
+      context,
+      day.date,
+      date,
+      least: _selection,
+      room: room,
+      inset: DotSpace.xxs,
+    );
+    return Container(
+      width: side,
+      height: side,
+      alignment: Alignment.center,
+      decoration: selected
+          ? BoxDecoration(shape: BoxShape.circle, color: c.accent)
+          : day.ringed
+          ? BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: c.accent,
+                width: DotSize.smallDotOutline,
+              ),
+            )
+          : null,
+      child: Text(
+        day.date,
+        maxLines: 1,
+        softWrap: false,
+        textScaler: scaler,
+        style: date,
       ),
     );
   }

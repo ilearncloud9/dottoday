@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
+- At very large text sizes: the month's dates stay whole, Android's bottom bar names only the screen you're on instead of cutting every name, Today's date and week slide away as you scroll the day, the "reality thread" note is never cut off, page titles no longer break in the middle of a word, Create task's buttons and tabs fit, Android's Everything · Less choice stacks, Now's "Earlier" sits above its task, and Now's last row scrolls clear of the Day button.
 - The "open in another tab" and other recovery screens are now centred in the window.
 - The Mac Edit menu now has Cut, Copy, Paste and Select All. When the calendar views fold into one button on a narrow window, it shows a calendar icon so it isn't confused with the Day menu.
 - In Safari, ⌘[ now only goes back, without also moving the day. Onboarding says "One more" when there's only one reminder to offer. On the Mac, Control-click opens the same menu as a right-click.

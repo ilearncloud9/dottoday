@@ -24,8 +24,9 @@ class DayCardScroll extends StatefulWidget {
 
   /// The card's slivers; the anchor row carries the given key while the
   /// card looks for it, and none after (null), so a later change of live
-  /// task never rebuilds a row mid-drag.
-  final List<Widget> Function(GlobalKey? anchorKey) slivers;
+  /// task never rebuilds a row mid-drag. What leads the thread (the
+  /// learning note) carries [DayCardKeys.lead], so opening never cuts it.
+  final List<Widget> Function(DayCardKeys keys) slivers;
 
   /// The bottom strip the floating controls cover.
   final double clearance;
@@ -34,9 +35,19 @@ class DayCardScroll extends StatefulWidget {
   State<DayCardScroll> createState() => _DayCardScrollState();
 }
 
+/// The keys [DayCardScroll.slivers] hangs on its rows: [anchor] on the
+/// row it opens at, while it looks for it; [lead] on a box above the
+/// thread that must show whole or not at all.
+typedef DayCardKeys = ({GlobalKey? anchor, GlobalKey lead});
+
 class _DayCardScrollState extends State<DayCardScroll> {
   final _controller = ScrollController();
   final _anchorKey = GlobalKey();
+  final _leadKey = GlobalKey();
+
+  /// Room added under the thread so the edge can fall below the lead box
+  /// on a day too short to scroll that far (M21.2 F2).
+  double _foot = 0;
 
   /// A wider build reach, in viewports, while the lazy list has not built
   /// the anchor row yet; the view stays put meanwhile, so nothing
@@ -95,6 +106,36 @@ class _DayCardScrollState extends State<DayCardScroll> {
       p.minScrollExtent,
       p.maxScrollExtent,
     );
+    _clearOfLead(p, target);
+  }
+
+  /// Goes to [target], unless the edge would then fall inside the lead
+  /// box and cut the learning note to "so far" (M21.2 F2): then just past
+  /// it, adding room under the thread when the day is too short for that.
+  void _clearOfLead(ScrollPosition p, double target) {
+    final lead = _lead();
+    if (lead == null || target <= lead.start || target >= lead.end) {
+      return _go(p, target);
+    }
+    final room = lead.end - p.maxScrollExtent;
+    if (room <= 0) return _go(p, lead.end);
+    setState(() => _foot = room);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients) {
+        _go(_controller.position, lead.end);
+      }
+    });
+  }
+
+  /// Where the lead box starts and ends, as scroll offsets.
+  ({double start, double end})? _lead() {
+    final box = _leadKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.height == 0) return null;
+    final at = RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset;
+    return (start: at, end: at + box.size.height);
+  }
+
+  void _go(ScrollPosition p, double target) {
     final motion = DotTheme.of(context).motion;
     if (motion.isReduced) return p.jumpTo(target);
     unawaited(p.animateTo(target, duration: motion.slow, curve: motion.curve));
@@ -112,6 +153,9 @@ class _DayCardScrollState extends State<DayCardScroll> {
       final r? => ScrollCacheExtent.viewport(r),
       null => null,
     },
-    slivers: widget.slivers(_seeking ? _anchorKey : null),
+    slivers: [
+      ...widget.slivers((anchor: _seeking ? _anchorKey : null, lead: _leadKey)),
+      if (_foot > 0) SliverToBoxAdapter(child: SizedBox(height: _foot)),
+    ],
   );
 }

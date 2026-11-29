@@ -4,6 +4,7 @@ import 'package:dottoday/core/router/app_routes.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import '../timeline/calendar/calendar_world.dart';
@@ -12,6 +13,9 @@ import '../timeline/calendar/calendar_world.dart';
 // over pull-ups (ED-234, ED-238): checked in the whole app, page by page.
 
 void main() {
+  // The app's fonts: Android's bar shows its names only when they fit
+  // (M21.2 B2), which the 1 em test font never does.
+  setUpAll(loadAppFonts);
   setUpAll(tz_data.initializeTimeZones);
 
   /// The bar's Add, as a finger reaches it: a labelled button on iPhone,

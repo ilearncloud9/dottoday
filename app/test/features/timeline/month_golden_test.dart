@@ -20,6 +20,7 @@ void main() {
   });
   goldenMatrix(
     'month',
+    a11yVariants: true,
     height: 1100,
     // Compact: the route opens at any width; there it is the phones' month.
     widths: const {'compact', 'expanded', 'expanded_min'},

@@ -16,6 +16,7 @@ import 'package:dottoday/features/settings/widgets/account_row.dart';
 import 'package:dottoday/shared/settings/settings_frame.dart';
 import 'package:dottoday/shared/settings/settings_group.dart';
 import 'package:dottoday/shared/states/screen_states.dart';
+import 'package:dottoday/shared/text/whole_words_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -152,7 +153,7 @@ class _RootTitle extends StatelessWidget {
       ),
       child: Semantics(
         header: true,
-        child: Text(
+        child: WholeWordsText(
           context.l10n.navSettings,
           style: settingsTitleStyle(context),
         ),

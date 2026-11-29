@@ -3,6 +3,7 @@ import 'package:dottoday/core/router/app_router.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/occurrence.dart';
 import 'package:dottoday/domain/entities/settings.dart';
+import 'package:dottoday/features/timeline/widgets/day_menu_chip.dart';
 import 'package:dottoday/shared/dot/done_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,5 +137,18 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^Day horizon')));
     await tester.pumpAndSettle();
     expect(where(router), '/today');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  // M21.2 F6: at 200 % Day ▾ sat over "Add to the day"; scrolled to its
+  // end, Now's list stops 16 above Day ▾, as Today's foot does.
+  testWidgets('at 200 % the list ends clear of Day ▾', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester, at(9, 42), blocks: const []);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    final add = tester.getRect(find.text('Add to the day'));
+    final day = tester.getRect(find.byType(DayMenuChip));
+    expect(add.bottom, lessThanOrEqualTo(day.top - 16));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
