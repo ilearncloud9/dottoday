@@ -190,81 +190,99 @@ class _FillsStepState extends ConsumerState<FillsStep>
         key: _stack,
         clipBehavior: Clip.none,
         children: [
-          SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
-              child: IntrinsicHeight(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: OnbSize.titleTop),
-                    Semantics(
-                      header: true,
-                      child: BalancedText(
-                        l10n.onboardingHabitsTitle,
-                        style: t.styles.onbTitle,
-                        textAlign: TextAlign.start,
-                        maxWidth: box.maxWidth,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, room) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: room.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: OnbSize.titleTop),
+                            Semantics(
+                              header: true,
+                              child: BalancedText(
+                                l10n.onboardingHabitsTitle,
+                                style: t.styles.onbTitle,
+                                textAlign: TextAlign.start,
+                                maxWidth: box.maxWidth,
+                              ),
+                            ),
+                            const SizedBox(height: OnbSize.subTop),
+                            Text(
+                              l10n.onboardingHabitsBody,
+                              style: t.styles.onbSub,
+                            ),
+                            const SizedBox(height: OnbSize.fillsTop),
+                            Expanded(
+                              child: FillsDayThread(
+                                day: day,
+                                picked: picked,
+                                color: color,
+                                width: box.maxWidth,
+                                dotKey: (id) => _key(_rowDots, id),
+                                land: _land,
+                                flying: _flight?.id,
+                                landing: _landing,
+                              ),
+                            ),
+                            const SizedBox(height: OnbSize.chipsTop),
+                            FillsChips(
+                              full: draft.full,
+                              dotKeys: {
+                                for (final f in chips)
+                                  f.id: _key(_chipDots, f.id),
+                              },
+                              chips: [
+                                for (final f in chips)
+                                  (
+                                    id: f.id,
+                                    title: f.title,
+                                    color: color(f),
+                                    glyph: TaskIcon.fromKey(f.iconKey).glyph,
+                                    picked: draft.picked.contains(f.id),
+                                  ),
+                              ],
+                              onTap: (id) {
+                                final f = chips.firstWhere((c) => c.id == id);
+                                _tap(f, color(f));
+                              },
+                            ),
+                            const SizedBox(height: OnbSize.chipsBottom),
+                            FillsAdd(
+                              controller: _text,
+                              focus: _focus,
+                              dotKey: _addDot,
+                              color: t
+                                  .tasks[TaskColor.fromKey(look.colorKey)]
+                                  .ring,
+                              glyph: TaskIcon.fromKey(look.iconKey).glyph,
+                              count: draft.picked.length,
+                              full: draft.full,
+                              onAdd: () => _add(profile, day, picked),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: OnbSize.subTop),
-                    Text(l10n.onboardingHabitsBody, style: t.styles.onbSub),
-                    const SizedBox(height: OnbSize.fillsTop),
-                    Expanded(
-                      child: FillsDayThread(
-                        day: day,
-                        picked: picked,
-                        color: color,
-                        width: box.maxWidth,
-                        dotKey: (id) => _key(_rowDots, id),
-                        land: _land,
-                        flying: _flight?.id,
-                        landing: _landing,
-                      ),
-                    ),
-                    const SizedBox(height: OnbSize.chipsTop),
-                    FillsChips(
-                      full: draft.full,
-                      dotKeys: {
-                        for (final f in chips) f.id: _key(_chipDots, f.id),
-                      },
-                      chips: [
-                        for (final f in chips)
-                          (
-                            id: f.id,
-                            title: f.title,
-                            color: color(f),
-                            glyph: TaskIcon.fromKey(f.iconKey).glyph,
-                            picked: draft.picked.contains(f.id),
-                          ),
-                      ],
-                      onTap: (id) {
-                        final f = chips.firstWhere((c) => c.id == id);
-                        _tap(f, color(f));
-                      },
-                    ),
-                    const SizedBox(height: OnbSize.chipsBottom),
-                    FillsAdd(
-                      controller: _text,
-                      focus: _focus,
-                      dotKey: _addDot,
-                      color: t.tasks[TaskColor.fromKey(look.colorKey)].ring,
-                      glyph: TaskIcon.fromKey(look.iconKey).glyph,
-                      count: draft.picked.length,
-                      full: draft.full,
-                      onAdd: () => _add(profile, day, picked),
-                    ),
-                    const SizedBox(height: OnbSize.addBottom),
-                    OnbPrimary(
-                      label: draft.picked.isEmpty
-                          ? l10n.onboardingSkipForNow
-                          : l10n.onboardingFillsDone,
-                      onPressed: () => unawaited(_done(picked)),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(height: OnbSize.addBottom),
+              // Pinned at the foot: on a short card (a tablet in landscape, a
+              // short browser window) the rest scrolls above it, never the
+              // button off the card's edge (M21).
+              OnbPrimary(
+                label: draft.picked.isEmpty
+                    ? l10n.onboardingSkipForNow
+                    : l10n.onboardingFillsDone,
+                onPressed: () => unawaited(_done(picked)),
+              ),
+            ],
           ),
           Positioned.fill(
             child: IgnorePointer(

@@ -32,6 +32,71 @@ Available here: iOS 18.6 and 26.5 simulators, Android API 37 emulators (phone, t
 | 2026-11-28 | Chromium, 390 × 844 | Page before Flutter starts (322) | Before white in dark mode; after #171416 for system dark and for Dark picked in the app, #FBF7F1 otherwise |
 | 2026-11-28 | Android emulator Chrome | Mobile web keyboard (311) | Not run: Chrome's first-run screen asks to accept Google's terms; not accepted for the owner |
 | 2026-11-28 | flutter test (full) | Suite | 8,720 passed; 5 Supabase setups failed (Docker off) |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Calendar tab (139) | PASS: no Day control |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Quick tap on Day ▾ (159) | PASS: the native menu opens |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Day ▾ menu (136, 146) | Every G2-9 command and group present; FAIL: order reversed when it opens upward (rules §859/§942 want fixed order); "This week" where ED-099 named it "Week in review" |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Day ▾ on tomorrow (147) | PASS: Time items off; Need more time an item, not a submenu |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Increase Contrast (143, 148, IC part) | PASS: native bar solid with its outline, capsules and Day ▾ outlined, thread and card edge stronger. Reduce Transparency can't be set in the Simulator from here |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Dark mode | PASS: inactive tabs #C7BEC4 |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Text at ~200 % and 310 % (150) | FAIL: the week strip cuts its numbers (23–29 read "2") |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Evening prompts | FAIL: the Day review card (and Close the day on 26.5) covers Day ▾ |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Create task title, return key (202) | FAIL: return adds a new line instead of creating the task (the field allows 3 lines) |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Drag with the keyboard up (205) | PASS: the keyboard hides first; sheet and draft stay |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Step, Return (206) | PASS: the step is added |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Step field with the keyboard up (211) | FAIL: the field stays behind the keyboard |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | No "Add another" (223) | PASS |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Live arc and icon (237) | PASS: ring shade #338ED1 (sky), not the fill |
+| 2026-11-28 | iPhone 16 Pro simulator, iOS 18.6 | Colour and icon sheet (243, 277) | PASS: half height, task above re-colours live; amber ink tick, coral white tick |
+| 2026-11-28 | iPhone 17 Pro simulator, iOS 26.5 | Full tab capsule (133) | FAIL: 250 pt wide, 63 pt from the left; the spike measured 292 pt, 21 / 6 / 21 (ED-131 F1). + 21 from the right and 6 from the capsule: PASS |
+| 2026-11-29 | iPhone 16 Pro simulator, iOS 18.6 | Deep links (156, 157) | PASS: inbox, calendar, day/2026-12-02, settings/appearance and add open their screens and tabs; an unknown task id opens Today (by design); a bad settings page is ignored; links that arrive while Create task is open leave the draft alone |
+| 2026-11-29 | iPhone 16 Pro simulator, iOS 18.6 | Less bar (149) | PASS: + 21 / 21, capsule 21 to 312 pt, 6 pt to the +, centres level |
+| 2026-11-29 | iPhone 16 Pro simulator, iOS 18.6 | Rotation and larger text (150) | PASS: landscape keeps 21 / 6 / 21 (capsule 21 to 784, + 790 to 853), inline tabs; at accessibility-large the content scrolls clear of Day ▾ and the bar keeps its geometry. Other iPhone sizes not run (no access to the 16e simulator) |
+| 2026-11-29 | iPhone 16 Pro simulator, iOS 18.6 | Large Content Viewer (155) | Not checked: its pop-up shows only while the finger is down, which a screenshot cannot catch. Full Keyboard Access needs a device (ED-133) |
+| 2026-11-29 | iPhone 16 Pro simulator, iOS 18.6 | Status bar after Create task | FAIL: closing the Full Create task sheet leaves the status bar white on the cream ground (time, Wi-Fi and battery unreadable) until something else redraws it |
+| 2026-11-29 | iPhone 17 Pro simulator, iOS 26.5 | Less capsule (149) | FAIL: 250 pt wide, 63 pt from the left (ED-132: Apple's three-tab width, 274 pt measured). Full and Less get the same 250 pt; before Flutter draws, the native bar is full width, so our own layout narrows it. + 21 / 6: PASS |
+| 2026-11-29 | iPhone 17 Pro simulator, iOS 26.5 | Sign in to sync card | FAIL: it covers Day ▾ (as the evening cards, E-R2-23 §4) |
+| 2026-11-29 | iPad simulator (834 × 1210), iOS 26.5 | Navigation (304) | PASS: iPadOS top tabs with the sidebar button and the + top right; landscape shows the native sidebar with Settings at its foot |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Need more time (262, 259) | PASS: Time · Plan · Day menu with +5 / +15 / +30 and Then shift the rest; +15 tapped twice quickly extends once (5:30 to 5:45) |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Docking and resizing (291, 286) | PASS: at 1210 the editor docks; at 834 it floats; a typed note survives both turns. FAIL: after docked to floating the floating panel has lost its … and Done row |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Toolbar beside the docked editor (325) | FAIL: wraps to two rows at normal text (ED-393: one line at every width). Two "Day ▾" controls side by side (the folded view pop-up and the Day menu) |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Modal backdrop (276) | FAIL: the native tab bar and + stay above the dimmed backdrop and keep working behind onboarding and the floating task panel (a tap on Inbox switched the screen behind onboarding); the toast also draws over the panel |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Onboarding card | Note: phone-height card with empty space above Back; the step's main button needs a scroll |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Return in the title | FAIL: as on iPhone, a new line instead of creating the task |
+| 2026-11-29 | iPad simulator, iOS 26.5 | Earlier fold (272, 267) | Partly: a past open task stays out of any fold ("not done"); the Earlier fold itself not seen at 5 AM, when everything sits under "before Wake Up" |
+| 2026-11-29 | Android phone emulator API 37 | Bar (172, 175) | PASS: frosted over the content on Android 12+; one rounded highlight behind the current icon and label. FAIL: with high-contrast text on (also after a restart) the bar stays frosted: Flutter reports high contrast only on iOS and the app's own reader answers only on iOS, macOS and the web |
+| 2026-11-29 | Android phone emulator API 37 | Create task (224, 205) | PASS: the header names the mode (New task, Brain dump); Back closes the keyboard first, then asks "Discard this task?" with the typed text kept. FAIL: Enter in the title adds a new line; the selected "✓ Brain dump" segment wraps to two lines; the line over the title wraps "min" alone |
+| 2026-11-29 | Android phone emulator API 37 | Need more time chips (260) | PASS: 44 dp minimum (measured 43 with antialiasing); at 2.0 font scale the label moves above and the three chips fit one row |
+| 2026-11-29 | Android phone emulator API 37 | Landscape (288) | PASS: 915 × 412 keeps the phone layout and bar |
+| 2026-11-29 | Android phone emulator API 37 | Keyboard (173) | FAIL: the bar rides up above the keyboard instead of hiding |
+| 2026-11-29 | Android phone emulator API 37 | Sign in to sync card | FAIL: covers Day ▾ and, in landscape, most of the day |
+| 2026-11-29 | Android phone emulator API 37 | Inbox filters | Note: the row scrolls but cuts its last chip mid-word beside "Sort: added", with no fade (same on iPhone) |
+| 2026-11-29 | Android tablet emulator API 37, dark, 1280 dp | Shell (304, 291) | PASS: drawer with Settings at its foot, Plan panel, one-line toolbar. FAIL: the toolbar ignores the status bar inset (the system icons sit on the inspector button); onboarding's "Skip for now" is cut in half by the card's bottom edge |
+| 2026-11-29 | Mac app (debug), 1280 × 800 | Menus (254) | PASS: Title Case except "Show Plan panel" (View). Day menu still "This Week" (ED-099). The Edit menu has Undo, Redo, Delete and Copy Day as Text, with no Cut, Copy, Paste or Select All (no decision covers it: owner question) |
+| 2026-11-29 | Mac app (debug) | Narrow toolbar (297) | PASS: at 1000 the view tabs fold into a pop-up and Search to its icon with ⌘K; at 840 the date drops its year; one line throughout. The folded view pop-up and the Day menu both read "Day ▾" side by side (owner question) |
+| 2026-11-29 | Mac app (debug) | Plan panel (324) and Week (295) | PASS: View › Show Plan panel opens it as a split pane beside the day; Week at 1280 opens with Today in view |
+| 2026-11-29 | Mac app (debug) | Now mini window (61) | PASS: Window › Show Now opens the floating Now panel ("Nothing else today · Wind Down at 10:35 PM") |
+| 2026-11-29 | Mac app (debug) | Right-click menus (60) | Not verified: a synthetic right-click (CGEvent) opened nothing on an Inbox row or a Week block, while synthetic left clicks work; needs a real right-click |
+| 2026-11-29 | Mac app (debug), light | Sidebar (183, 191) | PASS: warm-tinted vibrancy, icons readable. FAIL: over this Mac's darker wallpaper the vibrancy reads #D4D2CE and the secondary text #6A6273 is 3.86:1 (191 needs ≥ 4.5 on other wallpapers; 4.75 on #EFE7DB). Dark with the custom green App colour: icons still nearly invisible (open since 2026-11-28) |
+| 2026-11-29 | Mac app (debug) | Keyboard (188) | Partly: Tab moves through the sidebar; focus shows as a grey row fill, not a ring |
+| 2026-11-29 | Mac app (debug) | Reduce Transparency, Increase Contrast, other wallpapers (184, 186, 190) | Not run: each changes the owner's own system settings; asked first |
+| 2026-11-29 | Chromium (built-in browser), 1280 × 800 | `?task=` and history (59, 310) | PASS: opening a task writes `#/today?task=…`; refresh reopens the inspector on it; Back closes it and drops `?task=`; Forward reopens it |
+| 2026-11-29 | Chromium, 375 × 812 (touch) | Mobile web (276) | PASS: the web's own bar and + Add; the bar steps aside while typing; a click on the dimmed day behind Create task opens nothing. Screen-reader exclusion not checkable here (Flutter builds its web semantics only when a reader asks) |
+| 2026-11-29 | Chromium, 800 × 600 | Onboarding | FAIL: the routines step's main button is cut in half by the card's bottom edge (as on the Android tablet) |
+| 2026-11-29 | Safari; touch-first wide web (63) | — | Not run this round |
+| 2026-11-29 | Fix round 2 (ED-505), iPhone 17 Pro iOS 26.5 | Return in the title (1) | PASS after fix: the keyboard's return creates the task (iOS sends a line break the multi-line title kept; now it submits). Also iPad and Android |
+| 2026-11-29 | Fix round 2, iPhone 17 Pro iOS 26.5 | Day menu order (3) | PASS after fix: Time · Plan · Day from the top when it opens upward |
+| 2026-11-29 | Fix round 2, iPhone 17 Pro iOS 26.5 | Notes above the keyboard (6) | PASS after fix: a focused note scrolls clear of the keyboard in Create task; the edit sheet has the same |
+| 2026-11-29 | Fix round 2, iPhone 17 Pro iOS 26.5 | Status bar after Create task (8) | PASS after fix: dark text on the cream ground once the sheet closes |
+| 2026-11-29 | Fix round 2, iPad iOS 26.5 | Modal backdrop (9) | PASS after fix: behind onboarding and the floating task panel the tabs take no tap and the + fades. The toast shown before the panel opened still draws over it (open) |
+| 2026-11-29 | Fix round 2, iPad iOS 26.5 | Toolbar beside the docked editor (10) | PASS after fix: one line as E-R2-4 frame 3 draws it (Plan panel, Today, date, view) |
+| 2026-11-29 | Fix round 2, iPad iOS 26.5 | Panel header after a turn (11) | PASS after fix: ⋯ and Done stay above the scroll |
+| 2026-11-29 | Fix round 2, iPad and web | Onboarding button (17) | PASS after fix: the step's main button pinned at the card's foot; no empty strip above Back |
+| 2026-11-29 | Fix round 2, Android phone API 37 | High contrast (12), keyboard (14), segment (13) | PASS after fix: solid bar and + with high-contrast text, back to frosted live; bar hidden with the keyboard; "Brain dump" on one line |
+| 2026-11-29 | Fix round 2, Android tablet API 37 | Status bar (15) | PASS after fix: the toolbar starts below the status bar |
+| 2026-11-29 | Fix round 2, Mac app | Sidebar secondary text (16) | PASS after fix: #4C4655 on #D4D2CE, 5.89:1 (was 3.86) |
+| 2026-11-29 | Fix round 2, goldens | Week strip at 200 % (5), Inbox chips (18) | PASS after fix: dates whole in growing circles (new `_t2`/`_rtl` week strip goldens; the picker's week golden had baked in an overflow bar); the chips fade under Sort |
+| 2026-11-29 | Fix round 2 | iOS 26 Full capsule (7) and cards over Day ▾ (2) | Owner (ED-505): the capsule stays at iOS's own width (B); the cards at Today's foot end 16 above Day ▾ (A), built and tested (later_cards_test) |
+| 2026-11-29 | Test audit (267, 268, 270, 286, 287, 310, 320, 62) | Tests named in the boxes | Partly covered. Missing: Earlier fold widget tests and reopen announcement (267, 268); reduced-motion test and reopened / none / 200 % goldens (270); the real task editor across 1160 (286); goldens at 599/600, 839, 960, 1099, 1159/1160 (287); browser Forward and refresh (310); 18 screens with one theme only (320); no label test for step checkboxes and switches (62) |
 
 ## Every box
 

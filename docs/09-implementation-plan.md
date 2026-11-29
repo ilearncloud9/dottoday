@@ -896,6 +896,7 @@ Rules for every task in M18 to M22:
   - Plan panel resizing;
   - the web storage browsers (Safari, Firefox, Chromium).
   - [x] Part 1 done 2026-11-28 (ED-504): every box triaged in `docs/redesign/M21_QA_LEDGER.md` (71 run here, 16 by test, 10 built in the fix round, 16 need owner hardware, 4 superseded, 4 owner decisions); the fix round built and run on the iPhone 18.6 simulator, the Android emulator, the Mac and Chromium; 29 boxes ticked. Next: part 2, the simulator, Mac and browser runs in the ledger's "run here" group.
+  - [x] Part 2 done 2026-11-29 (ED-505): the iPhone leftovers, iPad, Android phone and tablet, Mac and Chromium runs (22 boxes pass, 18 findings, `M21_QA_LEDGER.md`); fix round 2: 14 fixed and checked on device; cards at Today's foot clear Day ▾; iOS 26's capsule at iOS's width. Left: Safari, touch-first wide web, Mac right-click and system settings, other iPhone sizes; then M21.2 and M21.3.
 - [ ] M21.2 Sweep: every screen in light and dark, LTR and pseudo-locale, at the largest text size and with Reduce Motion. On the iPhone and Android simulators, Mac, web, and iPad and Android-tablet widths. Screenshots go next to the boards; findings are graded BLOCKER / FIX / NOTE, with one fix round.
 - [ ] M21.3 Real-device gates: the Wake Up alarm (M17 follow-up), H1 landscape, the foldable hinge, Stage Manager, and the iOS 16/17 fallbacks (ED-131).
 

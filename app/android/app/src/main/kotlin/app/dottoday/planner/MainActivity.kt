@@ -26,6 +26,7 @@ import app.dottoday.planner.intents.OngoingDot
 import app.dottoday.planner.focus.DeepWork
 import app.dottoday.planner.haptics.HapticsBridge
 import app.dottoday.planner.speech.SpeechBridge
+import app.dottoday.planner.system.HighContrastBridge
 import app.dottoday.planner.system.SystemEvents
 import app.dottoday.planner.thinking.ThinkingBridge
 import io.flutter.plugin.common.MethodChannel
@@ -103,6 +104,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         IntentQueueBridge.detach()
         SystemEvents.detach()
+        HighContrastBridge.detach()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -110,6 +112,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         IntentQueueBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         SystemEvents.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+        HighContrastBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         ThinkingBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         SpeechBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)
         DeepWork.attach(this, flutterEngine.dartExecutor.binaryMessenger)

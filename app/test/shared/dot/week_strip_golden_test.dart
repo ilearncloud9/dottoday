@@ -48,7 +48,17 @@ class _Specimen extends StatelessWidget {
             ],
           ),
           WeekStrip(
-            days: mainWeek,
+            // The letters the app passes, as the iPhone shows (E-Phones).
+            days: [
+              for (final d in mainWeek)
+                StripDay(
+                  weekday: d.weekday,
+                  weekdayNarrow: d.weekday.substring(0, 1),
+                  date: d.date,
+                  label: d.label,
+                  isToday: d.isToday,
+                ),
+            ],
             selected: 3,
             onSelect: (_) {},
             onPull: () {},
@@ -61,5 +71,11 @@ class _Specimen extends StatelessWidget {
 
 void main() {
   setUpAll(loadAppFonts);
-  goldenMatrix('week_strip', height: 300, build: (_) => const _Specimen());
+  goldenMatrix(
+    'week_strip',
+    height: 360,
+    // ED-183: at 200 % text the dates stay whole in growing circles.
+    a11yVariants: true,
+    build: (_) => const _Specimen(),
+  );
 }

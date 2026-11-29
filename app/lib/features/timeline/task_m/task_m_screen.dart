@@ -5,6 +5,7 @@ import 'package:dottoday/features/timeline/state/task_view.dart';
 import 'package:dottoday/features/timeline/task_m/task_m_actions.dart';
 import 'package:dottoday/features/timeline/task_m/task_m_head.dart';
 import 'package:dottoday/features/timeline/task_m/task_m_when.dart';
+import 'package:dottoday/shared/sheets/keyboard_clear.dart';
 import 'package:dottoday/shared/states/screen_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,37 +54,42 @@ class TaskMScreen extends ConsumerWidget {
           ], onRetry: () => ref.invalidate(taskViewProvider(id))) ??
           const SizedBox.shrink();
     }
-    return ListView(
-      controller: scrollController,
-      padding: EdgeInsets.fromLTRB(
-        column ? DotSpace.m : DotSpace.page,
-        column ? 0 : DotSpace.xs,
-        column ? DotSpace.m : DotSpace.page,
-        DotSpace.xl,
-      ),
-      children: [
-        if (column)
-          Row(
-            children: [
-              Expanded(child: Text(l10n.taskMCaption, style: t.styles.caption)),
-              IconButton(
-                tooltip: l10n.editorClose,
-                onPressed: onClose,
-                icon: DotIcon(DotGlyphs.close, color: t.colors.ink),
-              ),
-            ],
-          ),
-        TaskMHead(task: task, onClose: column ? null : onClose, land: column),
-        const SizedBox(height: DotSpace.m),
-        TaskMWhen(task: task.occurrence, column: column),
-        const SizedBox(height: DotSpace.m),
-        TaskMActions(
-          task: task,
-          onClose: onClose,
-          onMore: onMore,
-          column: column,
+    // A focused step or note scrolls above the keyboard (box 211).
+    return KeyboardClear(
+      child: ListView(
+        controller: scrollController,
+        padding: EdgeInsets.fromLTRB(
+          column ? DotSpace.m : DotSpace.page,
+          column ? 0 : DotSpace.xs,
+          column ? DotSpace.m : DotSpace.page,
+          DotSpace.xl,
         ),
-      ],
+        children: [
+          if (column)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.taskMCaption, style: t.styles.caption),
+                ),
+                IconButton(
+                  tooltip: l10n.editorClose,
+                  onPressed: onClose,
+                  icon: DotIcon(DotGlyphs.close, color: t.colors.ink),
+                ),
+              ],
+            ),
+          TaskMHead(task: task, onClose: column ? null : onClose, land: column),
+          const SizedBox(height: DotSpace.m),
+          TaskMWhen(task: task.occurrence, column: column),
+          const SizedBox(height: DotSpace.m),
+          TaskMActions(
+            task: task,
+            onClose: onClose,
+            onMore: onMore,
+            column: column,
+          ),
+        ],
+      ),
     );
   }
 }

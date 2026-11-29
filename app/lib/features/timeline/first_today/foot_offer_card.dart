@@ -86,7 +86,9 @@ class _FootOfferCardState extends State<FootOfferCard> {
                   side: BorderSide(color: line),
                 ),
               ),
-              child: _body(context, t),
+              child: LayoutBuilder(
+                builder: (context, box) => _body(context, t, box.maxWidth),
+              ),
             ),
           ),
         ),
@@ -94,7 +96,7 @@ class _FootOfferCardState extends State<FootOfferCard> {
     );
   }
 
-  Widget _body(BuildContext context, DotTheme t) {
+  Widget _body(BuildContext context, DotTheme t, double width) {
     final c = t.colors;
     final w = widget;
     final large =
@@ -135,7 +137,7 @@ class _FootOfferCardState extends State<FootOfferCard> {
         size: OnbSize.syncCloseIcon,
       ),
     );
-    if (!large) {
+    if (!large && _rowFits(context, t, width)) {
       return Row(spacing: OnbSize.syncGap, children: [icon, words, act, close]);
     }
     return Column(
@@ -151,5 +153,22 @@ class _FootOfferCardState extends State<FootOfferCard> {
         act,
       ],
     );
+  }
+
+  /// Whether the title and line keep [OnbSize.syncWordsMin] beside the
+  /// icon, the button (as wide as its label) and the close.
+  bool _rowFits(BuildContext context, DotTheme t, double width) {
+    if (!width.isFinite) return true;
+    final label = TextPainter(
+      text: TextSpan(text: widget.action, style: t.styles.onbSyncButton),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final button = label.width + 2 * OnbSize.syncButtonPad;
+    label.dispose();
+    final taken =
+        OnbSize.syncIcon + button + OnbSize.syncClose + 3 * OnbSize.syncGap;
+    return width - taken >= OnbSize.syncWordsMin;
   }
 }

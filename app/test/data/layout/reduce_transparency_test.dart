@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Reduce Transparency, which Flutter does not report (ED-248 C): asked of
-/// iOS and macOS over `dottoday/reduce_transparency`, false elsewhere.
+/// iOS, macOS and Android over `dottoday/reduce_transparency`, false
+/// elsewhere.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dottoday/reduce_transparency');
@@ -31,8 +32,21 @@ void main() {
     return seen;
   }
 
-  test('Android: false, the platform is not asked', () async {
+  // Box 172: Android has no Reduce Transparency; its high-contrast text
+  // (HighContrastBridge.kt) makes the frosted bar solid instead.
+  test('Android: high-contrast text, asked of the platform', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'get');
+      return true;
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(await read(container, 1), [true]);
+  });
+
+  test('Windows and Linux: false, the platform is not asked', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     var asked = false;
     messenger.setMockMethodCallHandler(channel, (_) async {
       asked = true;

@@ -46,7 +46,11 @@ class MaterialBarShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onAdd = bar.onAdd;
+    // Box 173: the toolbar and + step aside while the keyboard is up, as
+    // the mobile web bar does; riding above it they covered the field
+    // being typed in (M21).
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final onAdd = typing ? null : bar.onAdd;
     final bottom = barBottom(context);
     final glass = frosted && !solidChrome(context);
     return Scaffold(
@@ -54,7 +58,7 @@ class MaterialBarShell extends StatelessWidget {
         children: [
           // Content runs under the toolbar; its end clears it.
           ChromeClearance(bottom: clearance(context, DotSpace.l), child: body),
-          if (bar.items.isNotEmpty)
+          if (bar.items.isNotEmpty && !typing)
             PositionedDirectional(
               start: DotSpace.l,
               end: onAdd == null

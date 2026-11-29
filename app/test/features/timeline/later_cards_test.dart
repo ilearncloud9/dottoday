@@ -4,7 +4,9 @@ import 'package:dottoday/data/onboarding/later_cards_store.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/occurrence.dart';
 import 'package:dottoday/domain/entities/series.dart';
+import 'package:dottoday/features/timeline/first_today/foot_offer_card.dart';
 import 'package:dottoday/features/timeline/today_screen.dart';
+import 'package:dottoday/features/timeline/widgets/day_menu_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -139,6 +141,25 @@ void main() {
     await tester.tap(find.byTooltip('Dismiss sign in to sync'));
     await tester.pumpAndSettle();
     expect(_state(tester).sync, isTrue);
+  });
+
+  // ED-505 A (M21): what floats at Today's foot ends 16 above Day ▾, so
+  // Day ▾ stays in view and tappable while a card is up.
+  testWidgets('the card clears Day ▾ on a phone', (tester) async {
+    await pumpToday(
+      tester,
+      rows: youreInRows(),
+      laterCards: LaterCardsState(onboardedUtc: _onboarded, simpler: true),
+    );
+    final card = tester.getRect(
+      find.ancestor(
+        of: find.text('Sign in to sync'),
+        matching: find.byType(FootOfferCard),
+      ),
+    );
+    final day = tester.getRect(find.byType(DayMenuChip));
+    expect(card.bottom, lessThanOrEqualTo(day.top - 16));
+    expect(find.byType(DayMenuChip).hitTestable(), findsOneWidget);
   });
 
   testWidgets('not while the first Today still offers it', (tester) async {

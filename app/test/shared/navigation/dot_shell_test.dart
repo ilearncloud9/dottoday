@@ -93,6 +93,22 @@ void main() {
     expect(892 - add.bottom, 32);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  // Box 173 (M21): with the keyboard up the toolbar and + step aside.
+  testWidgets('Android: the toolbar and + hide while the keyboard is up', (
+    tester,
+  ) async {
+    await _size(tester, 412, 892);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(_shell());
+    expect(find.text('Calendar'), findsNothing);
+    expect(find.byTooltip('Add a task'), findsNothing);
+    tester.view.resetViewInsets();
+    await tester.pump();
+    expect(find.text('Calendar'), findsOneWidget);
+    expect(find.byTooltip('Add a task'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   // The handoff's G3-6 insets: gesture navigation reports side back-gesture
   // insets and a ~24 handle inset; 3-button navigation a taller inset only.
   for (final (name, bottom, sides, toolbar) in [

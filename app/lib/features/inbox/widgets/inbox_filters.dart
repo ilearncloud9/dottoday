@@ -15,10 +15,7 @@ class InboxFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const chips = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: InboxFilters(),
-    );
+    const chips = _FadingChips(child: InboxFilters());
     if (MediaQuery.textScalerOf(context).scale(1) > DotSize.stackAbove) {
       return const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,6 +34,72 @@ class InboxFilterRow extends StatelessWidget {
         Expanded(child: chips),
         InboxSortButton(),
       ],
+    );
+  }
+}
+
+/// The chips' sideways scroll, faded at an edge that has more beyond it,
+/// so a chip cut by Sort reads as "more" (ED-183; M21 finding).
+class _FadingChips extends StatefulWidget {
+  const _FadingChips({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FadingChips> createState() => _FadingChipsState();
+}
+
+class _FadingChipsState extends State<_FadingChips> {
+  final _scroll = ScrollController();
+  var _before = false;
+  var _after = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool _update(ScrollMetrics m) {
+    final before = m.pixels > m.minScrollExtent;
+    final after = m.pixels < m.maxScrollExtent;
+    if (before != _before || after != _after) {
+      setState(() {
+        _before = before;
+        _after = after;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // A mask: only the alpha counts, so the ink stands in for "opaque".
+    const clear = Colors.transparent;
+    final solid = DotTheme.of(context).colors.ink.withValues(alpha: 1);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final start = _before ? clear : solid;
+    final end = _after ? clear : solid;
+    final fade = DotSpace.xl / 2;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _update(n.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => LinearGradient(
+            colors: rtl
+                ? [end, solid, solid, start]
+                : [start, solid, solid, end],
+            stops: [0, fade / rect.width, 1 - fade / rect.width, 1],
+          ).createShader(rect),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: widget.child,
+          ),
+        ),
+      ),
     );
   }
 }

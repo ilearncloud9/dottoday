@@ -6204,6 +6204,26 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 
 ---
 
+### ED-505 · M21.1 part 2: the platform runs, the second fix round, two owner answers
+- **Date:** 2026-11-29. **Owner:** "Run the rest first"; on the runs page (https://claude.ai/artifact/CTPDrEdnLHhbbosi7AzF7n): "Fix all now"; on the fix-round page (https://claude.ai/artifact/9zPSwmEF6pWnifEZG68qUy): "Approve all".
+- **Runs:** the rest of the iPhone boxes, the iPad simulator, the Android phone and tablet emulators, the Mac app and Chromium (`M21_QA_LEDGER.md`): 22 boxes pass; 18 findings, each against an approved decision.
+- **Owner decisions:**
+  - **A · Cards at Today's foot clear Day ▾:** the sign-in, "Want it simpler?", Close the day and Day review cards end 16 above Day ▾ on phones, so it stays in view and tappable (the E-R2-27 frame drew the review card over it; this supersedes that frame's placement). One rule with Day ▾'s own: `dayChipFloat`.
+  - **B · iOS 26 Full capsule:** iOS sizes the four-tab glass capsule to its tabs (250 pt on a 402 pt phone; a full-width bar view and `.fill` change nothing). Kept as iOS draws it, with the + 21 from the edge and 6 from the capsule, as Less already does (ED-132). ED-131's 292 pt stands as measured on iOS 27 only.
+- **Fixed (approved designs the build missed):**
+  - The keyboard's return in Create task's title creates the task on iPhone, iPad and Android (ED-136): a typed line break submits; a pasted list keeps its lines.
+  - iPhone: the Day menu in fixed order (rules §859/§942); the status bar follows the theme again after iOS's card sheet; a focused step or note scrolls above the keyboard in Create task and the edit sheet (box 211).
+  - The week strip's dates stay whole at 200 % text, the circle growing with them (ED-183).
+  - iPad: behind onboarding's card and the floating task panel the native tabs take no tap and the + fades (box 276); beside the docked editor the toolbar is E-R2-4 frame 3's one line (Plan panel, Today, date, view; ED-274); the panel's ⋯ and Done stay above its scroll.
+  - Android: high-contrast text makes the bar and + solid (box 172; read natively, live); the bar steps aside with the keyboard (box 173); the tablet's toolbar starts below the status bar; the selected segment and the line over the title never wrap (ED-183).
+  - Mac: the vibrant sidebar's secondary text uses the stronger secondary (#4E4757): 5.89:1 over the measured wallpaper (box 191).
+  - Onboarding: the step's main button is pinned at the card's foot; no empty strip above Back.
+  - Inbox filters fade at the edge under Sort instead of cutting a chip.
+  - A foot card with a long action ("Close the day") stacks its button under its words instead of squeezing them to 8 px.
+- **Not changed:** "This week" stays (ED-496, the owner's rename, newer than ED-099). A toast already up when the iPad's floating panel opens still draws over it (open).
+- **Still asked:** the Mac Edit menu (Cut, Copy, Paste, Select All); the two "Day ▾" when the view tabs fold; switching the Mac's own settings for boxes 184, 186, 190.
+- **Checks:** analyze (one warning from an earlier commit, `browser_storage.dart`); full suite 8,739 passed, the 5 Supabase setups failed (Docker off); goldens updated where the change shows; new tests for each fix.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

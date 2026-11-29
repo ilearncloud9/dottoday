@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/shared/dot/task_dot.dart';
 import 'package:dottoday/shared/sheets/anchored_popover.dart';
 import 'package:dottoday/shared/text/system_text_menu.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// The task form's head (option D, ED-086; Create task, ED-140): the
 /// task's ring with a palette badge that opens Colour and icon, then the
@@ -63,7 +66,10 @@ class TaskFormHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (summary case final s?)
-                Text(s, style: t.styles.rowMeta.copyWith(color: t.colors.ink)),
+                Text(
+                  _keepParts(s),
+                  style: t.styles.rowMeta.copyWith(color: t.colors.ink),
+                ),
               title,
             ],
           ),
@@ -189,6 +195,11 @@ class TaskFormTitleField extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       textInputAction: action,
+      // The keyboard's return creates the task (ED-136), though the title
+      // wraps to three lines: iOS's neutral return arrives as a line break,
+      // which a multi-line field keeps (M21). A pasted list still arrives
+      // with its breaks and asks "Add 3 tasks?".
+      inputFormatters: [_ReturnSubmits(onSubmitted)],
       textCapitalization: TextCapitalization.sentences,
       minLines: 1,
       maxLines: 3,
@@ -211,4 +222,47 @@ class TaskFormTitleField extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A single line break typed at the cursor (the keyboard's return, soft or
+/// hardware) is not kept: it submits the title instead. Anything else,
+/// a pasted list included, passes through.
+/// U+000A, the line break a keyboard's return inserts.
+const _lineBreak = 0x0A;
+
+class _ReturnSubmits extends TextInputFormatter {
+  _ReturnSubmits(this.onSubmitted);
+
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue next,
+  ) {
+    final at = old.selection;
+    final typedReturn =
+        at.isValid &&
+        at.isCollapsed &&
+        next.text.length == old.text.length + 1 &&
+        next.text.codeUnitAt(at.start) == _lineBreak &&
+        next.text.startsWith(old.text.substring(0, at.start)) &&
+        next.text.endsWith(old.text.substring(at.start));
+    if (!typedReturn) return next;
+    // After this edit settles, as the keyboard's action would.
+    scheduleMicrotask(() => onSubmitted(old.text));
+    return old;
+  }
+}
+
+/// "Today · 7:00 AM – 7:30 AM · 30 min" breaks only between its parts, so
+/// "min" never sits alone on a line (ED-183).
+String _keepParts(String summary) {
+  final dot = String.fromCharCodes(const [0x20, 0xB7, 0x20]);
+  final space = String.fromCharCode(0x20);
+  final keep = String.fromCharCode(0xA0);
+  return summary
+      .split(dot)
+      .map((part) => part.replaceAll(space, keep))
+      .join(dot);
 }

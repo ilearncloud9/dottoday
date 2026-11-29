@@ -34,13 +34,19 @@ class AddModeTabs extends StatelessWidget {
       AddMode.routine: l10n.routineDropTitle,
     };
     if (!popover && DotIdiom.of(context) == DotIdiom.material) {
-      return SegmentedButton<AddMode>(
-        segments: [
-          for (final m in AddMode.values)
-            ButtonSegment(value: m, label: Text(labels[m]!)),
-        ],
-        selected: {mode},
-        onSelectionChanged: (s) => onMode(s.first),
+      return LayoutBuilder(
+        builder: (context, box) => SegmentedButton<AddMode>(
+          // Material's check, unless it would push a label onto a second
+          // line (ED-183: controls never wrap); the tonal fill still marks
+          // the pick.
+          showSelectedIcon: _checkFits(context, labels.values, box.maxWidth),
+          segments: [
+            for (final m in AddMode.values)
+              ButtonSegment(value: m, label: Text(labels[m]!)),
+          ],
+          selected: {mode},
+          onSelectionChanged: (s) => onMode(s.first),
+        ),
       );
     }
     final children = {
@@ -80,4 +86,26 @@ class AddModeTabs extends StatelessWidget {
       children: children,
     );
   }
+}
+
+/// Whether every label still fits its equal share of [width] beside
+/// Material's 18 px check and 8 px gap, inside the 12 px side padding.
+bool _checkFits(BuildContext context, Iterable<String> labels, double width) {
+  if (!width.isFinite) return true;
+  final style = Theme.of(context).textTheme.labelLarge;
+  final scaler = MediaQuery.textScalerOf(context);
+  final share = width / labels.length;
+  const chrome = 18 + 8 + 2 * 12 + 2;
+  for (final label in labels) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final wide = painter.width + chrome > share;
+    painter.dispose();
+    if (wide) return false;
+  }
+  return true;
 }

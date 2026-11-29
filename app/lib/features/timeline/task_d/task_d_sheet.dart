@@ -18,6 +18,7 @@ import 'package:dottoday/features/timeline/widgets/calendar_write_line.dart';
 import 'package:dottoday/features/timeline/widgets/sheet_actions.dart';
 import 'package:dottoday/features/timeline/widgets/travel_suggestion.dart';
 import 'package:dottoday/shared/feedback/save_failure.dart';
+import 'package:dottoday/shared/sheets/keyboard_clear.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -136,43 +137,53 @@ class _FormState extends ConsumerState<_Form> with EditorDraft<_Form> {
   @override
   Widget build(BuildContext context) {
     final leave = _leave(Navigator.of(context));
+    final panel = onClose != null;
+    final topBar = TaskDTopBar(
+      task: task,
+      leave: leave,
+      onDone: save,
+      onBack: onClose,
+      onBreakDown: () => unawaited(_breakDown()),
+    );
     return SaveFailureFrame(
       failure: failure,
       onRetry: save,
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              controller: widget.scroll,
-              padding: const EdgeInsets.only(bottom: DotSpace.xl),
-              children: [
-                TaskDTopBar(
-                  task: task,
-                  leave: leave,
-                  onDone: save,
-                  onBack: onClose,
-                  onBreakDown: () => unawaited(_breakDown()),
-                ),
-                TaskDHead(
-                  task: task,
-                  draft: draft,
-                  title: title,
-                  onTitle: (v) => change(
-                    (o) =>
-                        look.retitle(o, v, language: context.l10n.localeName),
+      // A focused step or note scrolls above the keyboard (box 211).
+      child: KeyboardClear(
+        child: Column(
+          children: [
+            // In the panel the ⋯ and Done row stays put above the scroll:
+            // scrolled away, a turn from docked to floating left no way to
+            // close it (M21 on iPad). The phone sheet scrolls it with the
+            // form, under its grabber.
+            if (panel) topBar,
+            Expanded(
+              child: ListView(
+                controller: widget.scroll,
+                padding: const EdgeInsets.only(bottom: DotSpace.xl),
+                children: [
+                  if (!panel) topBar,
+                  TaskDHead(
+                    task: task,
+                    draft: draft,
+                    title: title,
+                    onTitle: (v) => change(
+                      (o) =>
+                          look.retitle(o, v, language: context.l10n.localeName),
+                    ),
+                    onLook: (c, i) =>
+                        change((o) => look.pickIcon(look.pickColor(o, c), i)),
+                    onDone: () => unawaited(_done()),
+                    onSubmitted: save,
                   ),
-                  onLook: (c, i) =>
-                      change((o) => look.pickIcon(look.pickColor(o, c), i)),
-                  onDone: () => unawaited(_done()),
-                  onSubmitted: save,
-                ),
-                _padded(_upper(context)),
-                _padded(_lower(leave)),
-              ],
+                  _padded(_upper(context)),
+                  _padded(_lower(leave)),
+                ],
+              ),
             ),
-          ),
-          TaskDSavedBar(savedAtUtc: savedAtUtc, onUndo: undoEdits),
-        ],
+            TaskDSavedBar(savedAtUtc: savedAtUtc, onUndo: undoEdits),
+          ],
+        ),
       ),
     );
   }

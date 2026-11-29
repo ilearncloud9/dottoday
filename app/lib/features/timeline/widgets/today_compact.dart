@@ -27,6 +27,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const pagerReachDays = 365;
 
 /// Phones and medium widths: header, week strip (or month), all-day
+
+/// Full on a phone in portrait: Day ▾ floats over the day (E-Phones,
+/// ED-093); landscape, tablets and Minimal keep the header's ⋯.
+bool watchDayChip(BuildContext context, WidgetRef ref) =>
+    watchOnScreen(ref, FeatureId.dayMenuExtras) &&
+    AppLayout.classOf(context) == WidthClass.compact &&
+    !AppLayout.isShort(context);
+
+/// What scrolls at the day's foot ends this far above the shell's insets,
+/// so Day ▾ stays in view (E-R2-23 §4).
+const double dayChipClearance = DotSpace.l + DotTouch.android + DotSpace.s;
+
+/// Day ▾'s bottom above the day's own bottom edge: over the floating bar,
+/// which sits on the system's inset.
+double dayChipBottom(BuildContext context) =>
+    DotSize.androidBar + DotSpace.l + MediaQuery.viewPaddingOf(context).bottom;
+
+/// Where a card floating at the day's foot ends, from that same edge: 16
+/// above Day ▾, so Day ▾ stays in view and tappable (ED-505 A; the board
+/// drew the evening card over it).
+double dayChipFloat(BuildContext context) =>
+    dayChipBottom(context) + DotTouch.android + DotSpace.l;
+
 /// chips and the day pager of full-width sheets (`Main`, ADR-0015).
 class TodayCompact extends ConsumerWidget {
   const TodayCompact({
@@ -48,10 +71,7 @@ class TodayCompact extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Full on a phone in portrait: Day ▾ floats over the day (E-Phones,
     // ED-093); landscape, tablets and Minimal keep the header's ⋯.
-    final chip =
-        watchOnScreen(ref, FeatureId.dayMenuExtras) &&
-        AppLayout.classOf(context) == WidthClass.compact &&
-        !AppLayout.isShort(context);
+    final chip = watchDayChip(context, ref);
     final day = _column(context, ref, menu: !chip);
     if (!chip) return day;
     final ios = DotIdiom.of(context) == DotIdiom.cupertino;
@@ -59,18 +79,12 @@ class TodayCompact extends ConsumerWidget {
       children: [
         // What sits at the day's foot (the reality insight) clears Day ▾
         // (E-R2-23 §4).
-        DayFootInset(
-          extra: DotSpace.l + DotTouch.android + DotSpace.s,
-          child: day,
-        ),
+        DayFootInset(extra: dayChipClearance, child: day),
         PositionedDirectional(
           start: ios ? null : DotSpace.page,
           end: ios ? DotSpace.page : null,
           // Above the floating bar, which sits over the system's inset.
-          bottom:
-              DotSize.androidBar +
-              DotSpace.l +
-              MediaQuery.viewPaddingOf(context).bottom,
+          bottom: dayChipBottom(context),
           child: TodayMenu(
             date: shown,
             today: today,

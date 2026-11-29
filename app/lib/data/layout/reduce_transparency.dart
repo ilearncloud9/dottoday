@@ -10,11 +10,11 @@ part 'reduce_transparency.g.dart';
 
 const _channel = MethodChannel('dottoday/reduce_transparency');
 
-/// Whether the system's Reduce Transparency is on (ED-248 C), which
-/// Flutter does not report: asked of iOS and macOS
-/// (`ReduceTransparencyBridge.swift`) and of the browser; false on Android
-/// (it has no such setting; its blur switch is `frostedChrome`), in tests
-/// and when the native side is missing.
+/// Whether floating glass should be solid (ED-248 C), which Flutter does
+/// not report: Reduce Transparency, asked of iOS and macOS
+/// (`ReduceTransparencyBridge.swift`) and of the browser; on Android, which
+/// has no such setting, high-contrast text (`HighContrastBridge.kt`; box
+/// 172). False in tests and when the native side is missing.
 @Riverpod(keepAlive: true)
 Stream<bool> reduceTransparency(Ref ref) async* {
   final browser = browserReducedTransparency();
@@ -23,7 +23,9 @@ Stream<bool> reduceTransparency(Ref ref) async* {
     return;
   }
   final native = switch (defaultTargetPlatform) {
-    TargetPlatform.iOS || TargetPlatform.macOS => true,
+    TargetPlatform.iOS ||
+    TargetPlatform.macOS ||
+    TargetPlatform.android => true,
     _ => false,
   };
   final first = native ? await _ask() : null;

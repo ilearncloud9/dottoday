@@ -144,7 +144,17 @@ class TodayScreen extends ConsumerWidget {
                         constraints: const BoxConstraints(
                           maxWidth: DotSize.readableColumn,
                         ),
-                        child: TodayFloatPrompt(today: today),
+                        // 16 above Day ▾ (ED-505 A). Inside the
+                        // SafeArea, so less the inset it already adds.
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: watchDayChip(context, ref)
+                                ? dayChipFloat(context) -
+                                      MediaQuery.paddingOf(context).bottom
+                                : 0,
+                          ),
+                          child: TodayFloatPrompt(today: today),
+                        ),
                       ),
                     ),
                   ),

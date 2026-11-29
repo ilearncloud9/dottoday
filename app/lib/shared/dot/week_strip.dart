@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/core/utils/text_fit.dart';
@@ -253,27 +254,68 @@ class _Column extends StatelessWidget {
             fontWeight: day.isToday ? FontWeight.w600 : null,
           ),
         ),
-        Container(
-          width: DotSize.stripCircle,
-          height: DotSize.stripCircle,
-          alignment: Alignment.center,
-          decoration: filled
-              ? BoxDecoration(color: fill, shape: BoxShape.circle)
-              : null,
-          child: Text(
-            day.date,
-            style: t.styles.stripDate.copyWith(
+        LayoutBuilder(
+          builder: (context, box) {
+            final style = t.styles.stripDate.copyWith(
               color: filled
                   ? (day.isToday ? c.onAccent : c.ground)
                   : day.isToday
                   ? c.accent
                   : null,
               fontWeight: strong ? FontWeight.w600 : null,
-            ),
-          ),
+            );
+            final (size, scaler) = _dateFit(context, style, box.maxWidth);
+            return Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: filled
+                  ? BoxDecoration(color: fill, shape: BoxShape.circle)
+                  : null,
+              child: Text(
+                day.date,
+                maxLines: 1,
+                softWrap: false,
+                textScaler: scaler,
+                style: style,
+              ),
+            );
+          },
         ),
       ],
     );
+  }
+
+  /// The date circle grows with the text (ED-183) from 34 up to its
+  /// column's width; past that the date's text stops growing instead of
+  /// breaking "23" over two clipped lines.
+  (double, TextScaler) _dateFit(
+    BuildContext context,
+    TextStyle style,
+    double room,
+  ) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      text: TextSpan(text: day.date, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final needed = painter.width + 2 * DotSpace.xs;
+    final fontSize = style.fontSize ?? DotSpace.l;
+    painter.dispose();
+    // 34 at least, as drawn, unless the column itself is narrower (the
+    // pickers' week); never wider than the column.
+    final most = room.isFinite ? room : needed;
+    final least = math.min(DotSize.stripCircle, most);
+    final size = needed.clamp(least, most);
+    if (needed <= size) return (size, scaler);
+    // Only when even the column is too narrow: the largest scale that fits.
+    final fits =
+        scaler.scale(fontSize) *
+        (size - 2 * DotSpace.xs) /
+        (needed - 2 * DotSpace.xs);
+    return (size, TextScaler.linear(fits / fontSize));
   }
 
   /// Android (E-Phones): "Mon" over the date; the selected day in a tonal

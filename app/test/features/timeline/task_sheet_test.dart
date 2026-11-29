@@ -110,7 +110,15 @@ void main() {
     // what is left, the steps' count, the alerts and Repeat.
     expect(_inSheet(find.text('Deep work: roadmap')), findsOneWidget);
     expect(
-      _inSheet(find.text('9:00 AM – 11:00 AM · 98 min left')),
+      // Each part kept on one line (non-breaking spaces, ED-183).
+      _inSheet(
+        find.text(
+          '9:00 AM – 11:00 AM · 98 min left'
+              .split(' · ')
+              .map((p) => p.replaceAll(' ', '\u00A0'))
+              .join(' · '),
+        ),
+      ),
       findsOneWidget,
     );
     expect(_inSheet(find.text('1 of 3')), findsOneWidget);

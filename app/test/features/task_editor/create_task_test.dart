@@ -263,6 +263,38 @@ void main() {
     }
   });
 
+  // M21 finding: the title wraps to three lines, which made the iOS and
+  // Android keyboards insert a new line on return instead of creating it.
+  testWidgets('iPhone: the keyboard\'s return creates the task (ED-136)', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      final repo = await _pumpApp(tester);
+      await _open(tester);
+      expect(
+        tester.widget<TextField>(_title).maxLines,
+        3,
+        reason: 'a long title still wraps',
+      );
+      await tester.enterText(_title, 'Read 9pm 1h');
+      // What the device sends: the return key's line break at the cursor
+      // (iOS's neutral key arrives as a "newline", which a multi-line field
+      // keeps), not a "done" action.
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'Read 9pm 1h\n',
+          selection: TextSelection.collapsed(offset: 12),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(addedRow(repo, 'Read'), isNotNull);
+      expect(find.byType(CreateTaskSheet), findsNothing, reason: 'closed');
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('a habit suggestion fills it all (below the empty form)', (
     tester,
   ) async {

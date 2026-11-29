@@ -25,6 +25,7 @@ import 'package:dottoday/shared/duration/duration_chips.dart';
 import 'package:dottoday/shared/feedback/paste_confirm.dart';
 import 'package:dottoday/shared/pickers/alerts/alerts_editor.dart';
 import 'package:dottoday/shared/pickers/repeat/repeat_text.dart';
+import 'package:dottoday/shared/sheets/keyboard_clear.dart';
 import 'package:dottoday/shared/task_form/task_form_header.dart';
 import 'package:dottoday/shared/task_form/task_form_rows.dart';
 import 'package:dottoday/shared/task_form/task_form_steps.dart';
@@ -102,146 +103,149 @@ class _CreateTaskFormState extends ConsumerState<CreateTaskForm> {
     final pick = CreateTaskPickers(context, ref, widget.request);
     final lines = QuickAddParser.lines(state.text);
     final android = DotIdiom.of(context) == DotIdiom.material;
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.only(bottom: DotSpace.xl),
-      children: [
-        TaskFormHeader(
-          color: TaskColor.fromKey(draft.color),
-          // A task with no icon yet shows the pencil, as drawn (ED-140).
-          icon: draft.icon == defaultIconKey
-              ? TaskIcon.pencil
-              : TaskIcon.fromKey(draft.icon),
-          card: android,
-          onLook: (at) => unawaited(pick.look(anchor: at)),
-          // Added already done (E-Phones ED-140); not for a repeating
-          // task, whose first time alone would be.
-          trailing: draft.rrule != null
-              ? null
-              : DoneCircle(
-                  color: TaskColor.fromKey(draft.color),
-                  done: draft.details.done,
-                  // Named before there is a title to name it by.
-                  title: draft.title.isEmpty ? l10n.sheetDone : draft.title,
-                  onTap: () => pick.toggleDone(),
-                ),
-          summary: range == null
-              ? null
-              : l10n.addWhenSummary(dayName, range, length),
-          title: TaskFormTitleField(
-            controller: _title,
-            hint: l10n.editorTitleHint,
-            autofocus: true,
-            // ED-135: the neutral return on iOS, never "done"; Android
-            // keeps the IME's check.
-            action: android
-                ? TextInputAction.done
-                : TextInputAction.unspecified,
-            onChanged: _flow.type,
-            onSubmitted: (_) =>
-                lines.length > 1 ? widget.onAddMany() : widget.onSubmit(),
+    // A focused step or note scrolls above the keyboard (box 211).
+    return KeyboardClear(
+      child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.only(bottom: DotSpace.xl),
+        children: [
+          TaskFormHeader(
+            color: TaskColor.fromKey(draft.color),
+            // A task with no icon yet shows the pencil, as drawn (ED-140).
+            icon: draft.icon == defaultIconKey
+                ? TaskIcon.pencil
+                : TaskIcon.fromKey(draft.icon),
+            card: android,
+            onLook: (at) => unawaited(pick.look(anchor: at)),
+            // Added already done (E-Phones ED-140); not for a repeating
+            // task, whose first time alone would be.
+            trailing: draft.rrule != null
+                ? null
+                : DoneCircle(
+                    color: TaskColor.fromKey(draft.color),
+                    done: draft.details.done,
+                    // Named before there is a title to name it by.
+                    title: draft.title.isEmpty ? l10n.sheetDone : draft.title,
+                    onTap: () => pick.toggleDone(),
+                  ),
+            summary: range == null
+                ? null
+                : l10n.addWhenSummary(dayName, range, length),
+            title: TaskFormTitleField(
+              controller: _title,
+              hint: l10n.editorTitleHint,
+              autofocus: true,
+              // ED-135: the neutral return on iOS, never "done"; Android
+              // keeps the IME's check.
+              action: android
+                  ? TextInputAction.done
+                  : TextInputAction.unspecified,
+              onChanged: _flow.type,
+              onSubmitted: (_) =>
+                  lines.length > 1 ? widget.onAddMany() : widget.onSubmit(),
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DotSpace.page,
-            DotSpace.s,
-            DotSpace.page,
-            DotSpace.m,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DotSpace.page,
+              DotSpace.s,
+              DotSpace.page,
+              DotSpace.m,
+            ),
+            child: lines.length > 1
+                ? PasteConfirm(
+                    count: lines.length,
+                    onAdd: widget.onAddMany,
+                    onKeepOne: () => _keepOne(state.text),
+                  )
+                : Text(l10n.addTypeTimeHint, style: t.styles.rowMeta),
           ),
-          child: lines.length > 1
-              ? PasteConfirm(
-                  count: lines.length,
-                  onAdd: widget.onAddMany,
-                  onKeepOne: () => _keepOne(state.text),
-                )
-              : Text(l10n.addTypeTimeHint, style: t.styles.rowMeta),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DotSpace.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DotSpace.m,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TaskFormCard(
-                    rows: [
-                      TaskFormRow(
-                        glyph: DotGlyphs.calendar,
-                        value: DateFormat.MMMEd(
-                          l10n.localeName,
-                        ).format(draft.day),
-                        trailing: dayName,
-                        onTap: () => unawaited(pick.day()),
-                      ),
-                      TaskFormRow(
-                        glyph: DotGlyphs.clock,
-                        value: range ?? l10n.addTimeCaption,
-                        trailing: length,
-                        trailingLabel: l10n.listJoin(
-                          l10n.addDurationCaption,
-                          length,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DotSpace.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DotSpace.m,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TaskFormCard(
+                      rows: [
+                        TaskFormRow(
+                          glyph: DotGlyphs.calendar,
+                          value: DateFormat.MMMEd(
+                            l10n.localeName,
+                          ).format(draft.day),
+                          trailing: dayName,
+                          onTap: () => unawaited(pick.day()),
                         ),
-                        onTap: () => unawaited(
-                          pick.time(
-                            start == null
-                                ? 9 * 60
-                                : ClockTime.ofUtc(zone, start).minutesOfDay,
+                        TaskFormRow(
+                          glyph: DotGlyphs.clock,
+                          value: range ?? l10n.addTimeCaption,
+                          trailing: length,
+                          trailingLabel: l10n.listJoin(
+                            l10n.addDurationCaption,
+                            length,
                           ),
+                          onTap: () => unawaited(
+                            pick.time(
+                              start == null
+                                  ? 9 * 60
+                                  : ClockTime.ofUtc(zone, start).minutesOfDay,
+                            ),
+                          ),
+                          onTrailing: () => unawaited(pick.length()),
                         ),
-                        onTrailing: () => unawaited(pick.length()),
-                      ),
-                      _alertsRow(
-                        l10n,
-                        draft,
-                        profile.settings.defaultAlerts,
-                        pick,
-                      ),
-                    ],
-                  ),
-                  AddLearnedLines(request: widget.request),
-                ],
-              ),
-              TaskFormPills(
-                pills: [
-                  TaskFormPill(
-                    glyph: DotGlyphs.repeat,
-                    caption: l10n.sheetRepeat,
-                    value: _repeatText(l10n, draft),
-                    onTap: (_) => unawaited(pick.repeat()),
-                  ),
-                  TaskFormPill(
-                    glyph: DotGlyphs.bolt,
-                    caption: l10n.editorEnergy,
-                    value: switch (draft.details.energy) {
-                      final e? => energyName(l10n, e),
-                      null => l10n.formEnergyNone,
-                    },
-                    onTap: (at) => unawaited(pick.energy(at)),
-                  ),
-                ],
-              ),
-              TaskFormSteps(
-                stepsCaption: l10n.formSteps,
-                addStepHint: l10n.breakdownAddStep,
-                notesCaption: l10n.editorNotes,
-                notesHint: l10n.formNotesHint,
-                steps: [for (final s in draft.steps) s.title],
-                onAddStep: (s) => _flow.edit(
-                  (d) => d.withSteps([...d.steps, ProposedStep(title: s)]),
+                        _alertsRow(
+                          l10n,
+                          draft,
+                          profile.settings.defaultAlerts,
+                          pick,
+                        ),
+                      ],
+                    ),
+                    AddLearnedLines(request: widget.request),
+                  ],
                 ),
-                notes: draft.details.notes,
-                onNotes: (n) => _flow.edit(
-                  (d) => d.withDetails(d.details.copyWith(notes: n)),
+                TaskFormPills(
+                  pills: [
+                    TaskFormPill(
+                      glyph: DotGlyphs.repeat,
+                      caption: l10n.sheetRepeat,
+                      value: _repeatText(l10n, draft),
+                      onTap: (_) => unawaited(pick.repeat()),
+                    ),
+                    TaskFormPill(
+                      glyph: DotGlyphs.bolt,
+                      caption: l10n.editorEnergy,
+                      value: switch (draft.details.energy) {
+                        final e? => energyName(l10n, e),
+                        null => l10n.formEnergyNone,
+                      },
+                      onTap: (at) => unawaited(pick.energy(at)),
+                    ),
+                  ],
                 ),
-              ),
-              if (draft.title.isEmpty) ..._suggestions(state, use24h),
-            ],
+                TaskFormSteps(
+                  stepsCaption: l10n.formSteps,
+                  addStepHint: l10n.breakdownAddStep,
+                  notesCaption: l10n.editorNotes,
+                  notesHint: l10n.formNotesHint,
+                  steps: [for (final s in draft.steps) s.title],
+                  onAddStep: (s) => _flow.edit(
+                    (d) => d.withSteps([...d.steps, ProposedStep(title: s)]),
+                  ),
+                  notes: draft.details.notes,
+                  onNotes: (n) => _flow.edit(
+                    (d) => d.withDetails(d.details.copyWith(notes: n)),
+                  ),
+                ),
+                if (draft.title.isEmpty) ..._suggestions(state, use24h),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

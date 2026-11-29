@@ -67,23 +67,57 @@ class _SidebarShellState extends State<SidebarShell> {
         children: [
           SizedBox(
             width: widget.width,
-            child:
-                widget.sidebar ??
-                DotSidebar(
-                  bar: widget.bar,
-                  vibrant: vibrant,
-                  extras: widget.extras,
-                  onToggle: () => setState(() => _folded = true),
-                ),
+            child: _readable(
+              context,
+              vibrant: vibrant,
+              child:
+                  widget.sidebar ??
+                  DotSidebar(
+                    bar: widget.bar,
+                    vibrant: vibrant,
+                    extras: widget.extras,
+                    onToggle: () => setState(() => _folded = true),
+                  ),
+            ),
           ),
           VerticalDivider(width: DotSpace.hairline, color: c.hairline),
           Expanded(
             child: vibrant
                 ? ColoredBox(color: c.ground, child: widget.body)
-                : widget.body,
+                : _belowStatusBar(context, widget.body),
           ),
         ],
       ),
+    );
+  }
+
+  /// Over the Mac's light vibrancy the wallpaper shows through, and a
+  /// darker one took #6A6273 to 3.86:1 (box 191; M21). The secondary text
+  /// there uses Increase Contrast's light secondary, #4E4757, which keeps
+  /// 4.5:1 down to a material far darker than measured (#C1BDB6). Dark
+  /// mode's light secondary on the dark tint is unaffected.
+  Widget _readable(
+    BuildContext context, {
+    required bool vibrant,
+    required Widget child,
+  }) {
+    if (!vibrant || Theme.of(context).brightness == Brightness.dark) {
+      return child;
+    }
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(highContrast: true),
+      child: child,
+    );
+  }
+
+  /// An Android tablet edge to edge: the toolbar starts below the status
+  /// bar, on the content's own ground (box 173; M21 the system icons sat on
+  /// the inspector button). The Mac and web report no top inset.
+  Widget _belowStatusBar(BuildContext context, Widget body) {
+    if (MediaQuery.paddingOf(context).top == 0) return body;
+    return ColoredBox(
+      color: DotTheme.of(context).colors.sunk,
+      child: SafeArea(bottom: false, left: false, right: false, child: body),
     );
   }
 }

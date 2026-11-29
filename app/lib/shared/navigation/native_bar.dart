@@ -86,6 +86,59 @@ final class NativeBarObserver extends NavigatorObserver {
   }
 }
 
+/// A dimmed backdrop drawn inside a page rather than by a route (the
+/// floating task panel, onboarding's card): while it is up the native
+/// navigation steps away as it does for a sheet, so nothing behind the dim
+/// takes a tap, focus or a screen reader (handoff box 276; M21 on iPad).
+class NativeBarCover extends StatefulWidget {
+  const NativeBarCover({required this.child, this.active = true, super.key});
+
+  final Widget child;
+
+  /// Off while the backdrop is not shown (a docked panel has none).
+  final bool active;
+
+  @override
+  State<NativeBarCover> createState() => _NativeBarCoverState();
+}
+
+class _NativeBarCoverState extends State<NativeBarCover> {
+  var _counted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(NativeBarCover old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    if (_counted) _change(-1);
+    super.dispose();
+  }
+
+  void _sync() {
+    if (widget.active == _counted) return;
+    _counted = widget.active;
+    _change(_counted ? 1 : -1);
+  }
+
+  // After the frame: listeners rebuild and talk to the native side.
+  void _change(int by) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final next = NativeBarObserver.popups.value + by;
+    NativeBarObserver.popups.value = next < 0 ? 0 : next;
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// iPhone compact with the native row (ED-124): the content runs under
 /// it; a transparent spacer its height keeps snackbars above it.
 class NativeBarShell extends StatefulWidget {
@@ -112,6 +165,9 @@ class NativeBarShell extends StatefulWidget {
 
 class _NativeBarShellState extends State<NativeBarShell> {
   StreamSubscription<NativeBarEvent>? _events;
+
+  /// Whether the cover's state was applied after the first configure.
+  var _applied = false;
 
   @override
   void initState() {
@@ -150,10 +206,16 @@ class _NativeBarShellState extends State<NativeBarShell> {
 
   @override
   Widget build(BuildContext context) {
-    // After the frame: the bar shows what this build shows.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(widget.native.configure(widget.bar)),
-    );
+    // After the frame: the bar shows what this build shows. The first time,
+    // also what is already covering it: a dim raised before the native
+    // bar existed (onboarding's card on iPad) was lost otherwise (M21).
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await widget.native.configure(widget.bar);
+      if (_applied || !mounted) return;
+      _applied = true;
+      if (NativeBarObserver.wholeWindow.value > 0) _onWholeWindow();
+      if (NativeBarObserver.popups.value > 0) _onPopups();
+    });
     return Scaffold(
       extendBody: true,
       // The iPad's docked sidebar arrives as a side inset: content starts

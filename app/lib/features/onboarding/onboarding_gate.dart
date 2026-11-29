@@ -5,6 +5,7 @@ import 'package:dottoday/data/onboarding/onboarding_store.dart';
 import 'package:dottoday/features/onboarding/flow/css_saturate.dart';
 import 'package:dottoday/features/onboarding/flow/onb_keys.dart';
 import 'package:dottoday/features/onboarding/onboarding_flow.dart';
+import 'package:dottoday/shared/navigation/native_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -143,70 +144,82 @@ class _Card extends StatelessWidget {
           ),
         ],
       ),
-      child: const _FlowNavigator(),
+      // The card sits clear of the system bars: the screen's safe areas
+      // left an empty strip above Back inside it (iPad, M21).
+      child: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        removeBottom: true,
+        child: const _FlowNavigator(),
+      ),
     );
-    return AnimatedBuilder(
-      animation: exit,
-      child: card,
-      builder: (context, card) {
-        final out = exit.value > 0;
-        final blur = reduced
-            ? 1 - exit.value
-            : 1 - _at(OnbMotion.blur.inMilliseconds, OnbMotion.standard);
-        final scrim = reduced ? 1 - exit.value : 1 - _at(600, OnbMotion.ease);
-        final shrink = reduced ? 0.0 : _at(600, OnbMotion.standard);
-        final fade = reduced ? 1 - exit.value : 1 - _at(450, OnbMotion.ease);
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            IgnorePointer(
-              child: ExcludeFocus(
-                child: ExcludeSemantics(
-                  excluding: !out,
-                  child: Transform.scale(
-                    scale: 1 + (OnbSize.blurScale - 1) * (reduced ? 1 : blur),
-                    child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.compose(
-                        outer: ui.ImageFilter.blur(
-                          sigmaX: OnbSize.blur / 2 * blur,
-                          sigmaY: OnbSize.blur / 2 * blur,
-                        ),
-                        inner: ColorFilter.matrix(
-                          cssSaturate(1 - (1 - OnbSize.blurSaturation) * blur),
-                        ),
-                      ),
-                      child: app,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            IgnorePointer(
-              ignoring: out,
-              child: ColoredBox(
-                color: c.scrim.withValues(
-                  alpha: c.scrim.a * OnbSize.scrimOpacity * scrim,
-                ),
-              ),
-            ),
-            Center(
-              child: IgnorePointer(
-                ignoring: out,
-                child: Opacity(
-                  opacity: fade.clamp(0, 1),
-                  child: Transform.translate(
-                    offset: const Offset(0, OnbSize.cardDrop),
+    // The native tabs step away under the dim too (iPad, box 276).
+    return NativeBarCover(
+      child: AnimatedBuilder(
+        animation: exit,
+        child: card,
+        builder: (context, card) {
+          final out = exit.value > 0;
+          final blur = reduced
+              ? 1 - exit.value
+              : 1 - _at(OnbMotion.blur.inMilliseconds, OnbMotion.standard);
+          final scrim = reduced ? 1 - exit.value : 1 - _at(600, OnbMotion.ease);
+          final shrink = reduced ? 0.0 : _at(600, OnbMotion.standard);
+          final fade = reduced ? 1 - exit.value : 1 - _at(450, OnbMotion.ease);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              IgnorePointer(
+                child: ExcludeFocus(
+                  child: ExcludeSemantics(
+                    excluding: !out,
                     child: Transform.scale(
-                      scale: 1 - (1 - OnbSize.cardExitScale) * shrink,
-                      child: card,
+                      scale: 1 + (OnbSize.blurScale - 1) * (reduced ? 1 : blur),
+                      child: ImageFiltered(
+                        imageFilter: ui.ImageFilter.compose(
+                          outer: ui.ImageFilter.blur(
+                            sigmaX: OnbSize.blur / 2 * blur,
+                            sigmaY: OnbSize.blur / 2 * blur,
+                          ),
+                          inner: ColorFilter.matrix(
+                            cssSaturate(
+                              1 - (1 - OnbSize.blurSaturation) * blur,
+                            ),
+                          ),
+                        ),
+                        child: app,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        );
-      },
+              IgnorePointer(
+                ignoring: out,
+                child: ColoredBox(
+                  color: c.scrim.withValues(
+                    alpha: c.scrim.a * OnbSize.scrimOpacity * scrim,
+                  ),
+                ),
+              ),
+              Center(
+                child: IgnorePointer(
+                  ignoring: out,
+                  child: Opacity(
+                    opacity: fade.clamp(0, 1),
+                    child: Transform.translate(
+                      offset: const Offset(0, OnbSize.cardDrop),
+                      child: Transform.scale(
+                        scale: 1 - (1 - OnbSize.cardExitScale) * shrink,
+                        child: card,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

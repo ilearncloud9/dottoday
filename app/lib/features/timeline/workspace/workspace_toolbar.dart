@@ -4,6 +4,7 @@ import 'package:dottoday/core/editing/add_anchor.dart';
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/shortcuts/app_shortcuts.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/data/layout/touch_content.dart';
 import 'package:dottoday/features/timeline/widgets/go_to_date.dart';
 import 'package:dottoday/features/timeline/widgets/today_menu.dart';
 import 'package:dottoday/features/timeline/widgets/today_week_strip.dart';
@@ -67,6 +68,28 @@ class WorkspaceToolbar extends ConsumerWidget {
     };
     final full = _dateLabel(context);
     // The date without its year: the last room the left group gives up.
+    // Go to date (E-R2-36): from here, or ⇧⌘T / web g / the menus.
+    Widget datePill({required bool short}) => Builder(
+      builder: (pill) {
+        void open() => unawaited(
+          showGoToDate(
+            pill,
+            shown: shown,
+            today: today,
+            anchor: globalRectOf(pill),
+            onSelect: (d) => show(view, d),
+          ),
+        );
+        return DateAnchor(
+          onOpen: open,
+          child: DatePill(
+            label: short ? _dateLabel(context, year: false) : full,
+            spoken: full,
+            onTap: open,
+          ),
+        );
+      },
+    );
     List<Widget> start({bool short = false}) => [
       ?leading,
       StepGroup(
@@ -77,28 +100,7 @@ class WorkspaceToolbar extends ConsumerWidget {
         onToday: () => show(view, today),
         onAhead: () => show(view, _step(1)),
       ),
-      // Go to date (E-R2-36): from here, or ⇧⌘T / web g / the menus.
-      Builder(
-        builder: (pill) {
-          void open() => unawaited(
-            showGoToDate(
-              pill,
-              shown: shown,
-              today: today,
-              anchor: globalRectOf(pill),
-              onSelect: (d) => show(view, d),
-            ),
-          );
-          return DateAnchor(
-            onOpen: open,
-            child: DatePill(
-              label: short ? _dateLabel(context, year: false) : full,
-              spoken: full,
-              onTap: open,
-            ),
-          );
-        },
-      ),
+      datePill(short: short),
     ];
     final tabs = ViewTabs(
       selected: view,
@@ -110,20 +112,30 @@ class WorkspaceToolbar extends ConsumerWidget {
       labels: labels,
       onSelect: (v) => show(v, shown),
     );
-    List<Widget> end({required bool full, required bool inspector}) => [
+    // Touch tablets have the + in their own navigation (the iPad's top
+    // bar, Android's rail), so beside a docked editor the toolbar drops
+    // its own + before it would wrap (E-R2-4 frame 3 draws none; M21 on
+    // iPad). The Day menu stays: it is reachable nowhere else by touch.
+    final touch = watchTouchContent(context, ref);
+    List<Widget> end({
+      required bool full,
+      required bool inspector,
+      bool add = true,
+    }) => [
       TodayMenu(
         date: shown,
         today: today,
         button: ToolbarPill(label: l10n.workspaceDay, menu: true),
       ),
-      ToolbarAdd(
-        label: l10n.quickAddTooltip,
-        text: l10n.addAdd,
-        onTap: () => Actions.maybeInvoke(
-          context,
-          const AppCommandIntent(AppCommand.quickAdd),
+      if (add)
+        ToolbarAdd(
+          label: l10n.quickAddTooltip,
+          text: l10n.addAdd,
+          onTap: () => Actions.maybeInvoke(
+            context,
+            const AppCommandIntent(AppCommand.quickAdd),
+          ),
         ),
-      ),
       SearchField(
         label: l10n.workspaceSearchOrRun,
         hint: macApp(context)
@@ -144,13 +156,14 @@ class WorkspaceToolbar extends ConsumerWidget {
       bool search = false,
       bool short = false,
       bool inspector = true,
+      bool add = true,
     }) => Row(
       spacing: DotSpace.s,
       children: [
         ...start(short: short),
         views,
         const Spacer(),
-        ...end(full: search, inspector: inspector),
+        ...end(full: search, inspector: inspector, add: add),
       ],
     );
     // Its own Material: the bar sits above the screens' Scaffolds.
@@ -177,6 +190,25 @@ class WorkspaceToolbar extends ConsumerWidget {
             line(menu),
             line(menu, short: true),
             line(menu, short: true, inspector: false),
+            if (touch) line(menu, short: true, inspector: false, add: false),
+            // E-R2-4 frame 3 (ED-274): beside the docked editor a touch
+            // tablet keeps only the Plan panel, Today, the date and the
+            // view; the arrows, Day menu, Search and + have their places in
+            // the editor, the iPad's top bar and its keyboard menu.
+            if (touch)
+              Row(
+                spacing: DotSpace.s,
+                children: [
+                  ?leading,
+                  ToolbarButton(
+                    label: l10n.navToday,
+                    onTap: () => show(view, today),
+                  ),
+                  datePill(short: true),
+                  const Spacer(),
+                  menu,
+                ],
+              ),
             Row(
               spacing: DotSpace.s,
               children: [

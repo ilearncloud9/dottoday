@@ -239,4 +239,40 @@ void main() {
     await tester.pump();
     expect(bar.hidden.last, isFalse);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  // Box 276 (M21): a dim drawn inside a page (onboarding's card, the
+  // floating task panel) blocks the native navigation, even when it was
+  // raised before the native bar was first configured.
+  testWidgets('iPad: a NativeBarCover up before the bar exists still blocks '
+      'it, and lets go when it leaves', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1180, 820)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bar = _FakeBar(NativeBarKind.pad);
+    final cover = ValueNotifier(true);
+    addTearDown(cover.dispose);
+    await tester.pumpWidget(
+      Stack(
+        textDirection: TextDirection.ltr,
+        children: [
+          _shell(bar),
+          ValueListenableBuilder(
+            valueListenable: cover,
+            builder: (_, on, _) =>
+                on ? const NativeBarCover(child: SizedBox()) : const SizedBox(),
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(bar.visible, isNotEmpty);
+    expect(bar.visible.last, isFalse);
+    cover.value = false;
+    await tester.pump();
+    await tester.pump();
+    expect(bar.visible.last, isTrue);
+    expect(NativeBarObserver.popups.value, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

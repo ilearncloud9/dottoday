@@ -46,6 +46,7 @@ import 'package:dottoday/shared/navigation/mac_window_chrome.dart';
 import 'package:dottoday/shared/sheets/shortcut_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -138,39 +139,41 @@ class DottodayApp extends ConsumerWidget {
         // The Mac window takes the app's theme (ED-176); a view's
         // `?task=` opens the task over it (ED-097).
         // Reduce Transparency, which Flutter does not report (ED-248 C).
-        return ReduceTransparencyScope(
-          on: ref.watch(reduceTransparencyProvider).value ?? false,
-          child: withAddModes(
-            MacWindowChrome(
-              // Above every route, so a plain widget asks AppHaptics (docs/12 §2.6).
-              child: LayoutSwitchGuard(
-                child: HapticsScope(
-                  enabled: settings?.inAppHapticsEnabled ?? true,
-                  child: AppLifecycleScope(
-                    // The Mac menu bar (M5.5) runs the same handlers as the keys.
-                    child: AppMenuBar(
-                      router: router,
-                      handlers: handlers,
-                      child: AppCommandScope(
+        return _StatusBar(
+          child: ReduceTransparencyScope(
+            on: ref.watch(reduceTransparencyProvider).value ?? false,
+            child: withAddModes(
+              MacWindowChrome(
+                // Above every route, so a plain widget asks AppHaptics (docs/12 §2.6).
+                child: LayoutSwitchGuard(
+                  child: HapticsScope(
+                    enabled: settings?.inAppHapticsEnabled ?? true,
+                    child: AppLifecycleScope(
+                      // The Mac menu bar (M5.5) runs the same handlers as the keys.
+                      child: AppMenuBar(
+                        router: router,
                         handlers: handlers,
-                        singleKeys: settings?.webSingleKeys ?? true,
-                        // The tablets' + menus (E-R2-3): Add on a tab.
-                        onAddMode: (mode) => openQuickAdd(router, mode: mode),
-                        child: UndoKeys(
-                          child: Actions(
-                            actions: _intents(router),
-                            // An unreadable database replaces every screen (M3f.9).
-                            child: DatabaseGate(
-                              // The optional app lock over everything else (M5.8).
-                              child: LockGate(
-                                // After a change of owner: signed out, guest work,
-                                // settings, an unfinished removal (CR-160).
-                                child: AccountGateView(
-                                  // First run on this device (M4).
-                                  child: OnboardingGate(
-                                    child: TaskLinkHost(
-                                      router: router,
-                                      child: child ?? const SizedBox.shrink(),
+                        child: AppCommandScope(
+                          handlers: handlers,
+                          singleKeys: settings?.webSingleKeys ?? true,
+                          // The tablets' + menus (E-R2-3): Add on a tab.
+                          onAddMode: (mode) => openQuickAdd(router, mode: mode),
+                          child: UndoKeys(
+                            child: Actions(
+                              actions: _intents(router),
+                              // An unreadable database replaces every screen (M3f.9).
+                              child: DatabaseGate(
+                                // The optional app lock over everything else (M5.8).
+                                child: LockGate(
+                                  // After a change of owner: signed out, guest work,
+                                  // settings, an unfinished removal (CR-160).
+                                  child: AccountGateView(
+                                    // First run on this device (M4).
+                                    child: OnboardingGate(
+                                      child: TaskLinkHost(
+                                        router: router,
+                                        child: child ?? const SizedBox.shrink(),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -187,6 +190,30 @@ class DottodayApp extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The status bar's text follows the theme under every route: dark on the
+/// light ground, light on the dark. iOS's card sheet marks it light while
+/// it is open; without a style of the app's own nothing put it back after
+/// (M21: white on cream once Create task closed). Status bar fields only,
+/// so Android's navigation bar keeps its own.
+class _StatusBar extends StatelessWidget {
+  const _StatusBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      ),
+      child: child,
     );
   }
 }

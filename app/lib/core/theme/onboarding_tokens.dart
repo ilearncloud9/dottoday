@@ -329,6 +329,11 @@ abstract final class OnbSize {
   /// threshold, §5.4).
   static const double syncLargeText = 1.3;
 
+  /// The least the title and line keep beside the button in one row;
+  /// below it the button goes under them (ED-183: "Close the day" left
+  /// them 8 wide, a letter a line, M21).
+  static const double syncWordsMin = 140;
+
   /// Things rising in (`rise`): from 14 below. The hint leaves 6 up.
   static const double arriveRise = 14;
   static const double hintLeave = 6;

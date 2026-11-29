@@ -337,3 +337,27 @@ class ToolbarAdd extends ConsumerWidget {
     );
   }
 }
+
+/// A [ToolbarPill] that acts: "Today" on its own beside a docked editor on
+/// touch tablets (E-R2-4 frame 3), a button for screen readers and keys.
+class ToolbarButton extends StatelessWidget {
+  const ToolbarButton({required this.label, required this.onTap, super.key});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      customBorder: const StadiumBorder(),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: DotTouch.min),
+        child: Center(widthFactor: 1, child: ToolbarPill(label: label)),
+      ),
+    ),
+  );
+}

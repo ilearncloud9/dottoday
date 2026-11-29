@@ -1,6 +1,7 @@
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/layout/app_layout.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/shared/navigation/native_bar.dart';
 import 'package:flutter/material.dart';
 
 /// How a [SidePanelFrame] floats when it can't dock: the Mac and web's
@@ -59,17 +60,21 @@ class SidePanelFrame extends StatelessWidget {
             // Always in the tree, so the panel keeps its place (and state)
             // when a resize docks it.
             Positioned.fill(
-              child: IgnorePointer(
-                ignoring: !dim,
-                child: Semantics(
-                  label: dim ? context.l10n.sheetClose : null,
-                  button: dim,
-                  onTap: dim ? onDismiss : null,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onDismiss,
-                    child: ColoredBox(
-                      color: dim ? c.scrim : c.scrim.withValues(alpha: 0),
+              // The dim covers the native tabs too (iPad, box 276).
+              child: NativeBarCover(
+                active: dim,
+                child: IgnorePointer(
+                  ignoring: !dim,
+                  child: Semantics(
+                    label: dim ? context.l10n.sheetClose : null,
+                    button: dim,
+                    onTap: dim ? onDismiss : null,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onDismiss,
+                      child: ColoredBox(
+                        color: dim ? c.scrim : c.scrim.withValues(alpha: 0),
+                      ),
                     ),
                   ),
                 ),

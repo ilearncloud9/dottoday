@@ -50,6 +50,9 @@ final class ContextMenuBridge {
     let entries = args["items"] as? [[String: Any]] ?? []
     button.menu = UIMenu(children: Self.groups(entries, answer: answer))
     button.showsMenuAsPrimaryAction = true
+    // Rules §859/§942: the groups read Time · Plan · Day · Layout from the
+    // top even when the menu opens upward (UIKit reverses them by default).
+    button.preferredMenuElementOrder = .fixed
     // A pick runs its action before the dismissal finishes; anything else
     // that ends the menu is a dismiss.
     button.onEnd = { DispatchQueue.main.async { answer(-1) } }
