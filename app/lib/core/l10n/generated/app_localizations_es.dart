@@ -4084,6 +4084,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuRedo => 'Rehacer';
 
   @override
+  String get menuCut => 'Cortar';
+
+  @override
+  String get menuCopy => 'Copiar';
+
+  @override
+  String get menuPaste => 'Pegar';
+
+  @override
+  String get menuSelectAll => 'Seleccionar todo';
+
+  @override
   String get menuDelete => 'Eliminar';
 
   @override

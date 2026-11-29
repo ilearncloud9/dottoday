@@ -88,33 +88,44 @@ class _RecoveryState extends ConsumerState<_Recovery> {
     };
     return Scaffold(
       body: SafeArea(
+        // Centred in the window, every line centred (owner, M21, ED-508;
+        // E-R2-21 drew it top-left). Scrolls when it can't fit.
         child: LayoutBuilder(
           builder: (context, box) => SingleChildScrollView(
             padding: const EdgeInsets.all(DotSpace.page),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: DotSize.readableColumn,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // In the upper part of the screen, as E-R2-21 draws it.
-                    SizedBox(height: box.maxHeight * _topShare),
-                    const Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LockedDot(),
-                    ),
-                    const SizedBox(height: DotSpace.l),
-                    Semantics(
-                      header: true,
-                      child: Text(title, style: t.styles.sheetTitle),
-                    ),
-                    const SizedBox(height: DotSpace.m),
-                    Text(body, style: t.styles.body),
-                    const SizedBox(height: DotSpace.m),
-                    ..._actions(t, l10n),
-                  ],
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: box.maxHeight - 2 * DotSpace.page,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: DotSize.readableColumn,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: LockedDot()),
+                      const SizedBox(height: DotSpace.l),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: t.styles.sheetTitle,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: DotSpace.m),
+                      Text(
+                        body,
+                        style: t.styles.body,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: DotSpace.m),
+                      ..._actions(t, l10n),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -124,15 +135,12 @@ class _RecoveryState extends ConsumerState<_Recovery> {
     );
   }
 
-  /// Where the dot sits: about a sixth of the way down (E-R2-21 §6).
-  static const _topShare = 0.12;
-
   List<Widget> _actions(DotTheme t, AppLocalizations l10n) {
     if (widget.kind != _Kind.locked) {
       return [
         // The note under the text, above the button (E-R2-21 §6).
         if (_note case final note?) ...[
-          Text(note, style: t.styles.rowMeta),
+          Text(note, style: t.styles.rowMeta, textAlign: TextAlign.center),
           const SizedBox(height: DotSpace.m),
         ],
         FilledButton(
@@ -156,6 +164,7 @@ class _RecoveryState extends ConsumerState<_Recovery> {
       Text(
         _confirming ? l10n.recoveryConfirm : l10n.recoveryFreshBody,
         style: t.styles.rowMeta,
+        textAlign: TextAlign.center,
       ),
       const SizedBox(height: DotSpace.m),
       FilledButton(
@@ -185,6 +194,7 @@ class _Kept extends StatelessWidget {
     final parts = context.l10n.recoveryKept(mark).split(mark);
     final style = t.styles.rowMeta.copyWith(color: t.colors.ink);
     return Text.rich(
+      textAlign: TextAlign.center,
       TextSpan(
         style: style,
         children: [

@@ -6234,6 +6234,16 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Not checked live:** the Mac Control-click (synthetic input can't hold Control as a keyboard does; widget test only) and the one-switch sheet on the web (it needs the browser's notification permission granted; widget test only).
 - **Note:** Safari pauses a background tab, so "Use it here" shows its designed "The other tab didn't answer"; closing that tab works.
 
+### ED-507 · M21.1 part 4: the Mac Edit menu and the folded view picker
+- **Date:** 2026-11-29. **Owner:** "yes go with the recommended for all three" (the Mac Edit menu, the two "Day ▾", the Mac settings run).
+- **Mac Edit menu:** Undo · Redo | Cut · Copy · Paste · Select All | Delete · Copy Day as Text. The four act on the focused text field and carry no key equivalents, so a field keeps its own ⌘X ⌘C ⌘V ⌘A (as Undo does); iPadOS and the palette leave them out, as other text items.
+- **The folded view picker:** a calendar icon before its label ("📅 Week ▾"), so it no longer reads like the Day menu beside it; it is still spoken "Calendar view, Week".
+- **Mac settings run (184, 186, 190):** not run. macOS refuses the change from the command line, and the display was asleep for System Settings; nothing was changed. Left for a session with the Mac awake.
+
+### ED-508 · The recovery screens centred
+- **Date:** 2026-11-29. **Owner** (screenshot of "Dottoday is open in another tab"): "Text and icon should be centered to the button and the everything centered to the screen/window".
+- **Changed:** the three recovery screens (another tab, can't open, moved) centre their block in the window and centre the locked dot, title, text, note and the kept-file line over the full-width button; they scroll when they can't fit. Supersedes E-R2-21 §6's top-left placement (a sixth of the way down).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

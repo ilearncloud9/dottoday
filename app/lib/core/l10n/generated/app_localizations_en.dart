@@ -4074,6 +4074,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuRedo => 'Redo';
 
   @override
+  String get menuCut => 'Cut';
+
+  @override
+  String get menuCopy => 'Copy';
+
+  @override
+  String get menuPaste => 'Paste';
+
+  @override
+  String get menuSelectAll => 'Select All';
+
+  @override
   String get menuDelete => 'Delete';
 
   @override

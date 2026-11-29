@@ -119,6 +119,27 @@ List<AppMenu> appMenus({
           () => unawaited(redoLast(ref)),
         ),
       ],
+      // The Mac's standard text commands (M21, ED-507). No key
+      // equivalents: a field keeps its own ⌘X ⌘C ⌘V ⌘A, as with Undo.
+      [
+        _edit(
+          l10n.menuCut,
+          (_) =>
+              const CopySelectionTextIntent.cut(SelectionChangedCause.keyboard),
+          () {},
+        ),
+        _edit(l10n.menuCopy, (_) => CopySelectionTextIntent.copy, () {}),
+        _edit(
+          l10n.menuPaste,
+          (_) => const PasteTextIntent(SelectionChangedCause.keyboard),
+          () {},
+        ),
+        _edit(
+          l10n.menuSelectAll,
+          (_) => const SelectAllTextIntent(SelectionChangedCause.keyboard),
+          () {},
+        ),
+      ],
       [
         _edit(
           l10n.menuDelete,

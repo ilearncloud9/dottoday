@@ -5636,6 +5636,14 @@
   "@menuRedo": {
     "description": "Mac Edit menu: makes the change the last Undo reverted again."
   },
+  "menuCut": "Cut",
+  "@menuCut": {"description": "Mac Edit menu (title case): the focused text field's cut (M21, ED-507)."},
+  "menuCopy": "Copy",
+  "@menuCopy": {"description": "Mac Edit menu (title case): the focused text field's copy (M21, ED-507)."},
+  "menuPaste": "Paste",
+  "@menuPaste": {"description": "Mac Edit menu (title case): the focused text field's paste (M21, ED-507)."},
+  "menuSelectAll": "Select All",
+  "@menuSelectAll": {"description": "Mac Edit menu (title case): the focused text field's select all (M21, ED-507)."},
   "menuDelete": "Delete",
   "@menuDelete": {
     "description": "Mac Edit menu: moves the picked tasks on Today to Trash (with Undo); in a text field, deletes the selected text."

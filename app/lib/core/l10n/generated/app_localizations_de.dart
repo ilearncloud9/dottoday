@@ -4094,6 +4094,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuRedo => 'Wiederholen';
 
   @override
+  String get menuCut => 'Ausschneiden';
+
+  @override
+  String get menuCopy => 'Kopieren';
+
+  @override
+  String get menuPaste => 'Einsetzen';
+
+  @override
+  String get menuSelectAll => 'Alles auswählen';
+
+  @override
   String get menuDelete => 'Löschen';
 
   @override

@@ -146,6 +146,10 @@ void main() {
     for (final label in [
       'Undo',
       'Redo',
+      'Cut',
+      'Copy',
+      'Paste',
+      'Select All',
       'Delete',
       'Previous Day',
       'Next Day',
@@ -207,14 +211,23 @@ void main() {
   }, variant: _mac);
 
   // M8.6b: Redo and Delete beside Undo, in that order.
-  testWidgets('Edit lists Undo, Redo and Delete', (tester) async {
+  testWidgets('Edit lists Undo, Redo, Cut, Copy, Paste, Select All and '
+      'Delete (ED-507)', (tester) async {
     await pump(tester);
     final edit = sent.cast<Map<Object?, Object?>>().firstWhere(
       (m) => m['label'] == 'Edit',
     );
     expect(
       _flatten(edit['children']! as List<Object?>).keys,
-      containsAllInOrder(['Undo', 'Redo', 'Delete']),
+      containsAllInOrder([
+        'Undo',
+        'Redo',
+        'Cut',
+        'Copy',
+        'Paste',
+        'Select All',
+        'Delete',
+      ]),
     );
   }, variant: _mac);
 
@@ -290,6 +303,11 @@ void main() {
     expect((text.text, trashed), ('Gym', 0));
     await select(tester, 'Undo');
     expect(repo.rows.firstWhere((o) => o.id == gym.id).title, 'X');
+    // Select All, then Cut: the field empties (ED-507).
+    await select(tester, 'Select All');
+    expect(text.selection, const TextSelection(baseOffset: 0, extentOffset: 3));
+    await select(tester, 'Cut');
+    expect(text.text, isEmpty);
   }, variant: _mac);
 
   testWidgets('no menu bar off the Mac', (tester) async {

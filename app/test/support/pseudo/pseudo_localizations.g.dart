@@ -3227,6 +3227,18 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get menuRedo => pseudo(super.menuRedo);
 
   @override
+  String get menuCut => pseudo(super.menuCut);
+
+  @override
+  String get menuCopy => pseudo(super.menuCopy);
+
+  @override
+  String get menuPaste => pseudo(super.menuPaste);
+
+  @override
+  String get menuSelectAll => pseudo(super.menuSelectAll);
+
+  @override
   String get menuDelete => pseudo(super.menuDelete);
 
   @override

@@ -4091,6 +4091,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuRedo => 'Rétablir';
 
   @override
+  String get menuCut => 'Couper';
+
+  @override
+  String get menuCopy => 'Copier';
+
+  @override
+  String get menuPaste => 'Coller';
+
+  @override
+  String get menuSelectAll => 'Tout sélectionner';
+
+  @override
   String get menuDelete => 'Supprimer';
 
   @override

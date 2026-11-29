@@ -55,6 +55,15 @@ class ViewMenu extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: DotSpace.xs,
             children: [
+              // The view, not the Day menu beside it: both read "Day ▾"
+              // when the tabs fold (ED-507). The name above is spoken.
+              ExcludeSemantics(
+                child: DotIcon(
+                  DotGlyphs.calendar,
+                  color: c.ink,
+                  size: DotSize.sidebarGlyph * 2 / 3,
+                ),
+              ),
               Text(
                 labels[selected]!,
                 style: t.styles.viewTab.copyWith(

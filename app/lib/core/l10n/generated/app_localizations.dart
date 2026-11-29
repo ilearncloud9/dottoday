@@ -6144,6 +6144,30 @@ abstract class AppLocalizations {
   /// **'Redo'**
   String get menuRedo;
 
+  /// Mac Edit menu (title case): the focused text field's cut (M21, ED-507).
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get menuCut;
+
+  /// Mac Edit menu (title case): the focused text field's copy (M21, ED-507).
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get menuCopy;
+
+  /// Mac Edit menu (title case): the focused text field's paste (M21, ED-507).
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get menuPaste;
+
+  /// Mac Edit menu (title case): the focused text field's select all (M21, ED-507).
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get menuSelectAll;
+
   /// Mac Edit menu: moves the picked tasks on Today to Trash (with Undo); in a text field, deletes the selected text.
   ///
   /// In en, this message translates to:
