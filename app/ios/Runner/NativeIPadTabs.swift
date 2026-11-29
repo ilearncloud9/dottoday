@@ -188,6 +188,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
       add.frame = CGRect(x: x, y: band.midY - size / 2, width: size, height: size)
     } else if tabs.traitCollection.horizontalSizeClass == .compact, !tabs.tabBar.isHidden {
       placeCompact(tabs, add)
+      reserve = Self.windowControls(in: view)
     } else {
       add.frame = CGRect(x: x, y: view.safeAreaInsets.top, width: size, height: size)
       reserve = add.isHidden ? 0 : size
@@ -216,6 +217,17 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     add.frame = CGRect(
       x: capsule.maxX + gap, y: capsule.midY - capsule.height / 2,
       width: capsule.height, height: capsule.height)
+  }
+
+  /// How far a narrow window's content must start below the safe area to
+  /// clear iPadOS 26's window buttons (close, minimise, full screen) at
+  /// its top-leading corner. Wider windows carry them in the top bar's
+  /// row; a narrow one has no top bar, so the page's date ran under them
+  /// (M21.3, Stage Manager). 0 when the window has no buttons there.
+  private static func windowControls(in view: UIView) -> CGFloat {
+    guard #available(iOS 26.0, *) else { return 0 }
+    let corner = view.directionalEdgeInsets(for: .safeArea(cornerAdaptation: .vertical))
+    return max(0, corner.top - view.safeAreaInsets.top)
   }
 
   /// iPadOS's floating top bar, when it shows. No public API reports its

@@ -6258,6 +6258,15 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Tests:** 200 % and right-to-left goldens for the month, Today, the month screen, the task sheet, the proposal sheet, Day review, Routines, recovery, app lock, Reminders, Android Settings and Appearance, Create task and both phone shells; Now at 200 % on iPhone and Android.
 - **Left:** the tests' stand-in for iOS's native tab bar still cuts names at large text (devices draw the native bar); on Android, Calendar opened by a link doesn't mark its tab (as before).
 
+### ED-510 · M21.3 part 1: iPad windows, and the gates that need the owner
+- **Date:** 2026-11-29. **Owner:** "go with M21.3"; then approved installing on the iPhone 17 Pro and downloading the iOS 16 and 17 runtimes; then "Yes, fix both" (the two iPad window findings).
+- **iPad windows (Stage Manager, iPadOS 26 simulator):** under 600 the phone layout, from 600 the iPad top tabs, as the rule says. Two fixes:
+  - a narrow window's bar listed Settings as a fifth tab, which the + covered at some widths; a narrow iPad window is the phone layout exactly (ED-171), so Settings opens from the profile there and the tabs are the iPhone's four. From medium up it stays in the sidebar;
+  - the window buttons (close, minimise, full screen) sat over the date; in a narrow window, which has no top bar to carry them, the content starts below them (the safe area adapted to the window's corner, iPadOS 26).
+- **iOS 16 and 17 (ED-131 F2, box 160):** not run. Xcode 27.2 offers no iOS 16 or 17 simulator runtime ("not available for download" for 16.4, 17.0, 17.4, 17.5). The app's minimum stays iOS 16, so these need a device on iOS 16 or 17.
+- **The iPhone gates:** the profile build is installed on the owner's iPhone 17 Pro; it opens once the phone trusts the developer profile. The Wake Up alarm (force-quit, Silent, Stop, the mission morning, whether AlarmKit loops the bundled sound), landscape and VoiceOver are the owner's to run on it.
+- **Foldable:** no foldable emulator here (no device profile tool installed); the hinge rule stays proven by `dot_shell_test`.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

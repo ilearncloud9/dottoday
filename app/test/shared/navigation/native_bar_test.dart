@@ -224,6 +224,26 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  // M21.3 (Stage Manager): a window under 600 is the phone layout
+  // exactly (ED-171): Settings opens from the profile, not a fifth tab.
+  testWidgets('iPad, a narrow window: the four phone tabs, no Settings', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bar = _FakeBar(NativeBarKind.pad);
+    await tester.pumpWidget(_shell(bar));
+    await tester.pump();
+    final labels = [for (final d in bar.configured.last.items) d.label];
+    expect(labels, ['Today', 'Inbox', 'Calendar', 'Search']);
+    tester.view.physicalSize = const Size(820, 1180);
+    await tester.pump();
+    await tester.pump();
+    expect(bar.configured.last.items.last.label, 'Settings');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('iPad: the tabs and sidebar hide while a whole-window screen '
       'is up (Focus, ED-285), and come back', (tester) async {
     tester.view

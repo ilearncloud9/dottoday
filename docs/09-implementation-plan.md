@@ -902,6 +902,7 @@ Rules for every task in M18 to M22:
 - [x] M21.2 Sweep: every screen in light and dark, LTR and pseudo-locale, at the largest text size and with Reduce Motion. On the iPhone and Android simulators, Mac, web, and iPad and Android-tablet widths. Screenshots go next to the boards; findings are graded BLOCKER / FIX / NOTE, with one fix round.
   - [x] Done 2026-11-29 (ED-509): the sweep on iPhone, Android and iPad at 200 % with Reduce Motion, light and dark (2 blockers, 6 fixes, 4 notes, `M21_QA_LEDGER.md`); the one fix round built and checked on the same devices; 200 % and right-to-left goldens for the fixed screens and the coverage gaps. Mac and web have no system text size: their 200 % goldens stand in. Left: the Mac settings run (184, 186, 190), then M21.3.
 - [ ] M21.3 Real-device gates: the Wake Up alarm (M17 follow-up), H1 landscape, the foldable hinge, Stage Manager, and the iOS 16/17 fallbacks (ED-131).
+  - [x] Part 1 done 2026-11-29 (ED-510): Stage Manager on the iPadOS 26 simulator, two fixes (a narrow window's four phone tabs; content below the window buttons). Left: the owner's iPhone runs (Wake Up alarm, landscape, VoiceOver; the build is installed), iOS 16/17 on a device (no runtime for Xcode 27.2), a foldable device.
 
 ## Milestone 22 — Release (owner gates throughout)
 
