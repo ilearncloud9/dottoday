@@ -2935,10 +2935,11 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get onboardingAllowNudges => pseudo(super.onboardingAllowNudges);
 
   @override
-  String get onboardingTwoMore => pseudo(super.onboardingTwoMore);
+  String onboardingTwoMore(int count) => pseudo(super.onboardingTwoMore(count));
 
   @override
-  String get onboardingTwoMoreBody => pseudo(super.onboardingTwoMoreBody);
+  String onboardingTwoMoreBody(int count) =>
+      pseudo(super.onboardingTwoMoreBody(count));
 
   @override
   String onboardingNudgeIn(String title) =>

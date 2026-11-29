@@ -81,7 +81,15 @@ final class _SingleKeyAction extends Action<_SingleKeyIntent> {
   final bool on;
 
   @override
-  bool isEnabled(_SingleKeyIntent intent) => on && focusedTextField() == null;
+  bool isEnabled(_SingleKeyIntent intent) {
+    // A single key is the key alone: with ⌘, Ctrl or ⌥ it is the browser's
+    // (Safari sent `[` for its ⌘[ Back and the day stepped back too, M21).
+    final keys = HardwareKeyboard.instance;
+    if (keys.isMetaPressed || keys.isControlPressed || keys.isAltPressed) {
+      return false;
+    }
+    return on && focusedTextField() == null;
+  }
 
   @override
   Object? invoke(_SingleKeyIntent intent) {

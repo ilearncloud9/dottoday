@@ -3735,11 +3735,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingAllowNudges => 'Autoriser les rappels';
 
   @override
-  String get onboardingTwoMore => 'Encore deux, si vous voulez';
+  String onboardingTwoMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore deux, si vous voulez',
+      one: 'Encore un, si vous voulez',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get onboardingTwoMoreBody =>
-      'Les deux restent désactivés tant que vous ne les activez pas. Modifiables à tout moment dans les réglages.';
+  String onboardingTwoMoreBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Les deux restent désactivés tant que vous ne les activez pas. Modifiables à tout moment dans les réglages.',
+      one:
+          'Il reste désactivé tant que vous ne l’activez pas. Modifiable à tout moment dans les réglages.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String onboardingNudgeIn(String title) {

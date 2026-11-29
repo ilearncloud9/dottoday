@@ -96,6 +96,14 @@ Available here: iOS 18.6 and 26.5 simulators, Android API 37 emulators (phone, t
 | 2026-11-29 | Fix round 2, Mac app | Sidebar secondary text (16) | PASS after fix: #4C4655 on #D4D2CE, 5.89:1 (was 3.86) |
 | 2026-11-29 | Fix round 2, goldens | Week strip at 200 % (5), Inbox chips (18) | PASS after fix: dates whole in growing circles (new `_t2`/`_rtl` week strip goldens; the picker's week golden had baked in an overflow bar); the chips fade under Sort |
 | 2026-11-29 | Fix round 2 | iOS 26 Full capsule (7) and cards over Day ▾ (2) | Owner (ED-505): the capsule stays at iOS's own width (B); the cards at Today's foot end 16 above Day ▾ (A), built and tested (later_cards_test) |
+| 2026-11-29 | Mac app (debug) | Right-click menus (60) | PASS: a real secondary click on an Inbox row opens Schedule · Select · Move to Trash ⌘⌫. FAIL: Control-click (the Mac's other right-click) opens the editor instead |
+| 2026-11-29 | Mac app (debug), Less, 1000 wide | Short window (298) | PASS: the Now dot from about 242 px at 800 tall to 174 px at 640 (72 %), the pane unchanged otherwise |
+| 2026-11-29 | Safari (macOS), 1280 × 860 | `?task=` and history (59, 310) | PASS on the current build: opening writes `?task=`, refresh reopens the inspector, ⌘[ and Safari's Back close it and drop `?task=`, ⌘] reopens. FAIL before the fix: ⌘[ also stepped the Workspace a day back (the `[` single key acted with ⌘ held); fixed in `SingleKeys` |
+| 2026-11-29 | Safari | Onboarding on the web | PASS: the step's button pinned. FAIL: "Two more, if you like" shows one switch where Wake Up can't ring (the web) |
+| 2026-11-29 | Safari | Second tab | Note: "Use it here" can't take over from a background tab Safari has paused ("The other tab didn't answer", the designed fallback); closing that tab, it works |
+| 2026-11-29 | iPhone 16e simulator, iOS 18.6 | Other iPhone size (150) | PASS: + 63 pt, 21 / 21; capsule 21 to 300 pt; 6 pt gap |
+| 2026-11-29 | Touch-first wide web (63) | — | Not run: a coarse primary pointer at a wide width can't be emulated here; `touch_content_test` covers the rule |
+| 2026-11-29 | Fix round 3 (ED-506) | Safari ⌘[ (19), onboarding count (20), Mac Control-click (21) | 19 PASS in Safari after the fix; 20 and 21 covered by widget tests (nudge_step_test, control_click_test); not seen live (browser permission; synthetic Control) |
 | 2026-11-29 | Test audit (267, 268, 270, 286, 287, 310, 320, 62) | Tests named in the boxes | Partly covered. Missing: Earlier fold widget tests and reopen announcement (267, 268); reduced-motion test and reopened / none / 200 % goldens (270); the real task editor across 1160 (286); goldens at 599/600, 839, 960, 1099, 1159/1160 (287); browser Forward and refresh (310); 18 screens with one theme only (320); no label test for step checkboxes and switches (62) |
 
 ## Every box

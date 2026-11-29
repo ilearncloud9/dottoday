@@ -5592,17 +5592,17 @@ abstract class AppLocalizations {
   /// **'Allow nudges'**
   String get onboardingAllowNudges;
 
-  /// After notifications are allowed: the Wake Up alarm and Wind Down reminder (ED-489).
+  /// After notifications are allowed: the Wake Up alarm and Wind Down reminder (ED-489); one where Wake Up can't ring (the web, M21).
   ///
   /// In en, this message translates to:
-  /// **'Two more, if you like'**
-  String get onboardingTwoMore;
+  /// **'{count, plural, =1{One more, if you like} other{Two more, if you like}}'**
+  String onboardingTwoMore(int count);
 
-  /// Under "Two more, if you like".
+  /// Under "Two more, if you like"; one or two switches.
   ///
   /// In en, this message translates to:
-  /// **'Both stay off unless you turn them on. Change them any time in Settings.'**
-  String get onboardingTwoMoreBody;
+  /// **'{count, plural, =1{It stays off unless you turn it on. Change it any time in Settings.} other{Both stay off unless you turn them on. Change them any time in Settings.}}'**
+  String onboardingTwoMoreBody(int count);
 
   /// The preview's title.
   ///

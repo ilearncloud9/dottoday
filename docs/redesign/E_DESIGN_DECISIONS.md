@@ -6224,6 +6224,16 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Still asked:** the Mac Edit menu (Cut, Copy, Paste, Select All); the two "Day ▾" when the view tabs fold; switching the Mac's own settings for boxes 184, 186, 190.
 - **Checks:** analyze (one warning from an earlier commit, `browser_storage.dart`); full suite 8,739 passed, the 5 Supabase setups failed (Docker off); goldens updated where the change shows; new tests for each fix.
 
+### ED-506 · M21.1 part 3: the last runs and three fixes
+- **Date:** 2026-11-29. **Owner:** "Push and go"; on the runs page (https://claude.ai/artifact/HsqD8okneWVynK5yC8sgc3): "Build both".
+- **Runs:** Mac right-click menus (60) and short window (298), Safari (59, 310), the iPhone 16e (150): pass (`M21_QA_LEDGER.md`).
+- **Fixed:**
+  - Safari's ⌘[ is only the browser's Back: the web's single keys (`[`, `]`, `t`…) act only on the key alone, never with ⌘, Ctrl or ⌥ held (ED-095). Before, Back also stepped the Workspace a day.
+  - Onboarding's heading counts its switches: "One more, if you like" where Wake Up can't ring (the web), "Two more" with both; its line follows (en, de, fr, es).
+  - The Mac's Control-click is the secondary click (Apple HIG, pointing devices): while Control is held, a click on anything with a right-click menu opens it (`ControlClick`, used by Inbox rows and the day horizon).
+- **Not checked live:** the Mac Control-click (synthetic input can't hold Control as a keyboard does; widget test only) and the one-switch sheet on the web (it needs the browser's notification permission granted; widget test only).
+- **Note:** Safari pauses a background tab, so "Use it here" shows its designed "The other tab didn't answer"; closing that tab works.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

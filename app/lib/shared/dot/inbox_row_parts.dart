@@ -74,7 +74,11 @@ class _CardState extends State<_Card> {
       // menu on release.
       onLongPress: lifts ? null : () {},
       onSecondaryTapUp: (d) => unawaited(row._menu(context, d.globalPosition)),
-      child: _Face(row: row),
+      // The Mac's Control-click is the same right-click (M21).
+      child: ControlClick(
+        onMenu: (d) => unawaited(row._menu(context, d.globalPosition)),
+        child: _Face(row: row),
+      ),
     );
     return Listener(
       onPointerDown: _onDown,

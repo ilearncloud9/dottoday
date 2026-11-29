@@ -3719,11 +3719,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingAllowNudges => 'Allow nudges';
 
   @override
-  String get onboardingTwoMore => 'Two more, if you like';
+  String onboardingTwoMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Two more, if you like',
+      one: 'One more, if you like',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get onboardingTwoMoreBody =>
-      'Both stay off unless you turn them on. Change them any time in Settings.';
+  String onboardingTwoMoreBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Both stay off unless you turn them on. Change them any time in Settings.',
+      one:
+          'It stays off unless you turn it on. Change it any time in Settings.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String onboardingNudgeIn(String title) {

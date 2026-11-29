@@ -120,9 +120,12 @@ class NudgeSheet extends StatelessWidget {
       key: const ValueKey('more'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _title(t, l10n.onboardingTwoMore),
+        _title(t, l10n.onboardingTwoMore(options.length)),
         const SizedBox(height: OnbSize.subTop),
-        Text(l10n.onboardingTwoMoreBody, style: t.styles.onbSub),
+        Text(
+          l10n.onboardingTwoMoreBody(options.length),
+          style: t.styles.onbSub,
+        ),
         const SizedBox(height: OnbSize.moreTop),
         ClipRRect(
           borderRadius: BorderRadius.circular(OnbSize.moreRadius),

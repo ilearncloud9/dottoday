@@ -3738,11 +3738,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingAllowNudges => 'Hinweise erlauben';
 
   @override
-  String get onboardingTwoMore => 'Noch zwei, wenn du magst';
+  String onboardingTwoMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch zwei, wenn du magst',
+      one: 'Noch eins, wenn du magst',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get onboardingTwoMoreBody =>
-      'Beide bleiben aus, bis du sie einschaltest. Jederzeit in den Einstellungen änderbar.';
+  String onboardingTwoMoreBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Beide bleiben aus, bis du sie einschaltest. Jederzeit in den Einstellungen änderbar.',
+      one:
+          'Bleibt aus, bis du es einschaltest. Jederzeit in den Einstellungen änderbar.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String onboardingNudgeIn(String title) {

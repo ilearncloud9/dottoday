@@ -3729,11 +3729,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingAllowNudges => 'Permitir avisos';
 
   @override
-  String get onboardingTwoMore => 'Dos más, si quieres';
+  String onboardingTwoMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dos más, si quieres',
+      one: 'Una más, si quieres',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get onboardingTwoMoreBody =>
-      'Ambos siguen desactivados hasta que los actives. Cámbialos cuando quieras en Ajustes.';
+  String onboardingTwoMoreBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ambos siguen desactivados hasta que los actives. Cámbialos cuando quieras en Ajustes.',
+      one:
+          'Sigue desactivada hasta que la actives. Cámbiala cuando quieras en Ajustes.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String onboardingNudgeIn(String title) {

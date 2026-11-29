@@ -6,6 +6,7 @@ import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/shared/dot/task_dot.dart';
 import 'package:dottoday/shared/haptics/app_haptics.dart';
 import 'package:dottoday/shared/menus/context_menu.dart';
+import 'package:dottoday/shared/menus/control_click.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

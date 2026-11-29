@@ -4,6 +4,7 @@ import 'package:dottoday/shared/dot/horizon_dot.dart';
 import 'package:dottoday/shared/dot/horizon_labels.dart';
 import 'package:dottoday/shared/dot/horizon_painter.dart';
 import 'package:dottoday/shared/dot/task_dot.dart';
+import 'package:dottoday/shared/menus/control_click.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -165,40 +166,45 @@ class _DayHorizonState extends State<DayHorizon> {
 
           final style = t.styles.threadMeta.copyWith(color: t.colors.secondary);
           final menu = w.onDotMenu;
+          final GestureTapUpCallback? onMenu = menu == null
+              ? null
+              : (e) {
+                  if (hit(e.localPosition.dx) case final i?) {
+                    menu(i, e.globalPosition);
+                  }
+                };
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onSecondaryTapUp: menu == null
-                ? null
-                : (e) {
-                    if (hit(e.localPosition.dx) case final i?) {
-                      menu(i, e.globalPosition);
-                    }
-                  },
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: HorizonPainter(
-                      dots: w.dots,
-                      at: at,
-                      nowUtc: w.nowUtc,
-                      colors: t.colors,
-                      tasks: t.tasks,
-                      ring: ring,
+            onSecondaryTapUp: onMenu,
+            // The Mac's Control-click is the same right-click (M21).
+            child: ControlClick(
+              onMenu: onMenu,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: HorizonPainter(
+                        dots: w.dots,
+                        at: at,
+                        nowUtc: w.nowUtc,
+                        colors: t.colors,
+                        tasks: t.tasks,
+                        ring: ring,
+                      ),
                     ),
                   ),
-                ),
-                ...horizonLabels(
-                  t,
-                  w.labels,
-                  nowX: at.x(w.nowUtc),
-                  midX: at.x(w.labels.midUtc),
-                  width: width,
-                  style: style,
-                  scaler: MediaQuery.textScalerOf(context),
-                ),
-              ],
+                  ...horizonLabels(
+                    t,
+                    w.labels,
+                    nowX: at.x(w.nowUtc),
+                    midX: at.x(w.labels.midUtc),
+                    width: width,
+                    style: style,
+                    scaler: MediaQuery.textScalerOf(context),
+                  ),
+                ],
+              ),
             ),
           );
         },
