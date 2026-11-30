@@ -6299,6 +6299,7 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Contrast:** over the glass, the tint `sheetGlass` (`#EDEDF0` at 88 % light, `#2C2C2E` at 72 % dark) keeps grey text at 4.5:1 with the dimmed page behind it; at 72 % light the sheet's grey labels measured 4.22:1 in the preview, so it was raised.
 - **Reduce Transparency and Increase Contrast:** a solid `sheet` fill with the 1.5 outline, no glass (rules §12.4).
 - **Checked:** the simulator cannot show iOS's glass over Flutter's content (the native tab bar shows the same there), so the see-through look is checked on the owner's iPhone.
+- **On the owner's iPhone 17 Pro (iOS 27.2.1, dark, 2026-11-30):** `integration_test/sheet_glass_test.dart` (read-only, profile build) passed; Edit palette and the task sheet float on iOS's glass, and the colour behind shows through faintly under the 72 % dark tint (the sheet's top over the App colour swatches `#2A2D2D`–`#2F2D2C` against a flat `#29292A`). Found and fixed there: "Colour" broke into "Colou / r" in the iPhone's own font (the slider labels now grow past their 44 minimum, as the task colour sheet's do), and the pickers' header overflowed at 200 % (it now wraps the hex and Done under the title when they don't fit).
 
 ## Pending owner answers
 

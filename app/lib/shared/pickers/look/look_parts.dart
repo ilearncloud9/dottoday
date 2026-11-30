@@ -21,15 +21,33 @@ class LookHeader extends StatelessWidget {
   final Widget title;
   final List<Widget> trailing;
 
+  // One line while the trailing buttons fit; at large text, or in the
+  // narrower floating sheet (ED-513), they drop under the title instead of
+  // running off the edge.
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: DotLook.header,
-    child: Row(
-      spacing: DotSpace.s,
-      children: [
-        Expanded(child: Semantics(header: true, child: title)),
-        ...trailing,
-      ],
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: DotLook.header),
+    // Centred in the header's height, as the single row always was.
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: DotSpace.s,
+        overflowSpacing: DotSpace.s,
+        children: [
+          // Each at its natural width: the glass buttons centre their content
+          // and would otherwise stretch to the whole row.
+          IntrinsicWidth(child: Semantics(header: true, child: title)),
+          Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: DotSpace.s,
+            runSpacing: DotSpace.s,
+            children: [for (final b in trailing) IntrinsicWidth(child: b)],
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -2,6 +2,7 @@ import 'package:dottoday/core/router/app_routes.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
@@ -52,6 +53,29 @@ void main() {
     await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     expect(find.text('Edit palette'), findsOneWidget);
+  });
+
+  testWidgets('Edit palette: Colour and Shade stay whole at 200 % (ED-513)', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpSettings(tester, location: appearance);
+    await tester.ensureVisible(find.text('Edit palette'));
+    await tester.tap(find.text('Edit palette'));
+    await tester.pumpAndSettle();
+    for (final label in ['Colour', 'Shade']) {
+      final text = find.text(label).last;
+      final line = tester.renderObject<RenderParagraph>(text);
+      // One line tall: a broken word ("Colou / r") would be two.
+      final one = TextPainter(
+        text: line.text,
+        textDirection: TextDirection.ltr,
+        textScaler: line.textScaler,
+      )..layout();
+      expect(line.size.height, closeTo(one.height, 0.5), reason: label);
+      one.dispose();
+    }
   });
 
   testWidgets('Layout: Less switches to minimal at once', (tester) async {

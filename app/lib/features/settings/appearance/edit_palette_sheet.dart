@@ -137,8 +137,11 @@ class _EditPaletteState extends ConsumerState<_EditPalette> {
     return Row(
       spacing: DotSpace.m,
       children: [
-        SizedBox(
-          width: DotLook.sliderLabel,
+        // At least the drawn width, and wider when the system's text needs
+        // it: "Colour" broke into "Colou / r" on a real iPhone (ED-513), as
+        // the task colour sheet's labels already allow.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: DotLook.sliderLabel),
           child: Text(label, style: t.styles.rowMeta),
         ),
         Expanded(
