@@ -98,14 +98,17 @@ class _EditPaletteState extends ConsumerState<_EditPalette> {
           style: t.styles.caption,
         ),
         Wrap(
-          alignment: WrapAlignment.spaceBetween,
+          spacing: DotSpace.xs,
           children: [
-            for (final c in TaskColor.values)
+            for (final s in AppColourSuggestion.values)
               LookSwatch(
-                colour: c,
-                selected: c.color == base,
+                colour: TaskColor.custom(
+                  appColourIn(s.colour, t.colors.brightness),
+                ),
+                label: appColourName(l10n, s, t.colors.brightness),
+                selected: s.colour == base,
                 size: DotLook.swatch,
-                onTap: () => _pick(c.color),
+                onTap: () => _pick(s.colour),
               ),
           ],
         ),

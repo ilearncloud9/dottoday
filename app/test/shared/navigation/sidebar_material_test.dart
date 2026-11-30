@@ -78,10 +78,10 @@ void main() {
     });
   }
 
-  test('the tints are the approved ones: #EFE7DB at 35 % light, #3B2F2A '
+  test('the tints follow the page: #F2F2F5 at 35 % light, #1C1C1E '
       'at 30 % dark', () {
-    expect(DotPalette.light.sidebarTint, const Color(0x59EFE7DB));
-    expect(DotPalette.dark.sidebarTint, const Color(0x4D3B2F2A));
+    expect(DotPalette.light.sidebarTint, const Color(0x59F2F2F5));
+    expect(DotPalette.dark.sidebarTint, const Color(0x4D1C1C1E));
   });
 
   testWidgets('not vibrant (Reduce Transparency, Increase Contrast, other '

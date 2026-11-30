@@ -39,12 +39,12 @@ void main() {
     return (ground, raised);
   }
 
-  testWidgets('dark: the ground keeps #6B6369, a raised surface #7B7279', (
+  testWidgets('dark: the ground keeps #5A5A5C, a raised surface #6C6C70', (
     tester,
   ) async {
     final (ground, raised) = await colours(tester, ThemeMode.dark);
-    expect(ground, const Color(0xFF6B6369));
-    expect(raised, const Color(0xFF7B7279));
+    expect(ground, const Color(0xFF5A5A5C));
+    expect(raised, const Color(0xFF6C6C70));
   });
 
   testWidgets('light: one thread colour', (tester) async {

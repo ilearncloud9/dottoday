@@ -11922,6 +11922,18 @@ abstract class AppLocalizations {
   /// **'Ink navy'**
   String get appColourInkNavy;
 
+  /// App colour suggestion: black (light mode); spoken name of the swatch (ED-512).
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get appColourBlack;
+
+  /// The same suggestion in dark mode, where it shows white (ED-512).
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get appColourWhite;
+
   /// Screen reader name of a custom App colour.
   ///
   /// In en, this message translates to:

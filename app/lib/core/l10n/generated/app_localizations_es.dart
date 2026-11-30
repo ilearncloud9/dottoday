@@ -7871,6 +7871,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appColourInkNavy => 'Azul tinta';
 
   @override
+  String get appColourBlack => 'Negro';
+
+  @override
+  String get appColourWhite => 'Blanco';
+
+  @override
   String appColourCustom(String hex) {
     return 'Tu color $hex';
   }

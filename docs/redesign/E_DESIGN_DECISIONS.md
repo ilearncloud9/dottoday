@@ -6274,6 +6274,18 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Left to the owner's hands:** Silent with the app closed, whether AlarmKit loops the bundled sound, VoiceOver.
 - **Found, decided next (ED-512):** a dark custom App colour stays as picked in dark mode.
 
+### ED-512 · Structured's colours: a black dark mode, neutral greys, presets with dark partners
+- **Date:** 2026-11-30. **Owner:** "can i have my colors for black be like this and also my color pallet edit selection like this too. and my black background be like this. they are all from structured app … same with the white … all im referencing is color"; approved the rendered preview ("approved, build it").
+- **Source:** measured from lossless captures of Structured on the owner's iPhone (devicectl, 2026-11-30), then measured again in the rendered app. Structured's greys are iOS's own system colours.
+- **Pages and surfaces:** light page `#F2F2F5`, cards `#FFFFFF`; dark page `#000000`, cards and sheets `#1C1C1E`; chips `#EBEBEB` / `#2C2C2E` (grey text keeps 4.5:1 on them; icon circles `#3D3D3D`), controls `#EFEFEF` / `#404042`, lines `#D6D6D6` on white / white 10 %. Replaces ED-181's warm charcoal and the cream light page.
+- **Text:** ink `#000000` / `#FFFFFF`; grey text `#666669` light (Structured's `#85858A` is 3.3:1, under the 4.5:1 floor: the nearest iOS grey that passes on every light surface), `#98989F` dark (Structured's own, 5.9:1); faint text and Increase Contrast edges `#8A8A8E` / `#69696B` (3:1).
+- **The thread:** ahead `#C6C6C8` / `#5A5A5C`; on raised dark surfaces `#6C6C70` (3:1 kept, ED-179).
+- **App colour presets:** Structured's nine, each with its dark partner: Blush `#F49F99`→`#F88E87`, Peach `#FF9E74`→`#F27C49`, Honey `#EAAA00`→`#FFC630`, Sage `#91BF6C`→`#77B247`, Dusk blue `#6185A8`→`#5E96CB`, Pine `#228564`→`#07895D`, Plum `#974767`→`#D54449`, Ink navy `#2C5073`→`#0268CB`, and a new Black `#000000`→White `#FFFFFF`. A preset is stored as its light value and drawn as its partner in dark mode (`appColourIn`); a colour mixed in Edit palette stays as mixed in both (as Structured). Supersedes ED-161's suggestion values and, for presets only, ED-221's "the colour itself never changed".
+- **Edit palette:** "All colours" lists the nine presets for the current mode, in rows from the start (was the 12 task colours).
+- **Selection tints follow the App colour:** the Android selected day and bar, the web's selected row and the Android +'s tonal fill used teal whatever the App colour; they now take the App colour's tint (teal keeps its own).
+- **Copies kept in step:** the web's first paint (`web/index.html`), the iOS widgets and Live Activity (`DotTokens.swift`, `LiveActivityViews.swift`), the Mac menu-bar Now (`NowMiniView.swift`) and the Android widgets (`DotWidgetUi.kt`).
+- **Kept:** the task colours, Wake Up and Wind Down's own colours, destructive red, success green, the launch surfaces and `theme-color` (M22.4). Not copied: Structured's frosted picker sheet; its dark shade slider (colour to white only).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

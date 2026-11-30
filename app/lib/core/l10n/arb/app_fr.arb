@@ -1970,6 +1970,8 @@
   "appColourPine": "Pin",
   "appColourPlum": "Prune",
   "appColourInkNavy": "Bleu encre",
+  "appColourBlack": "Noir",
+  "appColourWhite": "Blanc",
   "appColourCustom": "Ta couleur {hex}",
   "previewTask": "Travail profond : feuille de route",
   "previewNext": "Ensuite · Déjeuner 12:30",

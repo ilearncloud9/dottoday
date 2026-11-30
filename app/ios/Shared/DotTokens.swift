@@ -15,10 +15,10 @@ enum Dot {
 /// Concept E's widget tokens (E-R2-17, E-R2-17-Dark; lib/core/theme/
 /// tokens.dart): the raised card, ink, secondary words and the thread.
 enum DotE {
-  static let card = Color(light: 0xFFFDF9, dark: 0x28232A)
-  static let ink = Color(light: 0x241F2B, dark: 0xF3ECE4)
-  static let muted = Color(light: 0x6A6273, dark: 0xC7BEC4)
-  static let thread = Color(light: 0xDDD7E0, dark: 0x4A4348)
+  static let card = Color(light: 0xFFFFFF, dark: 0x1C1C1E)
+  static let ink = Color(light: 0x000000, dark: 0xFFFFFF)
+  static let muted = Color(light: 0x666669, dark: 0x98989F)
+  static let thread = Color(light: 0xD6D6D6, dark: 0x3B3B3D)
 }
 
 /// The App colour in one appearance (lib/data/widgets/app_colour_tones.dart):

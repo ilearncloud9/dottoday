@@ -21,10 +21,10 @@ struct LivePalette {
 
   static func of(_ state: LiveDotState, dark: Bool) -> LivePalette {
     LivePalette(
-      card: Color(UIColor(rgb: dark ? 0x2B262A : 0xFFFDF9)),
-      ink: Color(UIColor(rgb: dark ? 0xF3ECE4 : 0x241F2B)),
-      muted: Color(UIColor(rgb: dark ? 0xC7BEC4 : 0x6A6273)),
-      plus: Color(UIColor(rgb: dark ? 0x37313A : 0xECE5DC)),
+      card: Color(UIColor(rgb: dark ? 0x1C1C1E : 0xFFFFFF)),
+      ink: Color(UIColor(rgb: dark ? 0xFFFFFF : 0x000000)),
+      muted: Color(UIColor(rgb: dark ? 0x98989F : 0x666669)),
+      plus: Color(UIColor(rgb: dark ? 0x404042 : 0xEFEFEF)),
       tone: (state.accent ?? .teal).tone(dark))
   }
 

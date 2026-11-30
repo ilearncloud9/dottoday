@@ -6290,6 +6290,12 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get appColourInkNavy => pseudo(super.appColourInkNavy);
 
   @override
+  String get appColourBlack => pseudo(super.appColourBlack);
+
+  @override
+  String get appColourWhite => pseudo(super.appColourWhite);
+
+  @override
   String appColourCustom(String hex) => pseudo(super.appColourCustom(hex));
 
   @override

@@ -34,8 +34,14 @@ class AppColourGroup extends ConsumerWidget {
     final current = appColourOf(profile);
     final container = ProviderScope.containerOf(context);
     final teal = DotAccent.teal.light;
+    final brightness = Theme.of(context).brightness;
+    // Drawn as the app shows them in this mode (ED-512); stored as picked.
     final swatches = <Widget>[
-      _Swatch(colour: current, name: _nameOf(l10n, current), selected: true),
+      _Swatch(
+        colour: appColourIn(current, brightness),
+        name: _nameOf(l10n, current, brightness),
+        selected: true,
+      ),
       if (current != teal)
         _Swatch(
           colour: teal,
@@ -45,8 +51,8 @@ class AppColourGroup extends ConsumerWidget {
       for (final s in AppColourSuggestion.values)
         if (s.colour != current)
           _Swatch(
-            colour: s.colour,
-            name: _suggestionName(l10n, s),
+            colour: appColourIn(s.colour, brightness),
+            name: appColourName(l10n, s, brightness),
             onTap: () => unawaited(setAppColour(container, colour: s.colour)),
           ),
     ];
@@ -112,10 +118,10 @@ class AppColourGroup extends ConsumerWidget {
     );
   }
 
-  String _nameOf(AppLocalizations l10n, Color c) {
+  String _nameOf(AppLocalizations l10n, Color c, Brightness brightness) {
     if (c == DotAccent.teal.light) return l10n.appColourTeal;
     for (final s in AppColourSuggestion.values) {
-      if (s.colour == c) return _suggestionName(l10n, s);
+      if (s.colour == c) return appColourName(l10n, s, brightness);
     }
     for (final a in DotAccent.values) {
       if (a.light == c) {
@@ -126,18 +132,25 @@ class AppColourGroup extends ConsumerWidget {
   }
 }
 
-/// The suggestion's spoken name.
-String _suggestionName(AppLocalizations l10n, AppColourSuggestion s) =>
-    switch (s) {
-      AppColourSuggestion.blush => l10n.appColourBlush,
-      AppColourSuggestion.peach => l10n.appColourPeach,
-      AppColourSuggestion.honey => l10n.appColourHoney,
-      AppColourSuggestion.sage => l10n.appColourSage,
-      AppColourSuggestion.duskBlue => l10n.appColourDuskBlue,
-      AppColourSuggestion.pine => l10n.appColourPine,
-      AppColourSuggestion.plum => l10n.appColourPlum,
-      AppColourSuggestion.inkNavy => l10n.appColourInkNavy,
-    };
+/// The suggestion's spoken name, as it is seen in [brightness] (Black
+/// reads White in dark mode, ED-512).
+String appColourName(
+  AppLocalizations l10n,
+  AppColourSuggestion s,
+  Brightness brightness,
+) => switch (s) {
+  AppColourSuggestion.blush => l10n.appColourBlush,
+  AppColourSuggestion.peach => l10n.appColourPeach,
+  AppColourSuggestion.honey => l10n.appColourHoney,
+  AppColourSuggestion.sage => l10n.appColourSage,
+  AppColourSuggestion.duskBlue => l10n.appColourDuskBlue,
+  AppColourSuggestion.pine => l10n.appColourPine,
+  AppColourSuggestion.plum => l10n.appColourPlum,
+  AppColourSuggestion.inkNavy => l10n.appColourInkNavy,
+  // Named as seen: black in light mode, white in dark.
+  AppColourSuggestion.mono =>
+    brightness == Brightness.dark ? l10n.appColourWhite : l10n.appColourBlack,
+};
 
 class _Swatch extends StatelessWidget {
   const _Swatch({

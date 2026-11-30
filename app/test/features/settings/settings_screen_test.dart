@@ -257,7 +257,7 @@ void main() {
     await tester.ensureVisible(blush);
     await tester.tap(blush);
     await tester.pumpAndSettle();
-    expect((await storedProfile(h)).accentHex, '#E9958E');
+    expect((await storedProfile(h)).accentHex, '#F49F99');
     expect((await storedSettings(h)).accent, 'coral');
     // Teal, the default, clears the hex.
     final teal = find.bySemanticsLabel('Teal');

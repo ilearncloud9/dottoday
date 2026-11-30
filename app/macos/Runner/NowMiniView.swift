@@ -94,10 +94,10 @@ struct NowMiniView: View {
   @Environment(\.colorScheme) private var scheme
 
   private var dark: Bool { scheme == .dark }
-  private var ink: Color { Color(nsColor: NSColor(rgb: dark ? 0xF3ECE4 : 0x241F2B)) }
-  private var muted: Color { Color(nsColor: NSColor(rgb: dark ? 0xC7BEC4 : 0x6A6273)) }
-  private var chip: Color { Color(nsColor: NSColor(rgb: dark ? 0x3A3439 : 0xECE5DC)) }
-  private var card: Color { Color(nsColor: NSColor(rgb: dark ? 0x2B262A : 0xFFFDF9)) }
+  private var ink: Color { Color(nsColor: NSColor(rgb: dark ? 0xFFFFFF : 0x000000)) }
+  private var muted: Color { Color(nsColor: NSColor(rgb: dark ? 0x98989F : 0x666669)) }
+  private var chip: Color { Color(nsColor: NSColor(rgb: dark ? 0x2C2C2E : 0xEBEBEB)) }
+  private var card: Color { Color(nsColor: NSColor(rgb: dark ? 0x1C1C1E : 0xFFFFFF)) }
 
   var body: some View {
     let parts = content

@@ -1970,6 +1970,8 @@
   "appColourPine": "Kiefer",
   "appColourPlum": "Pflaume",
   "appColourInkNavy": "Tintenblau",
+  "appColourBlack": "Schwarz",
+  "appColourWhite": "Weiß",
   "appColourCustom": "Deine Farbe {hex}",
   "previewTask": "Fokusarbeit: Roadmap",
   "previewNext": "Danach · Mittagessen 12:30",

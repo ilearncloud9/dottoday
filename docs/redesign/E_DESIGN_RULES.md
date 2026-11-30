@@ -215,6 +215,8 @@ Light mode only. Dark mode is not designed (§10).
 
 ### 4.1 Neutrals and roles
 
+> **Superseded for the page, surface, text and grey roles by ED-512** (2026-11-30, Structured's colours): the values below are the Concept E originals; `app/lib/core/theme/tokens.dart` holds the current ones.
+
 | Token (proposed name) | Value | Role | Contrast on ground `#FBF7F1` |
 |---|---|---|---|
 | `ground` | `#FBF7F1` | App background (phones, Mac/web main area) | — |

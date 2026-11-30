@@ -8084,6 +8084,10 @@
   "@appColourInkNavy": {
     "description": "App colour suggestion name (ED-161)."
   },
+  "appColourBlack": "Black",
+  "@appColourBlack": {"description": "App colour suggestion: black (light mode); spoken name of the swatch (ED-512)."},
+  "appColourWhite": "White",
+  "@appColourWhite": {"description": "The same suggestion in dark mode, where it shows white (ED-512)."},
   "appColourCustom": "Your colour {hex}",
   "@appColourCustom": {
     "description": "Screen reader name of a custom App colour.",

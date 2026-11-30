@@ -31,31 +31,31 @@ void main() {
       final d = DotColors.dark();
       expect(
         [l.ground, l.card, l.ink, l.secondary, l.threadAhead],
-        // Concept E light; every role is checked against the boards in
-        // concept_e_board_values_test.dart (ED-360).
+        // The light page, card, ink and greys from Structured (owner,
+        // ED-512); every role is pinned in concept_e_board_values_test.
         const [
-          Color(0xFFFBF7F1),
-          Color(0xFFFFFDF9),
-          Color(0xFF241F2B),
-          Color(0xFF6A6273),
-          Color(0xFFBEB6C7),
+          Color(0xFFF2F2F5),
+          Color(0xFFFFFFFF),
+          Color(0xFF000000),
+          Color(0xFF666669),
+          Color(0xFFC6C6C8),
         ],
       );
-      // The edge is Concept E's 8 % ink hairline over the card colour.
-      expect(l.hairline, Color.alphaBlend(const Color(0x14241F2B), l.card));
+      // The edge: black at 16 % over the card, #D6D6D6 on white.
+      expect(l.hairline, Color.alphaBlend(const Color(0x29000000), l.card));
       expect(
         [d.ground, d.card, d.ink, d.secondary, d.threadAhead],
-        // Concept E dark, P1 Warm Charcoal: cards are #28232A as the
-        // approved dark boards draw them (ED-181, ED-360).
+        // Dark: a black page and #1C1C1E cards, as Structured (ED-512,
+        // replacing ED-181's warm charcoal).
         const [
-          Color(0xFF171416),
-          Color(0xFF28232A),
-          Color(0xFFF3ECE4),
-          Color(0xFFC7BEC4),
-          Color(0xFF6B6369),
+          Color(0xFF000000),
+          Color(0xFF1C1C1E),
+          Color(0xFFFFFFFF),
+          Color(0xFF98989F),
+          Color(0xFF5A5A5C),
         ],
       );
-      expect(d.hairline, Color.alphaBlend(const Color(0x1AFFF5EB), d.card));
+      expect(d.hairline, Color.alphaBlend(const Color(0x1AFFFFFF), d.card));
       expect(l.accent, const Color(0xFF11615C));
       expect(l.onAccent, const Color(0xFFFFFFFF));
       expect(d.accent, const Color(0xFF5BC4B8));

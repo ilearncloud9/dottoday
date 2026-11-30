@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 /// Marks a subtree drawn on a surface lighter than the ground (the Mac and
 /// web Workspace's canvas, cards) so the dotted thread in it takes the
-/// lighter dark shade (ED-179: #7B7279, 3.32:1 on #28232A, where the
+/// lighter dark shade (ED-179; ED-512: #6C6C70, 3.25:1 on #1C1C1E, where the
 /// ground's #6B6369 is 2.65:1). Light mode and Increase Contrast use one
 /// thread colour everywhere, so nothing changes there.
 class RaisedSurface extends InheritedWidget {

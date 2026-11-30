@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
+- New colours: dark mode is now true black with dark grey cards, light mode a cool light grey with white cards, and text is pure black or white. The app colour presets are refreshed, each gets a brighter partner in dark mode (Plum turns red, Ink navy bright blue), and there is a new Black preset that shows white in dark mode. Edit palette lists these presets, and the selected day and other highlights now follow your app colour instead of teal.
 - The first-day tip "Tap the circle when it's done" no longer hides under the tab bar when the task is near the bottom of the screen, and fits the screen at large text sizes.
 - On iPad, a narrow app window now has the same four tabs as iPhone (Settings opens from your profile), and the page starts below the window's close and resize buttons.
 - At very large text sizes: the month's dates stay whole, Android's bottom bar names only the screen you're on instead of cutting every name, Today's date and week slide away as you scroll the day, the "reality thread" note is never cut off, page titles no longer break in the middle of a word, Create task's buttons and tabs fit, Android's Everything · Less choice stacks, Now's "Earlier" sits above its task, and Now's last row scrolls clear of the Day button.

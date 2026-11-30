@@ -12,8 +12,8 @@ void main() {
 
   test('index.html declares both schemes and both grounds', () {
     expect(html, contains('<meta name="color-scheme" content="light dark">'));
-    expect(html, contains('background: #FBF7F1'));
-    expect(html, contains('background: #171416'));
+    expect(html, contains('background: #F2F2F5'));
+    expect(html, contains('background: #000000'));
     expect(html, contains('html[data-theme="dark"]'));
     expect(html, contains('html[data-theme="light"]'));
   });

@@ -1,3 +1,4 @@
+import 'package:dottoday/core/theme/app_colours.dart';
 import 'package:dottoday/core/theme/colour_math.dart';
 import 'package:dottoday/core/theme/dot_colors.dart';
 import 'package:dottoday/core/theme/dot_components.dart';
@@ -103,8 +104,15 @@ final class DotTheme extends ThemeExtension<DotTheme> {
     String? accentHex,
     TargetPlatform? platform,
   }) {
-    final custom = accentHex == null ? null : parseHex(accentHex);
-    if (custom != null) return DotTheme.custom(brightness, custom, platform);
+    final picked = accentHex == null ? null : parseHex(accentHex);
+    if (picked != null) {
+      // A suggestion shows its dark partner in dark mode (ED-512).
+      return DotTheme.custom(
+        brightness,
+        appColourIn(picked, brightness),
+        platform,
+      );
+    }
     final accent = DotAccent.fromKey(accentKey);
     return brightness == Brightness.dark
         ? DotTheme.dark(accent, platform)

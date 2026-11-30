@@ -22,14 +22,14 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.TextStyle
 
-/** Concept E's widget tokens (E-R2-17, E-R2-17-Dark), light / dark. */
+/** The widget tokens, light / dark: the app's card, ink and greys (ED-512). */
 object DotColors {
-    const val CARD_DAY = 0xFFFFFDF9.toInt()
-    const val CARD_NIGHT = 0xFF28232A.toInt()
+    const val CARD_DAY = 0xFFFFFFFF.toInt()
+    const val CARD_NIGHT = 0xFF1C1C1E.toInt()
     val surface = ColorProvider(day = Color(CARD_DAY), night = Color(CARD_NIGHT))
-    val ink = ColorProvider(day = Color(0xFF241F2B), night = Color(0xFFF3ECE4))
-    val muted = ColorProvider(day = Color(0xFF6A6273), night = Color(0xFFC7BEC4))
-    val thread = ColorProvider(day = Color(0xFFDDD7E0), night = Color(0xFF4A4348))
+    val ink = ColorProvider(day = Color(0xFF000000), night = Color(0xFFFFFFFF))
+    val muted = ColorProvider(day = Color(0xFF666669), night = Color(0xFF98989F))
+    val thread = ColorProvider(day = Color(0xFFD6D6D6), night = Color(0xFF3B3B3D))
 }
 
 /** The App colour's words (the "Now" label), light / dark. */

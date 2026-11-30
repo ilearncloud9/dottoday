@@ -109,7 +109,7 @@ final class DotColors {
   /// E `ground`: the page background.
   final Color ground;
 
-  /// E card: cards, sheets, the now card (`#FFFDF9` / `#28232A`).
+  /// Cards, sheets, the now card (`#FFFFFF` / `#1C1C1E`, ED-512).
   final Color card;
 
   /// E `ink`: primary text and active icons.
@@ -424,9 +424,9 @@ DotColors _resolve(Brightness brightness, Color accent, {bool more = false}) {
     hairlineStrong: edge ?? Color.alphaBlend(p.hairlineStrong, p.card),
     calendarIcon: p.calendarIcon,
     tabOff: p.tabOff,
-    tonalAndroid: p.tonalAndroid,
-    onTonalAndroid: p.onTonalAndroid,
-    selectedWeb: p.selectedWeb,
+    tonalAndroid: isTeal ? p.tonalAndroid : tonal,
+    onTonalAndroid: isTeal ? p.onTonalAndroid : accentText,
+    selectedWeb: isTeal ? p.selectedWeb : tonal,
     focus: isTeal ? p.focus : accentText,
     switchOn: p.switchOn,
     wakeCap: p.wakeCap,
@@ -450,7 +450,7 @@ DotColors _resolve(Brightness brightness, Color accent, {bool more = false}) {
     gridLine: p.gridLine,
     gridDivider: p.gridDivider,
     blockEdge: edge ?? p.blockEdge,
-    fabAndroid: p.fabAndroid,
+    fabAndroid: isTeal || dark ? p.fabAndroid : tonal,
     shadow: p.shadow,
   );
 }
