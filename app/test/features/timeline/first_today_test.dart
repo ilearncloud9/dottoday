@@ -3,6 +3,9 @@ import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/features/timeline/first_today/first_today_look.dart';
 import 'package:dottoday/features/timeline/today_screen.dart';
+import 'package:dottoday/features/timeline/widgets/day_menu_chip.dart';
+import 'package:dottoday/shared/dot/done_circle.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -52,6 +55,25 @@ void main() {
     );
     // Risen once, for good.
     expect(_state(tester).rise, isFalse);
+  });
+
+  // M21.3, on a real iPhone: a hinted task near the screen's foot put the
+  // pill under Day ▾ and the tab bar. It flips above the circle there.
+  testWidgets('near the foot, the hint sits above its circle', (tester) async {
+    await pumpToday(
+      tester,
+      rows: youreInRows(),
+      firstToday: _fresh,
+      size: const Size(390, 800),
+    );
+    await tester.pump();
+    final circle = tester.getRect(
+      find.byWidgetPredicate((w) => w is DoneCircle && w.link != null),
+    );
+    final hint = tester.getRect(find.text(_hint));
+    final day = tester.getRect(find.byType(DayMenuChip));
+    expect(circle.bottom, lessThan(day.top), reason: 'the task is in view');
+    expect(hint.bottom, lessThanOrEqualTo(circle.top));
   });
 
   testWidgets('the first tap anywhere ends the hint for good', (tester) async {

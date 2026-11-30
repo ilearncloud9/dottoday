@@ -6267,6 +6267,13 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **The iPhone gates:** the profile build is installed on the owner's iPhone 17 Pro; it opens once the phone trusts the developer profile. The Wake Up alarm (force-quit, Silent, Stop, the mission morning, whether AlarmKit loops the bundled sound), landscape and VoiceOver are the owner's to run on it.
 - **Foldable:** no foldable emulator here (no device profile tool installed); the hinge rule stays proven by `dot_shell_test`.
 
+### ED-511 · M21.3 part 2: the gates on the owner's iPhone, and the first-Today tip
+- **Date:** 2026-11-30. **Owner:** "use my phone yourself and check everything you need to check".
+- **Run over the cable on the owner's iPhone 17 Pro (iOS 26):** the Wake Up alarm through AlarmKit (rings, Snooze rings again, Stop on a mission morning opens the mission and re-arms it), the Live Activity, notification exactness (20 / 20, 0 duplicates) and landscape (a new device test, `landscape_test`: sideways, Today keeps the phone layout) PASS. The launch check cold-starts but its demo-day step needs an empty day; deep links did not attach (PASS on the simulators).
+- **Fixed:** the first-Today tip ("Tap the circle when it's done") hung under the hinted circle even when that put it under Day ▾ and the native tab bar, which the app can't draw over. Near the foot it now sits above the circle, its arrow pointing down; at large text its words wrap within the page instead of running off the screen.
+- **Left to the owner's hands:** Silent with the app closed, whether AlarmKit loops the bundled sound, VoiceOver.
+- **Found, decided next (ED-512):** a dark custom App colour stays as picked in dark mode.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.
