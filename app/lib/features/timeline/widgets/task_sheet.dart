@@ -23,6 +23,7 @@ import 'package:dottoday/features/timeline/widgets/sheet_subtasks.dart';
 import 'package:dottoday/features/timeline/widgets/travel_suggestion.dart';
 import 'package:dottoday/shared/dot/task_dot.dart';
 import 'package:dottoday/shared/dot/thread_day.dart';
+import 'package:dottoday/shared/sheets/pull_up_sheet.dart';
 import 'package:dottoday/shared/states/screen_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,14 +42,13 @@ Future<void> showTaskSheet(BuildContext context, String id) {
   if (!minimal && AppLayout.classOf(context) == WidthClass.compact) {
     return showTaskDSheet(context, id, routeName: taskSheetRouteName(id));
   }
-  return showModalBottomSheet<void>(
+  return showPullUpSheet<void>(
     context: context,
     // Named so the task link host can close it when the address loses
     // `?task=` (Back, ED-097).
     routeSettings: RouteSettings(name: taskSheetRouteName(id)),
-    // Above the iPhone's floating tab bar (M4.9: it covered Save).
-    useRootNavigator: true,
-    isScrollControlled: true,
+    // Above the iPhone's floating tab bar (M4.9: it covered Save): the
+    // root navigator.
     builder: (_) => DraggableScrollableSheet(
       expand: false,
       // A short window has no room for a half sheet: full height (ED-347).
@@ -72,11 +72,10 @@ String taskSheetRouteName(String id) =>
 /// Opens the phone editor for [id] (docs/10 §5.2 E1: "on phones the task
 /// sheet's Edit opens the same fields as a full sheet").
 void showTaskEditor(BuildContext context, String id) => unawaited(
-  showModalBottomSheet<void>(
+  showPullUpSheet<void>(
     context: context,
-    // Above the iPhone's floating tab bar (M4.9: it covered Save).
-    useRootNavigator: true,
-    isScrollControlled: true,
+    // Above the iPhone's floating tab bar (M4.9: it covered Save): the
+    // root navigator.
     useSafeArea: true,
     builder: (_) =>
         FractionallySizedBox(heightFactor: 0.94, child: TaskEditor(id: id)),

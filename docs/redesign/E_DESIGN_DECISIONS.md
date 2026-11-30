@@ -371,6 +371,7 @@
 - **Current state:** both sheets are solid cream, edge to edge, with only the top corners rounded. The caption notes about floating glass were removed.
 - **Classification:** REJECTED
 - **Do not reintroduce** floating or glass sheets on iPhone. Sheets stay solid.
+- **Superseded 2026-11-30 by ED-513:** the owner asked for Structured's floating glass sheets and approved the preview.
 
 ### ED-037 · Inbox tray on phones ("Inbox · 3" with a grab line above)
 - **Date:** removed 2026-11-04 (thread 0bda86e4).
@@ -6284,7 +6285,20 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Edit palette:** "All colours" lists the nine presets for the current mode, in rows from the start (was the 12 task colours).
 - **Selection tints follow the App colour:** the Android selected day and bar, the web's selected row and the Android +'s tonal fill used teal whatever the App colour; they now take the App colour's tint (teal keeps its own).
 - **Copies kept in step:** the web's first paint (`web/index.html`), the iOS widgets and Live Activity (`DotTokens.swift`, `LiveActivityViews.swift`), the Mac menu-bar Now (`NowMiniView.swift`) and the Android widgets (`DotWidgetUi.kt`).
-- **Kept:** the task colours, Wake Up and Wind Down's own colours, destructive red, success green, the launch surfaces and `theme-color` (M22.4). Not copied: Structured's frosted picker sheet; its dark shade slider (colour to white only).
+- **Kept:** the task colours, Wake Up and Wind Down's own colours, destructive red, success green, the launch surfaces and `theme-color` (M22.4). Not copied: Structured's frosted picker sheet (later added for every pull-up sheet, ED-513); its dark shade slider (colour to white only).
+
+### ED-513 · Floating glass pull-up sheets, on each platform's own material
+- **Date:** 2026-11-30. **Owner:** "with the sheet.png can you make my half or full pull up, look like or as transparent as structured. show me how it will look like for approval", then "make sure each platform uses their natives to achieve this"; approved the rendered preview ("approve, build it"). Replaces ED-036 (floating glass sheets on iPhone, rejected 2026-11-04).
+- **Source:** Structured's colour sheet in the owner's lossless captures: about 8 pt in from the sides and bottom, about 35 pt corners all round, a glass fill near `#E4E4E6` light and `#343435` dark with the page behind showing through, the page dimmed to `#CCCCCC`.
+- **The sheet:** every pull-up sheet on a phone, at its half or full detent (`showPullUpSheet`: the half sheets, the task sheet and its pull-up, Colour and icon, When, the Minimal task sheet and editor) floats 8 in from the sides and bottom with 36 corners all round (`DotRadii.floatingSheet`, `floatingSheetInset`), a shadow `0 10 40` (12 % light, 40 % dark), a 0.5 edge in `glassEdge`, and the iOS grabber (36 × 5) in a 48-tall row that closes the sheet for a screen reader. Not changed: iOS's full-screen card sheets (Add, the editor on iPhone, M3c) and the centred popovers from medium width.
+- **Each platform's own material:**
+  - **iPhone, and iPad in a narrow window:** iOS's glass behind the sheet's content, a native view (`ios/Runner/SheetGlass.swift`, `dottoday/sheet_glass`): Liquid Glass (`UIGlassEffect`) on iOS 26+, the system's thick material on 16–25. It rounds itself (a Flutter clip would mask it) and takes no touches.
+  - **Android:** the Material sheet stays solid; on Android 12+ the screen behind it blurs (the frosted-chrome check, ED-125), 12 at full scrim.
+  - **Web:** Flutter's blur (36) under the same tint, as the approved preview.
+  - **Mac:** no change: its window is never narrower than 840 (ED-169), so it always shows sheets as centred popovers.
+- **Contrast:** over the glass, the tint `sheetGlass` (`#EDEDF0` at 88 % light, `#2C2C2E` at 72 % dark) keeps grey text at 4.5:1 with the dimmed page behind it; at 72 % light the sheet's grey labels measured 4.22:1 in the preview, so it was raised.
+- **Reduce Transparency and Increase Contrast:** a solid `sheet` fill with the 1.5 outline, no glass (rules §12.4).
+- **Checked:** the simulator cannot show iOS's glass over Flutter's content (the native tab bar shows the same there), so the see-through look is checked on the owner's iPhone.
 
 ## Pending owner answers
 

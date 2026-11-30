@@ -73,6 +73,7 @@ final class DotColors {
     required this.glassTop,
     required this.glassBottom,
     required this.glassEdge,
+    required this.sheetGlass,
     required this.gridLine,
     required this.gridDivider,
     required this.blockEdge,
@@ -250,6 +251,9 @@ final class DotColors {
   final Color glassBottom;
   final Color glassEdge;
 
+  /// The floating pull-up sheet's tint over the platform's glass (ED-513).
+  final Color sheetGlass;
+
   /// The hour grid's hour lines and day dividers (E-FullA-v2 Week).
   final Color gridLine;
   final Color gridDivider;
@@ -353,6 +357,7 @@ final class DotColors {
       glassTop: l(glassTop, other.glassTop),
       glassBottom: l(glassBottom, other.glassBottom),
       glassEdge: l(glassEdge, other.glassEdge),
+      sheetGlass: l(sheetGlass, other.sheetGlass),
       gridLine: l(gridLine, other.gridLine),
       gridDivider: l(gridDivider, other.gridDivider),
       blockEdge: l(blockEdge, other.blockEdge),
@@ -447,6 +452,7 @@ DotColors _resolve(Brightness brightness, Color accent, {bool more = false}) {
     glassTop: p.glassTop,
     glassBottom: p.glassBottom,
     glassEdge: p.glassEdge,
+    sheetGlass: p.sheetGlass,
     gridLine: p.gridLine,
     gridDivider: p.gridDivider,
     blockEdge: edge ?? p.blockEdge,

@@ -7,6 +7,7 @@ import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/inbox/inbox_providers.dart';
 import 'package:dottoday/data/layout/frosted_chrome.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
+import 'package:dottoday/data/layout/native_sheet_glass.dart';
 import 'package:dottoday/data/notifications/in_app_alerts.dart';
 import 'package:dottoday/data/shell/native_tab_bar.dart';
 import 'package:dottoday/data/shell/window_material.dart';
@@ -43,6 +44,9 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Loaded before the first pull-up sheet opens (ED-513): iOS's glass
+    // behind it, Android's blur behind it.
+    ref.watch(nativeSheetGlassProvider);
     final l10n = context.l10n;
     // The Inbox badge (F3.3): open tasks only; none while loading.
     final inbox = openItems(ref.watch(inboxItemsProvider).value ?? const []);

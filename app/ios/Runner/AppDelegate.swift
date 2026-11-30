@@ -107,6 +107,10 @@ import workmanager_apple
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ColourPickerBridge") {
       ColourPickerBridge.shared.attach(to: registrar.messenger())
     }
+    // The floating pull-up sheet's glass (ED-513).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SheetGlass") {
+      SheetGlassFactory.register(registrar)
+    }
   }
 
   /// The app's menus in the iPad's menu bar (⌘ held) and their key

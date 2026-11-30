@@ -178,8 +178,7 @@ class _MoreTime extends ConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(DotSpace.s),
-        // One line on a phone; the label over the chips in the narrow
-        // Day column (E-Minimal).
+        // The label over the chips in the narrow Day column (E-Minimal).
         child: column
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,18 +193,20 @@ class _MoreTime extends ConsumerWidget {
                   Wrap(spacing: DotSpace.xs, children: chips),
                 ],
               )
-            : Row(
+            // One line while the chips fit; the floating sheet (ED-513)
+            // or large text stacks them under the label.
+            : OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
                 spacing: DotSpace.xs,
+                overflowSpacing: DotSpace.xs,
                 children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: DotSpace.s,
-                      ),
-                      child: label,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: DotSpace.s,
                     ),
+                    child: label,
                   ),
-                  ...chips,
+                  Wrap(spacing: DotSpace.xs, children: chips),
                 ],
               ),
       ),

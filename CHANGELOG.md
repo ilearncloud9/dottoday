@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
+- Pull-up sheets now float on glass, like Structured's: in from the screen's edges with rounded corners all round, and the page behind shows softly through. On iPhone it is iOS's own glass; on Android the sheet stays solid and the screen behind it blurs (Android 12 and later). With Reduce Transparency the sheets stay solid.
 - New colours: dark mode is now true black with dark grey cards, light mode a cool light grey with white cards, and text is pure black or white. The app colour presets are refreshed, each gets a brighter partner in dark mode (Plum turns red, Ink navy bright blue), and there is a new Black preset that shows white in dark mode. Edit palette lists these presets, and the selected day and other highlights now follow your app colour instead of teal.
 - The first-day tip "Tap the circle when it's done" no longer hides under the tab bar when the task is near the bottom of the screen, and fits the screen at large text sizes.
 - On iPad, a narrow app window now has the same four tabs as iPhone (Settings opens from your profile), and the page starts below the window's close and resize buttons.

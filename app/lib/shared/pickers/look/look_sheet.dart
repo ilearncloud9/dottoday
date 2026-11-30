@@ -4,6 +4,7 @@ import 'package:dottoday/shared/pickers/look/look_host.dart';
 import 'package:dottoday/shared/pickers/look/look_popover.dart';
 import 'package:dottoday/shared/pickers/task_icon_picker.dart';
 import 'package:dottoday/shared/sheets/anchored_popover.dart';
+import 'package:dottoday/shared/sheets/pull_up_sheet.dart';
 import 'package:flutter/material.dart';
 
 export 'package:dottoday/shared/pickers/look/look_host.dart';
@@ -129,17 +130,13 @@ Rect? _pointAt(BuildContext context, Rect? at) {
   return at;
 }
 
-Future<T?> _sheet<T>(BuildContext context, Widget host) =>
-    showModalBottomSheet<T>(
-      context: context,
-      // Above the iPhone's floating tab bar (M4.9).
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(DotLook.sheetRadius),
-        ),
-      ),
-      builder: (_) => host,
-    );
+Future<T?> _sheet<T>(BuildContext context, Widget host) => showPullUpSheet<T>(
+  context: context,
+  // Above the iPhone's floating tab bar (M4.9): the root navigator.
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(
+      top: Radius.circular(DotLook.sheetRadius),
+    ),
+  ),
+  builder: (_) => host,
+);

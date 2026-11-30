@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/shared/sheets/pull_up_sheet.dart';
 import 'package:dottoday/shared/sheets/sheet_header.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -101,14 +102,11 @@ Future<T?> showAppSheet<T>({
       ),
     );
   }
-  return showModalBottomSheet<T>(
+  // Above the iPhone's floating tab bar, from any tab (found in the
+  // M3f.10 sweep: Running late opened under it): the root navigator.
+  return showPullUpSheet<T>(
     context: context,
-    // Above the iPhone's floating tab bar, from any tab (found in the
-    // M3f.10 sweep: Running late opened under it).
-    useRootNavigator: true,
-    isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(DotRadii.sheet)),
     ),

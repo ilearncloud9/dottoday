@@ -19,6 +19,7 @@ import 'package:dottoday/features/timeline/widgets/sheet_actions.dart';
 import 'package:dottoday/features/timeline/widgets/travel_suggestion.dart';
 import 'package:dottoday/shared/feedback/save_failure.dart';
 import 'package:dottoday/shared/sheets/keyboard_clear.dart';
+import 'package:dottoday/shared/sheets/pull_up_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,13 +36,10 @@ Future<void> showTaskDSheet(
   BuildContext context,
   String id, {
   required String routeName,
-}) => showModalBottomSheet<void>(
+}) => showPullUpSheet<void>(
   context: context,
   routeSettings: RouteSettings(name: routeName),
-  // Above the iPhone's floating tab bar (M4.9).
-  useRootNavigator: true,
-  isScrollControlled: true,
-  showDragHandle: true,
+  // Above the iPhone's floating tab bar (M4.9): the root navigator.
   builder: (_) => DraggableScrollableSheet(
     expand: false,
     // A short window has no room for a half sheet: full height (ED-347).

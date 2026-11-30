@@ -8,29 +8,29 @@ part of 'reduce_transparency.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the system's Reduce Transparency is on (ED-248 C), which
-/// Flutter does not report: asked of iOS and macOS
-/// (`ReduceTransparencyBridge.swift`) and of the browser; false on Android
-/// (it has no such setting; its blur switch is `frostedChrome`), in tests
-/// and when the native side is missing.
+/// Whether floating glass should be solid (ED-248 C), which Flutter does
+/// not report: Reduce Transparency, asked of iOS and macOS
+/// (`ReduceTransparencyBridge.swift`) and of the browser; on Android, which
+/// has no such setting, high-contrast text (`HighContrastBridge.kt`; box
+/// 172). False in tests and when the native side is missing.
 
 @ProviderFor(reduceTransparency)
 final reduceTransparencyProvider = ReduceTransparencyProvider._();
 
-/// Whether the system's Reduce Transparency is on (ED-248 C), which
-/// Flutter does not report: asked of iOS and macOS
-/// (`ReduceTransparencyBridge.swift`) and of the browser; false on Android
-/// (it has no such setting; its blur switch is `frostedChrome`), in tests
-/// and when the native side is missing.
+/// Whether floating glass should be solid (ED-248 C), which Flutter does
+/// not report: Reduce Transparency, asked of iOS and macOS
+/// (`ReduceTransparencyBridge.swift`) and of the browser; on Android, which
+/// has no such setting, high-contrast text (`HighContrastBridge.kt`; box
+/// 172). False in tests and when the native side is missing.
 
 final class ReduceTransparencyProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
     with $FutureModifier<bool>, $StreamProvider<bool> {
-  /// Whether the system's Reduce Transparency is on (ED-248 C), which
-  /// Flutter does not report: asked of iOS and macOS
-  /// (`ReduceTransparencyBridge.swift`) and of the browser; false on Android
-  /// (it has no such setting; its blur switch is `frostedChrome`), in tests
-  /// and when the native side is missing.
+  /// Whether floating glass should be solid (ED-248 C), which Flutter does
+  /// not report: Reduce Transparency, asked of iOS and macOS
+  /// (`ReduceTransparencyBridge.swift`) and of the browser; on Android, which
+  /// has no such setting, high-contrast text (`HighContrastBridge.kt`; box
+  /// 172). False in tests and when the native side is missing.
   ReduceTransparencyProvider._()
     : super(
         from: null,
@@ -57,4 +57,4 @@ final class ReduceTransparencyProvider
 }
 
 String _$reduceTransparencyHash() =>
-    r'591b1c9bb14795a4a0ca6c284909244df1211bec';
+    r'1d05107956d4f334ee02052c862289d8c86cf872';

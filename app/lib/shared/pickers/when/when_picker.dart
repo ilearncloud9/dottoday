@@ -14,6 +14,7 @@ import 'package:dottoday/shared/pickers/day_pickers.dart';
 import 'package:dottoday/shared/pickers/when/when_bar_card.dart';
 import 'package:dottoday/shared/pickers/when/when_parts.dart';
 import 'package:dottoday/shared/sheets/anchored_popover.dart';
+import 'package:dottoday/shared/sheets/pull_up_sheet.dart';
 import 'package:dottoday/shared/time/time_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,14 +45,8 @@ Future<DateTime?> showWhenPicker(
 }) {
   final body = WhenPicker(task: task, mode: mode, today: today);
   if (AppLayout.classOf(context) == WidthClass.compact) {
-    return showModalBottomSheet<DateTime>(
-      context: context,
-      // Above the iPhone's floating tab bar (M4.9).
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => body,
-    );
+    // Above the iPhone's floating tab bar (M4.9): the root navigator.
+    return showPullUpSheet<DateTime>(context: context, builder: (_) => body);
   }
   return showAnchoredPopover<DateTime>(
     context: context,

@@ -66,6 +66,7 @@ final class DotPalette {
     required this.glassTop,
     required this.glassBottom,
     required this.glassEdge,
+    required this.sheetGlass,
     required this.gridLine,
     required this.gridDivider,
     required this.blockEdge,
@@ -130,6 +131,10 @@ final class DotPalette {
     glassTop: Color(0x9EFFFFFF),
     glassBottom: Color(0xB3FFFFFF),
     glassEdge: Color(0xE6FFFFFF),
+    // The floating pull-up sheet's tint over the platform's own glass
+    // (ED-513): Structured's sheet, opaque enough that grey text keeps
+    // 4.5:1 with the dimmed page showing through.
+    sheetGlass: Color(0xE0EDEDF0),
     // The hour grid (E-FullA-v2 Week): hour lines at 6 %, day dividers 7 %.
     gridLine: Color(0x0F000000),
     gridDivider: Color(0x12000000),
@@ -191,6 +196,7 @@ final class DotPalette {
     glassTop: Color(0x19FFFFFF),
     glassBottom: Color(0xB82C2C2C),
     glassEdge: Color(0x25FFFFFF),
+    sheetGlass: Color(0xB82C2C2E),
     gridLine: Color(0x14FFFFFF),
     gridDivider: Color(0x17FFFFFF),
     blockEdge: Color(0x21FFFFFF),
@@ -247,6 +253,7 @@ final class DotPalette {
       glassTop,
       glassBottom,
       glassEdge,
+      sheetGlass,
       gridLine,
       gridDivider,
       blockEdge,

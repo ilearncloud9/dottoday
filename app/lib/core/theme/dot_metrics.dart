@@ -52,6 +52,14 @@ abstract final class DotRadii {
   /// iOS sheet top corners (38, E §6.3).
   static const double sheetIos = 38;
 
+  /// The floating pull-up sheet's corners, all four (ED-513: Structured's
+  /// sheet, about 35 pt).
+  static const double floatingSheet = 36;
+
+  /// How far the floating pull-up sheet sits in from the screen's sides
+  /// and bottom (ED-513).
+  static const double floatingSheetInset = 8;
+
   /// Action tiles and the Add field (22).
   static const double tile = 22;
 
@@ -892,6 +900,16 @@ abstract final class DotElevation {
     ),
   ];
 
+  /// The floating pull-up sheet (ED-513): `0 10 40`, 12 % light and
+  /// 40 % dark, in the theme's shadow colour.
+  static List<BoxShadow> floatingSheet(DotColors c, {required bool dark}) => [
+    BoxShadow(
+      color: c.shadow.withValues(alpha: dark ? 0.4 : 0.12),
+      offset: const Offset(0, 10),
+      blurRadius: 40,
+    ),
+  ];
+
   /// The iPhone glass capsule (ED-034): `0 4 12` at 8 % and a 0.5 px edge
   /// at 10 %, in the theme's shadow colour (ink light, black dark).
   static List<BoxShadow> capsule(DotColors c) => [
@@ -948,6 +966,13 @@ abstract final class ChromeAlpha {
 
   /// The iPhone glass capsule's blur (16 on E-Phones, ED-034).
   static const double glassBlur = 16;
+
+  /// The floating pull-up sheet's blur where Flutter draws it (web, tests;
+  /// ED-513): 36, as the approved preview. iOS draws its own glass.
+  static const double sheetBlur = 36;
+
+  /// The blur behind Android's pull-up sheet on Android 12+ (ED-513).
+  static const double sheetBehindBlur = 12;
 }
 
 /// The night dial in a schedule sheet (ED-083's layout rule, ED-084): 240
