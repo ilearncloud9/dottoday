@@ -916,6 +916,7 @@ Rules for every task in M18 to M22:
   - [x] Tab bar quirks done 2026-12-01 (ED-522, owner request): Settings' ← only where it isn't a tab; Search's lit tab kept (iOS always lights one).
   - [x] Keyboard behaviour done 2026-12-01 (ED-523, owner request): `KeyboardDismiss` at the app root; the mic in its field's tap region; `keyboard_dismiss_test`. ED-524: the iPhone's bar fades under sheets.
   - [x] iPad and iOS 18 checks done 2026-12-01 (ED-525): today's changes pass on iPadOS 26.5 and iOS 18.6; the empty day's in-thread buttons clear Day ▾.
+  - [x] iOS 16/17 fallbacks closed 2026-12-01 (owner): Xcode 27.2 runs no iOS 16 or 17 simulator; iOS 18.6 accepted as the oldest checked; a real iOS 16/17 device would still cover it (`M21_QA_LEDGER.md`).
 
 ## Milestone 22 — Release (owner gates throughout)
 
