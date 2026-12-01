@@ -3,16 +3,19 @@ import 'package:dottoday/core/clock/minute_tick.dart';
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/layout/app_layout.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/data/layout/layout_providers.dart';
 import 'package:dottoday/data/sync/sync_providers.dart';
+import 'package:dottoday/domain/layout/feature_id.dart';
 import 'package:dottoday/domain/sync/sync_status.dart';
 import 'package:dottoday/shared/navigation/glass_capsule.dart';
+import 'package:dottoday/shared/navigation/search_button.dart';
 import 'package:dottoday/shared/navigation/settings_button.dart';
 import 'package:dottoday/shared/sync/sync_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The end of Today's top row (E-Phones, ED-034, ED-238): Sync and the
-/// profile. On iPhone they share one glass capsule; Android's top app bar
+/// The end of Today's top row (E-Phones, ED-034, ED-238): Search on
+/// phones (ED-518), Sync and the profile. On iPhone they share one glass capsule; Android's top app bar
 /// shows them bare. [sync] is off in Minimal, which keeps the profile
 /// alone until M19.6; at the medium width Settings is at the foot of the
 /// rail, so Sync stands alone (ED-283).
@@ -31,6 +34,9 @@ class TodayTopActions extends ConsumerWidget {
         ref.watch(minuteTickProvider).value ??
         ref.watch(clockProvider).nowUtc();
     final children = [
+      // Search's way in on phones, where Settings has its tab (ED-518);
+      // not in Minimal, which has no Search on phones (docs/14).
+      if (phone && watchOnScreen(ref, FeatureId.search)) const SearchButton(),
       SyncButton(
         status: ref.watch(syncStatusProvider).value ?? SyncStatus.localOnly,
         now: now,

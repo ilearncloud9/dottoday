@@ -909,6 +909,7 @@ Rules for every task in M18 to M22:
   - [x] Phone drag done 2026-12-01 (ED-515, owner request): the pre-redesign lifted dot, capped one dot above the finger (`thread_drag.dart`); `thread_drag_finger_test`.
   - [x] Themed tab bar done 2026-12-01 (ED-516, owner request): `NativeBarTint` through `configure`; native bar, badge and + follow the App colour.
   - [x] Settings tab and centred bar done 2026-12-01 (ED-517, owner request): Full phones' fifth tab; the iOS 26 capsule and + centred.
+  - [x] iOS tab bar on iPhone done 2026-12-01 (ED-518, owner request): `NativeIPadTabs` on iOS 26 iPhones, the round + (`placeOnRound`), `SearchButton`, `SystemTabBarInset`.
 
 ## Milestone 22 — Release (owner gates throughout)
 

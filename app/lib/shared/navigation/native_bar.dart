@@ -247,7 +247,9 @@ class _NativeBarShellState extends State<NativeBarShell> {
       // The iPad's docked sidebar arrives as a side inset: content starts
       // beside it, and the page ground carries on underneath.
       body: widget.native.kind == NativeBarKind.pad
-          ? SafeArea(top: false, bottom: false, child: widget.body)
+          ? SystemTabBarInset(
+              child: SafeArea(top: false, bottom: false, child: widget.body),
+            )
           : widget.body,
       // The row sits 21 above the screen's edge, not the safe area; the
       // iPad's navigation is outside the Flutter view.
@@ -256,4 +258,18 @@ class _NativeBarShellState extends State<NativeBarShell> {
           : null,
     );
   }
+}
+
+/// Marks pages inside iOS's own tab bar controller (the iPad, and iPhones
+/// on iOS 26, ED-518): their bottom safe area already includes the tab
+/// bar, so floating chips add only their gap above it.
+class SystemTabBarInset extends InheritedWidget {
+  const SystemTabBarInset({required super.child, super.key});
+
+  /// Whether [context] is inside iOS's own tab bar controller.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SystemTabBarInset>() != null;
+
+  @override
+  bool updateShouldNotify(SystemTabBarInset oldWidget) => false;
 }

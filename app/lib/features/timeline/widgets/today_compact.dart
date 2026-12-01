@@ -21,6 +21,7 @@ import 'package:dottoday/features/timeline/widgets/today_week_strip.dart';
 import 'package:dottoday/shared/dot/day_pager.dart';
 import 'package:dottoday/shared/dot/week_strip.dart';
 import 'package:dottoday/shared/layout/scroll_away_header.dart';
+import 'package:dottoday/shared/navigation/native_bar.dart';
 import 'package:dottoday/shared/sync/first_sync_row.dart';
 import 'package:dottoday/shared/sync/sync_banner.dart';
 import 'package:flutter/material.dart';
@@ -55,7 +56,11 @@ double dayChipClearance(BuildContext context) =>
 /// Day ▾'s bottom above the day's own bottom edge: over the floating bar,
 /// which sits on the system's inset.
 double dayChipBottom(BuildContext context) =>
-    DotSize.androidBar + DotSpace.l + MediaQuery.viewPaddingOf(context).bottom;
+    // Inside iOS's tab bar controller the safe area already holds the bar
+    // (ED-518).
+    (SystemTabBarInset.of(context) ? 0 : DotSize.androidBar) +
+    DotSpace.l +
+    MediaQuery.viewPaddingOf(context).bottom;
 
 /// Where a card floating at the day's foot ends, from that same edge: 16
 /// above Day ▾, so Day ▾ stays in view and tappable (ED-505 A; the board

@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
-- On iPhone, Settings is now a tab, and the tab bar and + sit in the middle of the screen.
+- On iPhone, the tab bar is iOS's own, as in Structured: Today, Inbox, Calendar and Settings spread across it, with a round + beside it. Search moved to the top of Today.
 - On iPhone and iPad, the tab bar's selected tab, Inbox badge and + now take your App colour.
 - Moving a task on a phone works as it did before the redesign again: the task's dot stays on the line beside your finger, and the task lands where the dot is.
 - On phones, tasks ahead and tasks not done have a thin outline ring again; only the task running now has the thick ring that fills as time passes.

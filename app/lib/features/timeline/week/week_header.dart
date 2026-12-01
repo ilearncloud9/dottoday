@@ -92,7 +92,18 @@ class WeekHeader extends StatelessWidget {
         // Large text: the controls go under the title.
         if (MediaQuery.textScalerOf(context).scale(1) > DotSize.stackAbove) ...[
           title,
-          Row(children: [const Spacer(), ...controls]),
+          // They wrap rather than run off the edge (Search joined the
+          // phones' top row, ED-518).
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: DotSpace.xs,
+              runSpacing: DotSpace.xs,
+              children: controls,
+            ),
+          ),
         ] else
           Row(
             spacing: DotSpace.xs,

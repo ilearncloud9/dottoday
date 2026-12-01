@@ -86,7 +86,12 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
   /// "phone", "pad" (iPadOS 18+) or nil.
   private var kind: String? {
     switch UIDevice.current.userInterfaceIdiom {
-    case .phone: return "phone"
+    // iOS 26 iPhones use the system tab bar too (ED-518): the tabs spread
+    // across the width with the + as its round tab, as Structured's.
+    // Earlier iOS keeps the capsule row below.
+    case .phone:
+      if #available(iOS 26.0, *) { return "pad" }
+      return "phone"
     case .pad:
       if #available(iOS 18.0, *) { return "pad" }
       return nil

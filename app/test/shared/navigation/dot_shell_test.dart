@@ -64,8 +64,8 @@ List<String> _order(WidgetTester tester, Finder within) {
 }
 
 void main() {
-  testWidgets('iPhone compact: pill bar with 5 tabs and the add dot; '
-      'Settings is the last tab (ED-517)', (tester) async {
+  testWidgets('iPhone compact: pill bar with 4 tabs and the add dot; '
+      'Settings takes Search\'s tab (ED-518)', (tester) async {
     await _size(tester, 390);
     await tester.pumpWidget(_shell());
     expect(find.byType(PillTabShell), findsOneWidget);
@@ -73,7 +73,6 @@ void main() {
       'Today',
       'Inbox',
       'Calendar',
-      'Search',
       'Settings',
     ]);
     expect(find.bySemanticsLabel('Add a task'), findsOneWidget);
@@ -86,7 +85,7 @@ void main() {
     await tester.pumpWidget(_shell());
     expect(find.byType(MaterialBarShell), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    // Today · Inbox · Calendar · Search (E-Phones, ED-075). By name: the
+    // Today · Inbox · Calendar · Settings (ED-518). By name: the
     // 1 em test font is too wide for the bar to show them (M21.2 B2).
     expect(find.bySemanticsLabel('Calendar'), findsOneWidget);
     final add = tester.getRect(find.byTooltip('Add a task'));
@@ -278,9 +277,9 @@ void main() {
     final taps = <int>[];
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(_shell(onSelect: taps.add));
-    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.tap(find.bySemanticsLabel('Inbox'));
-    expect(taps, [3, 1]);
+    expect(taps, [4, 1]);
     semantics.dispose();
   });
 
@@ -294,7 +293,7 @@ void main() {
       ('Today', false),
       ('Inbox', false),
       ('Calendar', true),
-      ('Search', false),
+      ('Settings', false),
     ]) {
       expect(
         tester.getSemantics(find.bySemanticsLabel(l)),

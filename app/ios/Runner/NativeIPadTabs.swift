@@ -20,6 +20,12 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   private var made: [String: UITab] = [:]
   private var blocked = false
 
+  /// iPhone on iOS 26 (ED-518): the system tab bar, as Structured's: the
+  /// places spread across it, and the + on its separate round tab, every
+  /// place a tab (no sidebar on a phone).
+  private let phone = UIDevice.current.userInterfaceIdiom == .phone
+  private var addTab: UITab?
+
   /// The board's inset from the window's edge, as on iPhone (ED-124).
   private let edge: CGFloat = 21
   /// The +'s size: the height of iPadOS's top bar, and the touch minimum.
@@ -43,6 +49,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     let selected = args["selected"] as? Int ?? -1
     guard let tabs = install(accent: accent, onAccent: onAccent) else { return }
     tabs.view.tintColor = tint
+    if phone { badge(tabs.tabBar, tint) }
     if let add { NativeAddButton.tint(add, accent: accent, onAccent: onAccent) }
     add?.accessibilityLabel = args["addLabel"] as? String
     // A whole-window screen keeps it away until it closes.
@@ -50,7 +57,14 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     // One UITab per place for the controller's life: a tab owns its
     // container, and UIKit refuses a container shared by two tabs (the
     // set changes with width: Week is not a phone place).
-    let wanted = items.enumerated().map { index, item in tab(item, index: index) }
+    var wanted = items.enumerated().map { index, item in tab(item, index: index) }
+    if phone, #available(iOS 26.0, *) {
+      let plus = addTab ?? UISearchTab { _ in UIViewController() }
+      plus.title = args["addLabel"] as? String ?? ""
+      plus.image = UIImage(systemName: "plus")
+      addTab = plus
+      wanted.append(plus)
+    }
     if tabs.tabs.map(\.identifier) != wanted.map(\.identifier) {
       tabs.setTabs(wanted, animated: false)
     }
@@ -119,6 +133,18 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     return tabs
   }
 
+  /// The Inbox badge in the theme's colour, not iOS's red (ED-516).
+  private func badge(_ bar: UITabBar, _ tint: UIColor) {
+    let look = bar.standardAppearance.copy()
+    for item in [look.stackedLayoutAppearance, look.inlineLayoutAppearance,
+                 look.compactInlineLayoutAppearance] {
+      item.normal.badgeBackgroundColor = tint
+      item.selected.badgeBackgroundColor = tint
+    }
+    bar.standardAppearance = look
+    bar.scrollEdgeAppearance = look
+  }
+
   /// The place's tab, made once and updated in place.
   private func tab(_ item: [String: Any], index: Int) -> UITab {
     let id = item["id"] as? String ?? String(index)
@@ -134,7 +160,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     tab.badgeValue = badge > 0 ? (badge > 99 ? "99+" : String(badge)) : nil
     // Settings is never a tab: the sidebar only, last (ED-265, ED-238).
     // The places are fixed, so there is nothing to rearrange.
-    tab.preferredPlacement = item["foot"] as? Bool == true ? .sidebarOnly : .fixed
+    tab.preferredPlacement = !phone && item["foot"] as? Bool == true ? .sidebarOnly : .fixed
     tab.userInfo = index as NSNumber
     return tab
   }
@@ -183,6 +209,10 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   /// the bottom tab bar, as on iPhone.
   private func placeAdd() {
     guard let tabs = controller, let add else { return }
+    if phone {
+      placeOnRound(tabs, add)
+      return
+    }
     let view = tabs.view!
     let x = view.bounds.maxX - view.safeAreaInsets.right - edge - size
     var reserve: CGFloat = 0
@@ -200,6 +230,23 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     for host in hosts.values where host.additionalSafeAreaInsets.top != reserve {
       host.additionalSafeAreaInsets.top = reserve
     }
+  }
+
+  /// iPhone (ED-518): our filled + sits exactly on iOS 26's round tab at
+  /// the bar's end, which UIKit draws in grey glass only. No public API
+  /// reports its frame (as with the capsule, ED-132), so find it by type.
+  private func placeOnRound(_ tabs: PadTabsController, _ add: UIButton) {
+    let view = tabs.view!
+    let round = tabs.tabBar.subviews
+      .first { String(describing: type(of: $0)).contains("Auxiliary") }?
+      .subviews.first { String(describing: type(of: $0)).contains("Platter") }
+    guard let round, round.bounds.width > 0, !tabs.tabBar.isHidden else {
+      add.isHidden = true
+      return
+    }
+    add.frame = round.convert(round.bounds, to: view)
+    add.isHidden = wholeWindow
+    view.bringSubviewToFront(add)
   }
 
   /// A compact window is the phone (ED-104): the bar from the leading
@@ -251,7 +298,12 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   // MARK: UITabBarControllerDelegate
 
   func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
-    !blocked
+    if blocked { return false }
+    if let addTab, tab === addTab {
+      onAdd()
+      return false
+    }
+    return true
   }
 
   func tabBarController(

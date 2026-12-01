@@ -42,7 +42,7 @@ Future<void> _pump(
 
 void main() {
   setUpAll(loadAppFonts);
-  const names = ['Today', 'Inbox', 'Calendar', 'Search'];
+  const names = ['Today', 'Inbox', 'Calendar', 'Settings'];
 
   testWidgets('at 100 % every place shows its name', (tester) async {
     await _pump(tester, 1);
@@ -63,7 +63,7 @@ void main() {
       shown.size.width,
       greaterThanOrEqualTo(shown.getMaxIntrinsicWidth(double.infinity) - 0.5),
     );
-    for (final other in ['Today', 'Inbox', 'Search']) {
+    for (final other in ['Today', 'Inbox', 'Settings']) {
       expect(find.text(other), findsNothing);
       expect(find.bySemanticsLabel(RegExp(other)), findsWidgets);
     }

@@ -276,10 +276,13 @@ List<ShellDestination> shellDestinations(
         label: l10n.navCalendar,
         visible: weekTab,
       ),
+      // Phones: Settings takes Search's tab (owner, ED-518); Search opens
+      // from Today's top row.
       ShellTab.search => ShellDestination(
         glyph: DotGlyphs.search,
         label: l10n.navSearch,
         visible: searchTab,
+        wideOnly: true,
       ),
       ShellTab.settings => ShellDestination(
         glyph: DotGlyphs.settings,

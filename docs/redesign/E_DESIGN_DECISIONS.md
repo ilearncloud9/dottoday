@@ -6329,6 +6329,15 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Known:** Settings opened from the tab still shows its back arrow (it returns to the last page), as when opened from the profile.
 - **Checks:** iPhone 17 Pro simulator: the group 97 / 98 px from each side (of 920), the Settings tab opens Settings and lights in the theme colour; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); 32 test images updated (the phone shells, Today and Now states, the Calendar).
 
+### ED-518 · The iPhone uses iOS's own tab bar: Today · Inbox · Calendar · Settings and the round +
+- **Date:** 2026-12-01. **Owner:** "can you make my menu look like this in size and well spaced?" (Structured's Customization screen: four tabs spread across a full-width glass bar, a round + beside it); after three failed tries on our standalone bar, "Yes, try it" to iOS's tab bar controller; shown the prototype (4 tabs + round +, or 5 tabs with the + in More), then "Swap Search for Settings".
+- **Why the change of component:** iOS 26 sizes a standalone `UITabBar`'s glass capsule to its tabs and ignores `itemPositioning`, `itemWidth` and padded icons, so the tabs could not spread. iOS's `UITabBarController` (the iPad's since R2-1) spreads them across the width and draws a separate round tab at the end.
+- **Rule (iPhone on iOS 26):** the iPhone uses the iPad's tab controller (`NativeIPadTabs`, kind `pad`): Today · Inbox · Calendar · Settings, then the + on iOS's round tab (`UISearchTab` role, which iOS sets apart), with our filled + in the accent placed exactly on it (`placeOnRound`); a tap adds, never selects. The Inbox badge in the accent's text shade (ED-516). iOS 16–25 keep the capsule row (ED-124) with the same four tabs.
+- **The places (every phone):** Search leaves the phone tabs (`wideOnly`), Settings takes its place (replaces ED-517's five). Search opens from a new button in the phones' top row, before Sync (`SearchButton`, hidden in Minimal, docs/14). Android and the web show the same four. Tablets, the Mac and the web at width keep Search. A narrow iPad window shows the phone places with Settings in iPadOS's sidebar.
+- **Layout:** inside iOS's tab controller the page's bottom safe area holds the bar (`SystemTabBarInset`), so Day ▾ sits 16 above it, not a bar higher. Week's top controls wrap at 200 % (Search made them 43 too wide).
+- **Known:** iOS's tab bar always keeps a tab selected, so with Search open the last tab stays lit; Settings opened as a tab still shows its back arrow.
+- **Checks:** iPhone 17 Pro simulator (iOS 26.5), amber, light and dark: the tabs spread, the + adds, Settings and Search open, Day ▾ above the bar. Analyze and format clean; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); 239 test images updated (the phone bars, top rows and Today screens on every platform). Not run: an iPad, iOS 16–25 on a device.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

@@ -97,11 +97,11 @@ void main() {
     expect(find.byType(NativeBarShell), findsOneWidget);
     expect(find.byType(PillTabShell), findsNothing);
     final shown = bar.configured.last;
-    // Settings is the last tab on phones (ED-517); the Calendar is a
-    // tab too (ED-075).
+    // Settings takes Search's tab on phones (ED-518); Search opens
+    // from Today's top row.
     expect(
       [for (final d in shown.items) d.label],
-      ['Today', 'Inbox', 'Calendar', 'Search', 'Settings'],
+      ['Today', 'Inbox', 'Calendar', 'Settings'],
     );
     expect(shown.selected, 0);
     expect(shown.items[1].badge, 2);
@@ -238,8 +238,8 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   // M21.3 (Stage Manager): a window under 600 is the phone layout
-  // exactly (ED-171): Settings opens from the profile, not a fifth tab.
-  testWidgets('iPad, a narrow window: the four phone tabs, no Settings', (
+  // (ED-171, ED-518); iPadOS keeps Settings in its sidebar (`foot`).
+  testWidgets('iPad, a narrow window: the phone places, Settings at the foot', (
     tester,
   ) async {
     tester.view
@@ -250,7 +250,8 @@ void main() {
     await tester.pumpWidget(_shell(bar));
     await tester.pump();
     final labels = [for (final d in bar.configured.last.items) d.label];
-    expect(labels, ['Today', 'Inbox', 'Calendar', 'Search']);
+    expect(labels, ['Today', 'Inbox', 'Calendar', 'Settings']);
+    expect(bar.configured.last.items.last.foot, isTrue);
     tester.view.physicalSize = const Size(820, 1180);
     await tester.pump();
     await tester.pump();
