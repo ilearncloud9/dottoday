@@ -82,12 +82,18 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   func setVisible(_ visible: Bool) {
     blocked = !visible
     guard let add else { return }
-    // The + is ours and changes no layout: it fades as on iPhone.
+    // The + is ours and changes no layout: it fades as on iPhone. On a
+    // phone the bar fades too, as the iPhone's row did (ED-524): a Flutter
+    // sheet's foot sits where the bar floats. A fade keeps the bar's room,
+    // so nothing under the sheet moves.
+    let views: [UIView] = phone ? [add, controller?.tabBar].compactMap { $0 } : [add]
     UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.2) {
-      add.alpha = visible ? 1 : 0
+      for view in views { view.alpha = visible ? 1 : 0 }
     }
-    add.isUserInteractionEnabled = visible
-    add.accessibilityElementsHidden = !visible
+    for view in views {
+      view.isUserInteractionEnabled = visible
+      view.accessibilityElementsHidden = !visible
+    }
   }
 
   /// While a whole-window screen is up (Focus, ED-285) the tabs and the

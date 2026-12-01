@@ -6362,6 +6362,18 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Search on iPhone (A, kept):** iOS's tab bar always lights a tab, so while Search is open the tab it was opened from stays lit, as a page opened from a tab does on iPhone. Tried and dropped: a hidden extra tab (it took a slot, the four tabs shifted left) and clearing the lit tab (UIKit refuses; the app stopped). Not chosen: Search as a page inside the current tab (B), a larger change to its address and Back. Android and the web light no tab.
 - **Checks:** iPhone 17 Pro simulator (iOS 26.5), dark: Settings with no ←. Analyze clean; 9,016 tests pass, 31 skipped (the 5 Supabase tests need Docker); 26 phone Settings test images updated; `settings_button_test` now returns by the system Back.
 
+### ED-523 · The keyboard closes on a tap outside the field and on a scroll, everywhere
+- **Date:** 2026-12-01. **Owner:** "check the keyboard behaviour of this app it seems it generally does not function properly, sometimes it gets stuck and doesnt exit at all. sometimes to exit it you have to almost press the whole screen until you find a spot … use the best keyboard behaviour … UI/UX pro max".
+- **Cause:** Flutter closes the keyboard on a tap outside a field only on the web and with a mouse; on iPhone and Android a touch outside did nothing, so the keyboard went only when a tap landed on something that took focus. Only Create task's two lists closed it on a scroll; multi-line fields (notes, brain dump) had no way out but those spots.
+- **Rule (every platform, `shared/text/keyboard_dismiss.dart` above every route):** a tap anywhere outside the focused field closes the keyboard, its text kept; taps on the field and its own buttons (clear, the time wheel, the dictation mic) keep it. Dragging any scroll view closes it; a field scrolling its own text, or the page bringing it into view, doesn't. Return is unchanged: one-line fields close the keyboard, multi-line fields add a line.
+- **Source:** iOS and Android's own conventions (tap outside, scroll to dismiss). The ui-ux-pro-max database had no keyboard-dismissal entry, so no rule from it is cited.
+- **Checks:** iPhone 17 Pro simulator (iOS 26.5): the Inbox field, Create task's title and its notes each close with one tap outside. New `keyboard_dismiss_test` (iPhone and Android: tap outside, tap on the field and its button, scroll). Analyze clean; 9,022 tests pass, 31 skipped (the 5 Supabase tests need Docker); no test image moved.
+
+### ED-524 · The iPhone's tab bar fades under Flutter's sheets again
+- **Date:** 2026-12-01. Found while checking ED-523: since ED-518 the iPhone uses the iPad's tab controller, which keeps its bar on screen under a Flutter sheet (iPad's rule, M20.3), so the bar floated over Create task's notes.
+- **Rule:** on a phone the tab bar fades with the + while a Flutter sheet or dialog is open, as the iPhone's row did (ED-128); a fade keeps its room, so nothing under the sheet moves. iPad unchanged.
+- **Checks:** iPhone 17 Pro simulator: Create task opens over no bar; Cancel brings it back.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

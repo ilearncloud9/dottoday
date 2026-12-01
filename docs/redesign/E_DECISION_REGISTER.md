@@ -1437,3 +1437,5 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-01, ED-520:** the empty day's buttons keep clear of Day ▾ on every phone (owner).
 - **2026-12-01, ED-521:** Settings and its pages run under the tab bar, so its glass shows the page as on Today (owner).
 - **2026-12-01, ED-522:** Settings as a phone tab has no back arrow (Minimal keeps it); on iPhone Search keeps the tab it came from lit (owner chose A).
+- **2026-12-01, ED-523:** the keyboard closes on a tap outside the field and on a scroll, on every platform (owner).
+- **2026-12-01, ED-524:** the iPhone's tab bar fades under Flutter's sheets again (fix to ED-518).

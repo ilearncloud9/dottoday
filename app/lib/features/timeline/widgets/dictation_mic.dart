@@ -109,10 +109,14 @@ class _DictationMicState extends ConsumerState<DictationMic> {
       DictationPhase.starting when mine => MicState.busy,
       _ => MicState.idle,
     };
-    return MicButton(
-      state: state,
-      focusNode: _micFocus,
-      onPressed: () => unawaited(_toggle(context)),
+    // Part of its field (ED-523): a tap here keeps the keyboard and the
+    // field's focus, so a tap that stops dictation doesn't also start it.
+    return TextFieldTapRegion(
+      child: MicButton(
+        state: state,
+        focusNode: _micFocus,
+        onPressed: () => unawaited(_toggle(context)),
+      ),
     );
   }
 

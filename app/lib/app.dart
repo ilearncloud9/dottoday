@@ -44,6 +44,7 @@ import 'package:dottoday/shared/haptics/app_haptics.dart';
 import 'package:dottoday/shared/layout/layout_switch.dart';
 import 'package:dottoday/shared/navigation/mac_window_chrome.dart';
 import 'package:dottoday/shared/sheets/shortcut_sheet.dart';
+import 'package:dottoday/shared/text/keyboard_dismiss.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -140,39 +141,44 @@ class DottodayApp extends ConsumerWidget {
         // `?task=` opens the task over it (ED-097).
         // Reduce Transparency, which Flutter does not report (ED-248 C).
         return _StatusBar(
-          child: ReduceTransparencyScope(
-            on: ref.watch(reduceTransparencyProvider).value ?? false,
-            child: withAddModes(
-              MacWindowChrome(
-                // Above every route, so a plain widget asks AppHaptics (docs/12 §2.6).
-                child: LayoutSwitchGuard(
-                  child: HapticsScope(
-                    enabled: settings?.inAppHapticsEnabled ?? true,
-                    child: AppLifecycleScope(
-                      // The Mac menu bar (M5.5) runs the same handlers as the keys.
-                      child: AppMenuBar(
-                        router: router,
-                        handlers: handlers,
-                        child: AppCommandScope(
+          // Tap outside or scroll closes the keyboard everywhere (ED-523).
+          child: KeyboardDismiss(
+            child: ReduceTransparencyScope(
+              on: ref.watch(reduceTransparencyProvider).value ?? false,
+              child: withAddModes(
+                MacWindowChrome(
+                  // Above every route, so a plain widget asks AppHaptics (docs/12 §2.6).
+                  child: LayoutSwitchGuard(
+                    child: HapticsScope(
+                      enabled: settings?.inAppHapticsEnabled ?? true,
+                      child: AppLifecycleScope(
+                        // The Mac menu bar (M5.5) runs the same handlers as the keys.
+                        child: AppMenuBar(
+                          router: router,
                           handlers: handlers,
-                          singleKeys: settings?.webSingleKeys ?? true,
-                          // The tablets' + menus (E-R2-3): Add on a tab.
-                          onAddMode: (mode) => openQuickAdd(router, mode: mode),
-                          child: UndoKeys(
-                            child: Actions(
-                              actions: _intents(router),
-                              // An unreadable database replaces every screen (M3f.9).
-                              child: DatabaseGate(
-                                // The optional app lock over everything else (M5.8).
-                                child: LockGate(
-                                  // After a change of owner: signed out, guest work,
-                                  // settings, an unfinished removal (CR-160).
-                                  child: AccountGateView(
-                                    // First run on this device (M4).
-                                    child: OnboardingGate(
-                                      child: TaskLinkHost(
-                                        router: router,
-                                        child: child ?? const SizedBox.shrink(),
+                          child: AppCommandScope(
+                            handlers: handlers,
+                            singleKeys: settings?.webSingleKeys ?? true,
+                            // The tablets' + menus (E-R2-3): Add on a tab.
+                            onAddMode: (mode) =>
+                                openQuickAdd(router, mode: mode),
+                            child: UndoKeys(
+                              child: Actions(
+                                actions: _intents(router),
+                                // An unreadable database replaces every screen (M3f.9).
+                                child: DatabaseGate(
+                                  // The optional app lock over everything else (M5.8).
+                                  child: LockGate(
+                                    // After a change of owner: signed out, guest work,
+                                    // settings, an unfinished removal (CR-160).
+                                    child: AccountGateView(
+                                      // First run on this device (M4).
+                                      child: OnboardingGate(
+                                        child: TaskLinkHost(
+                                          router: router,
+                                          child:
+                                              child ?? const SizedBox.shrink(),
+                                        ),
                                       ),
                                     ),
                                   ),

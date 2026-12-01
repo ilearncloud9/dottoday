@@ -914,6 +914,7 @@ Rules for every task in M18 to M22:
   - [x] Empty day clear of Day ▾ done 2026-12-01 (ED-520, owner request): `DayFootInset` lane, `EmptyDayActions`; `empty_day_lane_test`.
   - [x] Settings under the tab bar done 2026-12-01 (ED-521, owner request): no bottom safe area on the Settings list and page frame; padding adds the inset.
   - [x] Tab bar quirks done 2026-12-01 (ED-522, owner request): Settings' ← only where it isn't a tab; Search's lit tab kept (iOS always lights one).
+  - [x] Keyboard behaviour done 2026-12-01 (ED-523, owner request): `KeyboardDismiss` at the app root; the mic in its field's tap region; `keyboard_dismiss_test`. ED-524: the iPhone's bar fades under sheets.
 
 ## Milestone 22 — Release (owner gates throughout)
 
