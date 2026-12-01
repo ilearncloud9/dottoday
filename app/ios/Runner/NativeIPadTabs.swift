@@ -20,11 +20,10 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   private var made: [String: UITab] = [:]
   private var blocked = false
 
-  /// iPhone on iOS 26 (ED-518): the system tab bar, as Structured's: the
-  /// places spread across it, and the + on its separate round tab, every
-  /// place a tab (no sidebar on a phone).
+  /// iPhone on iOS 26+ (ED-518): the system tab bar, as Structured's: the
+  /// places spread across it and our + beside it, every place a tab (no
+  /// sidebar on a phone).
   private let phone = UIDevice.current.userInterfaceIdiom == .phone
-  private var addTab: UITab?
 
   /// The board's inset from the window's edge, as on iPhone (ED-124).
   private let edge: CGFloat = 21
@@ -57,14 +56,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     // One UITab per place for the controller's life: a tab owns its
     // container, and UIKit refuses a container shared by two tabs (the
     // set changes with width: Week is not a phone place).
-    var wanted = items.enumerated().map { index, item in tab(item, index: index) }
-    if phone, #available(iOS 26.0, *) {
-      let plus = addTab ?? UISearchTab { _ in UIViewController() }
-      plus.title = args["addLabel"] as? String ?? ""
-      plus.image = UIImage(systemName: "plus")
-      addTab = plus
-      wanted.append(plus)
-    }
+    let wanted = items.enumerated().map { index, item in tab(item, index: index) }
     if tabs.tabs.map(\.identifier) != wanted.map(\.identifier) {
       tabs.setTabs(wanted, animated: false)
     }
@@ -210,7 +202,13 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   private func placeAdd() {
     guard let tabs = controller, let add else { return }
     if phone {
-      placeOnRound(tabs, add)
+      // The phone: the bar narrowed to leave the + its place beside it,
+      // as in a narrow iPad window (ED-518; iOS 27 shows a round search
+      // tab inline, so the + is ours, not a tab).
+      if tabs.tabBar.isHidden || wholeWindow { add.isHidden = true; return }
+      add.isHidden = false
+      placeCompact(tabs, add)
+      tabs.view.bringSubviewToFront(add)
       return
     }
     let view = tabs.view!
@@ -232,23 +230,6 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     }
   }
 
-  /// iPhone (ED-518): our filled + sits exactly on iOS 26's round tab at
-  /// the bar's end, which UIKit draws in grey glass only. No public API
-  /// reports its frame (as with the capsule, ED-132), so find it by type.
-  private func placeOnRound(_ tabs: PadTabsController, _ add: UIButton) {
-    let view = tabs.view!
-    let round = tabs.tabBar.subviews
-      .first { String(describing: type(of: $0)).contains("Auxiliary") }?
-      .subviews.first { String(describing: type(of: $0)).contains("Platter") }
-    guard let round, round.bounds.width > 0, !tabs.tabBar.isHidden else {
-      add.isHidden = true
-      return
-    }
-    add.frame = round.convert(round.bounds, to: view)
-    add.isHidden = wholeWindow
-    view.bringSubviewToFront(add)
-  }
-
   /// A compact window is the phone (ED-104): the bar from the leading
   /// inset to 6 short of the +, the + as tall as the capsule (ED-124).
   private func placeCompact(_ tabs: PadTabsController, _ add: UIButton) {
@@ -257,12 +238,27 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     let inset = view.safeAreaInsets
     var frame = bar.frame
     frame.origin.x = inset.left + edge
-    frame.size.width = view.bounds.width - inset.left - inset.right - 2 * edge - size - gap
+    // The + is as tall as the capsule (ED-124: 63 on a phone).
+    let plus = phone ? max(size, add.bounds.width > 0 ? add.bounds.width : 63) : size
+    frame.size.width = view.bounds.width - inset.left - inset.right - 2 * edge - plus - gap
     if !add.isHidden, bar.frame != frame {
       bar.frame = frame
       bar.layoutIfNeeded()
     }
-    let platter = bar.subviews.first { String(describing: type(of: $0)).contains("Platter") }
+    var platter = bar.subviews.first { String(describing: type(of: $0)).contains("Platter") }
+    // The phone: iOS draws its capsule inset inside a narrowed bar, so the
+    // bar grows by that margin and the capsule itself fills the room up to
+    // the +, the tabs spread across it (ED-518).
+    if phone, !add.isHidden, let shown = platter, shown.bounds.width > 0 {
+      let margin = frame.width - shown.bounds.width
+      if margin > 1 {
+        frame.origin.x -= margin / 2
+        frame.size.width += margin
+        bar.frame = frame
+        bar.layoutIfNeeded()
+        platter = bar.subviews.first { String(describing: type(of: $0)).contains("Platter") }
+      }
+    }
     let capsule = (platter ?? bar).convert((platter ?? bar).bounds, to: view)
     add.frame = CGRect(
       x: capsule.maxX + gap, y: capsule.midY - capsule.height / 2,
@@ -299,10 +295,6 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
 
   func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
     if blocked { return false }
-    if let addTab, tab === addTab {
-      onAdd()
-      return false
-    }
     return true
   }
 
