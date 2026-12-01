@@ -6381,6 +6381,17 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Rule:** both placements of the empty day's buttons keep clear of Day ▾'s lane (`EmptyDayActions`), under 180 wide they stay as before.
 - **Checks:** the same iPhone after the fix: the buttons end before Day ▾. Analyze clean; 9,022 tests pass, 31 skipped (the 5 Supabase tests need Docker); 13 empty-day test images updated (iPhone and Android). Android phone emulator, the same day: the keyboard closes on a tap outside and on a scroll, and the empty day's buttons start right of Day ▾ (PASS).
 
+### ED-526 · Task alarms: any alert can ring as an alarm (approved design)
+- **Date:** 2026-12-01. **Owner:** "make it possible for people to add alarms on reminders … instead of normal reminders … at the same time also notifying them of the change they are about to make and how it would work"; research (Structured, ClickUp, Asana and Trello users ask for it; Apple's Reminders added an alarm option in iOS 26.2); "Yes, draw it"; comment "make this the dottoday cycle and every other one"; "what about android tab and ipad?", "does Mac and web get just the settings?"; then "Approve" on version 3 of https://claude.ai/artifact/QGRkUzbQhCUk4AbqDEcpUv.
+- **Approved as drawn:**
+  1. **Per alert:** each alert in the Alerts sheet (and Settings › Reminders › Task starts) has a Notification / Alarm menu on its right: iOS's pull-down, Material's dropdown. The task sheet's alert row reads "2 alerts · at start rings". Nothing on the thread changes.
+  2. **First-time explainer:** before the first Alarm, a sheet says what happens (rings at the time, even on silent and in Focus; keeps ringing until stopped or snoozed; Stop opens the task; where to change it), with this device's line; then the OS permission. iOS 16–25 is offered a loud alert instead and told it can't ring through silent. Cancel keeps a notification.
+  3. **Ringing:** iPhone and iPad (iOS 26+): AlarmKit, Stop and Snooze; Stop opens a card over Today with Start now, Snooze 5 min, Not today. Android phone and tablet: Dottoday's full-screen ringing screen (Wake Up's frames, ED-459, ED-461) with the three. The icon is the Dottoday mark (owner's comment).
+  4. **Settings › Reminders › Task alarms:** a master switch (off: every Alarm alert arrives as a notification, choices kept), the count, the sound, Vary the sound, snooze length, a test alarm.
+  5. **Devices:** the choice syncs and is set on any device; only the device in Wake Up's "Alarm sounds on" rings (ED-084), the others, Mac and web included, show a notification; the alerts line names the ringing device with Change; with none set, the first Alarm asks.
+- **Rules:** quiet hours never silence an alarm the user set; free (R-03); Minimal: shown. Not in this design: a daily cap, re-ringing until started (roadmap A0's escalation).
+- **To check before building:** Google Play's full-screen-intent policy for task alarms (Wake Up already declares it).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

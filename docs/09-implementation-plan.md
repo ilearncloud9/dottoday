@@ -918,6 +918,13 @@ Rules for every task in M18 to M22:
   - [x] iPad and iOS 18 checks done 2026-12-01 (ED-525): today's changes pass on iPadOS 26.5 and iOS 18.6; the empty day's in-thread buttons clear Day ▾.
   - [x] iOS 16/17 fallbacks closed 2026-12-01 (owner): Xcode 27.2 runs no iOS 16 or 17 simulator; iOS 18.6 accepted as the oldest checked; a real iOS 16/17 device would still cover it (`M21_QA_LEDGER.md`).
 
+- [ ] M21.4 Task alarms (ED-526, owner request, approved design): any alert can ring as an alarm.
+  - [ ] Part 1, model and rules: `Alert.alarm` (a field in the alerts JSON: no schema change, no migration); `Settings.taskAlarms` (the master switch); `FeatureId.taskAlarms` and its docs/14 §3 row (Shown in Minimal) before any view; `alarm_policy.dart` reads it (quiet hours never silence it); the ringing device is Wake Up's (ED-084). Unit tests.
+  - [ ] Part 2, the choice and the explainer: the Notification / Alarm menu in the Alerts sheet and Settings › Reminders › Task starts (iOS pull-down, Material dropdown, Mac and web); "2 alerts · at start rings"; the first-time explainer with this device's line and the ringing device; Settings › Reminders › Task alarms. Strings in en/de/fr/es. Widget tests and goldens on every width.
+  - [ ] Part 3, iPhone and iPad: AlarmKit task alarms beside Wake Up's (their own ids, so a Wake Up sync never clears them), Stop and Snooze; Stop opens the task card (Start now, Snooze 5 min, Not today); iOS 16–25 gets a loud time-sensitive alert. Checked on the owner's iPhone.
+  - [ ] Part 4, Android: task alarms on the alarm channel with the full-screen ringing screen (phone and tablet frames, Start, Snooze, Not today); Play's full-screen-intent declaration checked first. Checked on the emulator.
+  - [ ] Part 5: the full suite, a review page, QA ledger rows.
+
 ## Milestone 22 — Release (owner gates throughout)
 
 - [ ] M22.1 Hosted Supabase: push the redesign's migrations (must-ask; includes ED-221 if built) and run `tool/hosted_rls_test.sh`.
