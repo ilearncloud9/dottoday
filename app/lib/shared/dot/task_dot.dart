@@ -113,7 +113,7 @@ class TaskDot extends StatelessWidget {
           look: look,
           state: state,
           sweep: sweep,
-          ring: calendar ? _calendarRing(size) : _ring(size),
+          ring: calendar ? _calendarRing(size) : _ring(size, state),
           halo: oneThing ? c.accent : null,
         ),
         child: child,
@@ -191,8 +191,11 @@ class TaskDot extends StatelessWidget {
 double _iconSize(double size) =>
     size >= DotSize.liveDot ? size * 24 / 45 : size * 19 / 34;
 
-/// The ring's width for a dot of [size] (ED-199, ED-104).
-double _ring(double size) => size >= DotSize.liveDot
+/// The ring's width for a dot of [size] in [state] (ED-199, ED-104): only
+/// a live dot of the now card's size gets the heavy now ring; the larger
+/// phone dots (ED-419) keep the ahead dot's outline, as the board draws it.
+double _ring(double size, DotState state) =>
+    size >= DotSize.liveDot && state == DotState.live
     ? DotSize.liveRing
     : size >= 30
     ? DotSize.dotOutline

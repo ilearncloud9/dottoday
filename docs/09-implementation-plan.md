@@ -905,6 +905,7 @@ Rules for every task in M18 to M22:
   - [x] Part 1 done 2026-11-29 (ED-510): Stage Manager on the iPadOS 26 simulator, two fixes (a narrow window's four phone tabs; content below the window buttons). Left: the owner's iPhone runs (Wake Up alarm, landscape, VoiceOver; the build is installed), iOS 16/17 on a device (no runtime for Xcode 27.2), a foldable device.
   - [x] Part 2 done 2026-11-30 (ED-511): on the owner's iPhone 17 Pro over the cable: AlarmKit, Live Activity, notification exactness and landscape PASS; the first-Today tip fixed. Left: Silent, the bundled sound looping and VoiceOver (owner's hands), iOS 16/17 on a device, a foldable.
   - [x] Glass pull-up sheets done 2026-11-30 (ED-513, owner request): `showPullUpSheet` and `SheetGlass` (shared/sheets), iOS's glass through `SheetGlass.swift`, Android's blur behind on 12+; `pull_up_sheet_test`, goldens regenerated, `integration_test/sheet_glass_test.dart` on the owner's iPhone.
+  - [x] Thread rings done 2026-12-01 (ED-514, owner request): ahead and not-done phone dots back to the 4 outline; only the running ring is 5.5 (`task_dot.dart` `_ring`).
 
 ## Milestone 22 — Release (owner gates throughout)
 

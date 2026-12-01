@@ -6301,6 +6301,13 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Checked:** the simulator cannot show iOS's glass over Flutter's content (the native tab bar shows the same there), so the see-through look is checked on the owner's iPhone.
 - **On the owner's iPhone 17 Pro (iOS 27.2.1, dark, 2026-11-30):** `integration_test/sheet_glass_test.dart` (read-only, profile build) passed; Edit palette and the task sheet float on iOS's glass, and the colour behind shows through faintly under the 72 % dark tint (the sheet's top over the App colour swatches `#2A2D2D`–`#2F2D2C` against a flat `#29292A`). Found and fixed there: "Colour" broke into "Colou / r" in the iPhone's own font (the slider labels now grow past their 44 minimum, as the task colour sheet's do), and the pickers' header overflowed at 200 % (it now wraps the hex and Done under the title when they don't fit).
 
+### ED-514 · Phone thread: ahead and not-done rings back to the board's outline
+- **Date:** 2026-12-01. **Owner:** "on real phones the dots circle are always full even ahead is always full, why?"; shown the cause and a before / after page, then "Approve, build it".
+- **Cause:** ED-419 made phone dots 52. The ring's stroke was picked by size only, and every dot of 45 or more took the now ring's 5.5 (ED-104), so ahead and not-done dots on phones drew as heavy as the running one.
+- **Rule:** the stroke follows the dot's state: only a live dot of 45 or more keeps the 5.5 now ring (it still fills with the time gone); ahead and not-done dots keep the 4 outline at every size (ED-199), as the Round 1 E-Phones legend draws them (done · now, ring = time elapsed · ahead). `_ring` in `shared/dot/task_dot.dart`.
+- **Unchanged:** done dots (filled), sizes (52 / 50, ED-419), colours, skipped (dashed), and the 34 and smaller dots on tablets, Mac and web.
+- **Checks:** analyze and format clean; 9,012 tests pass, 31 skipped (the 5 Supabase tests need Docker); 389 test images updated: the phone thread on Today, Minimal and the Wake Up card, and the large ahead dots in the task sheet and Create task, which follow the same rule.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

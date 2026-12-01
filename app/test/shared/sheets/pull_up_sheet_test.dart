@@ -136,9 +136,7 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
   }, variant: android);
 
-  testWidgets('Android 12+: the screen behind the sheet blurs', (
-    tester,
-  ) async {
+  testWidgets('Android 12+: the screen behind the sheet blurs', (tester) async {
     await open(tester, frosted: true);
     expect(find.byType(SheetGlass), findsNothing);
     expect(find.byType(BackdropFilter), findsOneWidget);
