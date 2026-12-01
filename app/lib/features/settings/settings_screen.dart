@@ -65,7 +65,11 @@ class SettingsScreen extends ConsumerWidget {
     void back() => context.go(ref.read(settingsReturnProvider.notifier).take());
     final page = Scaffold(
       key: _key,
+      // The list runs under the tab bar, as Today's and the Inbox's do, so
+      // its glass shows the page through it (owner, ED-521); its padding
+      // still lets the last row scroll clear.
       body: SafeArea(
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -82,7 +86,7 @@ class SettingsScreen extends ConsumerWidget {
                 settingsSide(context),
                 DotSpace.l,
                 settingsSide(context),
-                DotSpace.fabClearance,
+                DotSpace.fabClearance + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
                 _RootTitle(onBack: withBack ? back : null),

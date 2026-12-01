@@ -6350,6 +6350,12 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **How:** `DayFootInset` carries Day ▾'s lane (`dayChipWidth` + 8, its side); `EmptyDayActions` reads it.
 - **Checks:** the web at 390 (dark): Day ▾ and the buttons apart, "Copy a day…" 5 short of + Add. New `empty_day_lane_test` (start, end, too narrow). Analyze clean; 9,016 tests pass, 31 skipped (the 5 Supabase tests need Docker); no test image moved.
 
+### ED-521 · Settings run under the tab bar, so its glass shows the page
+- **Date:** 2026-12-01. **Owner:** "the menu tab on iphone settings is as if it has something behind it like a background that stops it from showcasing the glass effect like it does on the today, inbox and calendar screens. i would like it to be same".
+- **Cause:** the Settings list and every Settings page kept to the bottom safe area, so their content stopped above the tab bar and the glass showed only the flat page.
+- **Rule:** Settings and its pages run under the tab bar, as Today, the Inbox and the Calendar do; their bottom padding adds the bar's inset, so the last row still scrolls clear (`settings_screen.dart`, `pages/page_frame.dart`). Every platform: on Android and the web the floating bar's clearance comes the same way.
+- **Checks:** iPhone 17 Pro simulator (iOS 26.5), dark: Appearance's App colour card shows through the bar. Analyze clean; 9,016 tests pass, 31 skipped (the 5 Supabase tests need Docker); no test image moved.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

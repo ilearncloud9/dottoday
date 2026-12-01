@@ -71,8 +71,11 @@ class SettingsPageFrame extends StatelessWidget {
         ),
       ],
     ];
+    // Under the tab bar, as on Today (ED-521); the last row scrolls clear.
+    final foot = DotSpace.fabClearance + MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -81,12 +84,7 @@ class SettingsPageFrame extends StatelessWidget {
               builder: (context, box) {
                 if (pinned == null || box.maxHeight < _pinFrom) {
                   return ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      edge,
-                      DotSpace.l,
-                      edge,
-                      DotSpace.fabClearance,
-                    ),
+                    padding: EdgeInsets.fromLTRB(edge, DotSpace.l, edge, foot),
                     children: [...head, ...groups],
                   );
                 }
@@ -102,7 +100,7 @@ class SettingsPageFrame extends StatelessWidget {
                     ),
                     Expanded(
                       child: ListView(
-                        padding: side.copyWith(bottom: DotSpace.fabClearance),
+                        padding: side.copyWith(bottom: foot),
                         children: groups,
                       ),
                     ),

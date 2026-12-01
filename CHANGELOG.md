@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
+- In Settings, pages now scroll under the tab bar, so it shows the same glass as on Today.
 - On a day with nothing planned yet, the Day button no longer covers the Add a task and Drop a routine buttons.
 - On phones, the Inbox has Search, Sync and your profile at the top, as Today does.
 - On iPhone, the tab bar is iOS's own, as in Structured: Today, Inbox, Calendar and Settings spread across it, with a round + beside it. Search moved to the top of Today.
