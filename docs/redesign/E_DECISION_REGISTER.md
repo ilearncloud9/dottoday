@@ -1439,3 +1439,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-01, ED-522:** Settings as a phone tab has no back arrow (Minimal keeps it); on iPhone Search keeps the tab it came from lit (owner chose A).
 - **2026-12-01, ED-523:** the keyboard closes on a tap outside the field and on a scroll, on every platform (owner).
 - **2026-12-01, ED-524:** the iPhone's tab bar fades under Flutter's sheets again (fix to ED-518).
+- **2026-12-01, ED-525:** iPad and iOS 18 checks of ED-514 to ED-524 pass; the empty day's buttons in the free time clear Day ▾ too.

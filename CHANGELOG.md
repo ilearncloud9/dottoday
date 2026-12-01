@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 - On iPhone, the tab bar no longer shows over sheets such as Create task.
 - On phones, Settings opened from its tab no longer shows a back arrow.
 - In Settings, pages now scroll under the tab bar, so it shows the same glass as on Today.
-- On a day with nothing planned yet, the Day button no longer covers the Add a task and Drop a routine buttons.
+- On a day with nothing planned yet, the Day button no longer covers the Add a task and Drop a routine buttons, wherever they sit.
 - On phones, the Inbox has Search, Sync and your profile at the top, as Today does.
 - On iPhone, the tab bar is iOS's own, as in Structured: Today, Inbox, Calendar and Settings spread across it, with a round + beside it. Search moved to the top of Today.
 - On iPhone and iPad, the tab bar's selected tab, Inbox badge and + now take your App colour.

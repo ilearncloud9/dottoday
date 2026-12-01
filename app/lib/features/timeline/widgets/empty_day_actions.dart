@@ -60,6 +60,7 @@ class EmptyDayBody extends StatelessWidget {
 /// Pull from inbox · n as 46-tall pills, Add filled; "Copy a day…"
 /// quieter under them (kept by the owner, M19.1). With [inset] they line
 /// up with the thread's titles below its last row (a day of repeats only).
+/// Either way they keep clear of Day ▾ (ED-520, ED-525).
 class EmptyDayActions extends ConsumerWidget {
   const EmptyDayActions({required this.date, this.inset = false, super.key});
 
@@ -108,38 +109,44 @@ class EmptyDayActions extends ConsumerWidget {
         ],
       ),
     );
-    if (!inset) {
-      return Align(alignment: AlignmentDirectional.centerStart, child: column);
-    }
-    const start = DotSize.liveDot + DotSpace.xl;
-    const end = DotSpace.l;
+    // With [inset] (below the thread) the box spans the day and the
+    // column lines up with the thread's titles; without, the box is
+    // already the titles' column (an empty day's free time).
+    final titles = DotSize.liveDot + DotSpace.xl;
+    final start = inset ? titles : 0.0;
+    final end = inset ? DotSpace.l : 0.0;
     final lane = DayFootInset.laneOf(context);
     return LayoutBuilder(
       builder: (context, box) {
-        // Below the thread they reach the day's foot, where Day ▾ floats:
-        // the column narrows to keep clear of it (ED-520), its other edge
-        // where it was, unless that leaves the buttons too narrow (large
-        // text). Inside an empty day's free time they sit higher, in the
-        // thread's column, and need no lane.
-        var s = start;
-        var right = math.min(
+        // Day ▾ floats at the day's foot: the column narrows to keep
+        // clear of it (ED-520), its other edge where it was, unless that
+        // leaves the buttons too narrow (large text). Both placements:
+        // on a short screen an empty day's buttons reach the foot too
+        // (ED-525, iOS 18).
+        final reach = math.min(
           start + DotSize.emptyActionWidth,
           box.maxWidth - end,
         );
-        if (lane.atEnd) {
-          right = math.min(right, box.maxWidth - lane.width);
-        } else {
-          s = math.max(start, lane.width);
+        var s = start;
+        var right = reach;
+        if (lane.width > 0) {
+          if (lane.atEnd) {
+            right = math.min(right, box.maxWidth - lane.width - DotSpace.s);
+          } else {
+            s = math.max(start, lane.width - (inset ? 0 : titles));
+          }
         }
         if (right - s < DotSize.emptyActionMin) {
           s = start;
-          right = math.min(
-            start + DotSize.emptyActionWidth,
-            box.maxWidth - end,
-          );
+          right = reach;
         }
         return Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(s, DotSpace.s, 0, 0),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            s,
+            inset ? DotSpace.s : 0,
+            0,
+            0,
+          ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox(width: math.max(0, right - s), child: column),
