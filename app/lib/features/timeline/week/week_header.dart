@@ -2,12 +2,12 @@ import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/domain/scheduling/week_summary.dart';
 import 'package:dottoday/features/timeline/calendar/calendar_header.dart';
-import 'package:dottoday/features/timeline/widgets/today_top_actions.dart';
 import 'package:dottoday/features/timeline/workspace/workspace_controls.dart';
 import 'package:dottoday/features/timeline/workspace/workspace_scope.dart';
 import 'package:dottoday/shared/controls/dot_segmented.dart';
 import 'package:dottoday/shared/dot/week_summary_strip.dart';
 import 'package:dottoday/shared/duration/duration_chips.dart';
+import 'package:dottoday/shared/navigation/top_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

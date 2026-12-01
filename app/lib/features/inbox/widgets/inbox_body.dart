@@ -17,6 +17,7 @@ import 'package:dottoday/features/inbox/widgets/inbox_list.dart';
 import 'package:dottoday/features/inbox/widgets/inbox_task_row.dart';
 import 'package:dottoday/features/inbox/widgets/swipe_hint.dart';
 import 'package:dottoday/shared/dot/next_free_slot.dart';
+import 'package:dottoday/shared/navigation/top_actions.dart';
 import 'package:dottoday/shared/states/state_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,7 +76,12 @@ class InboxBody extends ConsumerWidget {
         DotSpace.xxl,
       ),
       children: [
-        InboxHeader(count: work.count, minutes: work.minutes),
+        InboxHeader(
+          count: work.count,
+          minutes: work.minutes,
+          // As on Today (owner, ED-519).
+          trailing: TodayTopActions(sync: extras),
+        ),
         const SizedBox(height: DotSpace.m),
         InboxAddField(onSubmit: rows.commands.add),
         if (extras) ...[

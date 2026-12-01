@@ -6338,6 +6338,12 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Known:** iOS's tab bar always keeps a tab selected, so with Search open the last tab stays lit; Settings opened as a tab still shows its back arrow.
 - **Checks:** iPhone 17 Pro simulator (iOS 26.5), amber, light and dark: the tabs spread, the + adds, Settings and Search open, Day ▾ above the bar. Analyze and format clean; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); 239 test images updated (the phone bars, top rows and Today screens on every platform). Not run: an iPad, iOS 16–25 on a device.
 
+### ED-519 · The Inbox's top row has Search, Sync and the profile, as Today's
+- **Date:** 2026-12-01. **Owner:** "the search, sync and profile should also show up when the inbox button is pressed".
+- **Rule:** the phone Inbox's title row ends with Today's capsule (Search, Sync, the profile; the profile alone in Minimal), level with Today's right edge (the Inbox list's 20 margin, so the capsule reaches 12 into it). At large text the capsule drops under the title, at the end. Tablets, Mac and web keep their own Inbox headers.
+- **How:** `TodayTopActions` moved from the timeline feature to `shared/navigation/top_actions.dart` (features import shared, not each other); `InboxHeader` takes a `trailing`.
+- **Checks:** iPhone 17 Pro simulator (iOS 26.5), dark: the capsule level with Today's. Analyze and format clean; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); 32 test images updated (the phone Inbox). Not run: Android emulator, web.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

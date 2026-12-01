@@ -16,7 +16,7 @@ import 'package:dottoday/features/timeline/wake_up/wake_up_card_state.dart';
 import 'package:dottoday/features/timeline/widgets/day_menu_chip.dart';
 import 'package:dottoday/features/timeline/widgets/today_compact.dart';
 import 'package:dottoday/features/timeline/widgets/today_menu.dart';
-import 'package:dottoday/features/timeline/widgets/today_top_actions.dart';
+import 'package:dottoday/shared/navigation/top_actions.dart';
 import 'package:dottoday/shared/states/screen_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

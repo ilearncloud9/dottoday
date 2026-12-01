@@ -1,6 +1,6 @@
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
-import 'package:dottoday/features/timeline/widgets/today_top_actions.dart';
+import 'package:dottoday/shared/navigation/top_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

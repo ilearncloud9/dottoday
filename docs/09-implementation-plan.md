@@ -910,6 +910,7 @@ Rules for every task in M18 to M22:
   - [x] Themed tab bar done 2026-12-01 (ED-516, owner request): `NativeBarTint` through `configure`; native bar, badge and + follow the App colour.
   - [x] Settings tab and centred bar done 2026-12-01 (ED-517, owner request): Full phones' fifth tab; the iOS 26 capsule and + centred.
   - [x] iOS tab bar on iPhone done 2026-12-01 (ED-518, owner request): `NativeIPadTabs` on iOS 26+ iPhones, our + beside the widened bar (`placeCompact`), `SearchButton`, `SystemTabBarInset`.
+  - [x] Inbox top row done 2026-12-01 (ED-519, owner request): `TodayTopActions` in `shared/navigation/top_actions.dart`, `InboxHeader.trailing`.
 
 ## Milestone 22 — Release (owner gates throughout)
 

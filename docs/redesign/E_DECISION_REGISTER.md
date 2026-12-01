@@ -1433,3 +1433,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-01, ED-516:** the iPhone and iPad tab bar in the theme's App colour (owner): selected tab and badge in the accent's text shade, the + in the accent.
 - **2026-12-01, ED-517:** Settings is the fifth tab on Full phones and the tab bar and + sit centred (owner; replaces ED-238 on phones; Minimal phones and narrow iPad unchanged).
 - **2026-12-01, ED-518:** the iPhone (iOS 26) uses iOS's own tab bar, as Structured's: Today · Inbox · Calendar · Settings spread across it and a filled + on its round tab; Search moves to the phones' top row (owner; replaces ED-517's five tabs).
+- **2026-12-01, ED-519:** the phone Inbox's top row has Today's Search, Sync and profile (owner).
