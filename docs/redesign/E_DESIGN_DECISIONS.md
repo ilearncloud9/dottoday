@@ -6356,6 +6356,12 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Rule:** Settings and its pages run under the tab bar, as Today, the Inbox and the Calendar do; their bottom padding adds the bar's inset, so the last row still scrolls clear (`settings_screen.dart`, `pages/page_frame.dart`). Every platform: on Android and the web the floating bar's clearance comes the same way.
 - **Checks:** iPhone 17 Pro simulator (iOS 26.5), dark: Appearance's App colour card shows through the bar. Analyze clean; 9,016 tests pass, 31 skipped (the 5 Supabase tests need Docker); no test image moved.
 
+### ED-522 · Settings as a tab has no back arrow; Search keeps the tab it came from lit
+- **Date:** 2026-12-01. **Owner:** "Fix the two quirks"; shown the options (https://claude.ai/artifact/1fCPsHkNo9W2eqdCQFkQcB), "A, keep as is".
+- **Settings:** Full phones have Settings as a tab (ED-518), so its root shows no ←, as Today and the Inbox. Minimal phones open it from the profile or the Day menu (ED-238) and keep ←, returning to where it was opened. Back (Android) still returns there on every phone.
+- **Search on iPhone (A, kept):** iOS's tab bar always lights a tab, so while Search is open the tab it was opened from stays lit, as a page opened from a tab does on iPhone. Tried and dropped: a hidden extra tab (it took a slot, the four tabs shifted left) and clearing the lit tab (UIKit refuses; the app stopped). Not chosen: Search as a page inside the current tab (B), a larger change to its address and Back. Android and the web light no tab.
+- **Checks:** iPhone 17 Pro simulator (iOS 26.5), dark: Settings with no ←. Analyze clean; 9,016 tests pass, 31 skipped (the 5 Supabase tests need Docker); 26 phone Settings test images updated; `settings_button_test` now returns by the system Back.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

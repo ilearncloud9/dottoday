@@ -53,12 +53,13 @@ class SettingsScreen extends ConsumerWidget {
         minimal ? SettingsPage.account : SettingsPage.yourDay,
       );
     }
-    // Phones open Settings from the profile, not a tab (ED-238): Back and
-    // its button return to where it was opened. The Android tablet's list
-    // pane keeps ←, as E-R2-11 draws it.
+    // Full phones have Settings as a tab (ED-518): a tab's root has no
+    // ←. Minimal phones open it from the profile or the Day menu (ED-238),
+    // so ← and Back return to where it was opened. The Android tablet's
+    // list pane keeps ←, as E-R2-11 draws it.
     final phone = AppLayout.classOf(context) == WidthClass.compact;
     final withBack =
-        phone ||
+        (phone && minimal) ||
         (pane == SettingsPane.list &&
             touchApp(context) &&
             DotIdiom.of(context) == DotIdiom.material);

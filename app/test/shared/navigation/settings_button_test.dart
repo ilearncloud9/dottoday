@@ -58,7 +58,9 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(address(router), '/settings');
-    await tester.tap(find.byType(BackButton));
+    // A tab's root (ED-522): no ←, but the system Back returns there.
+    expect(find.byType(BackButton), findsNothing);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(address(router), '/day/2026-10-23');
   });

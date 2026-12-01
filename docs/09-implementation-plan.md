@@ -913,6 +913,7 @@ Rules for every task in M18 to M22:
   - [x] Inbox top row done 2026-12-01 (ED-519, owner request): `TodayTopActions` in `shared/navigation/top_actions.dart`, `InboxHeader.trailing`.
   - [x] Empty day clear of Day ▾ done 2026-12-01 (ED-520, owner request): `DayFootInset` lane, `EmptyDayActions`; `empty_day_lane_test`.
   - [x] Settings under the tab bar done 2026-12-01 (ED-521, owner request): no bottom safe area on the Settings list and page frame; padding adds the inset.
+  - [x] Tab bar quirks done 2026-12-01 (ED-522, owner request): Settings' ← only where it isn't a tab; Search's lit tab kept (iOS always lights one).
 
 ## Milestone 22 — Release (owner gates throughout)
 
