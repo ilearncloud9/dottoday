@@ -93,6 +93,9 @@ abstract class Settings with _$Settings {
     // Settings › Reminders › Task alarms (ED-526): off, every alert set to
     // Alarm arrives as a notification and the choices are kept.
     @Default(true) bool taskAlarms,
+    // The task alarm explainer was seen and accepted (ED-526): later
+    // alarms are set without it.
+    @Default(false) bool taskAlarmsExplained,
     // Settings › Wake Up alarm (15 §9, M17.2): its sound (null = the Start
     // sound), a different start-tier cue each day, Android's volume ramp,
     // and snooze (length in minutes; limit 0 = no limit).

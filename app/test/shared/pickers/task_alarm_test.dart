@@ -1,0 +1,112 @@
+import 'package:dottoday/core/l10n/l10n.dart';
+import 'package:dottoday/core/theme/dot_theme.dart';
+import 'package:dottoday/domain/entities/alert.dart';
+import 'package:dottoday/domain/entities/enums.dart';
+import 'package:dottoday/features/timeline/state/task_text.dart';
+import 'package:dottoday/shared/pickers/alerts/task_alarm.dart';
+import 'package:dottoday/shared/sheets/app_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/a11y.dart';
+
+// ED-526: the first-time explainer and the alarm's words.
+
+Future<Future<bool?>> _explain(
+  WidgetTester tester,
+  AlarmRingLine? line, {
+  ThemeMode mode = ThemeMode.light,
+}) async {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  late BuildContext ctx;
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: DotTheme.light(),
+      darkTheme: DotTheme.dark(),
+      themeMode: mode,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (c) {
+          ctx = c;
+          return const Scaffold();
+        },
+      ),
+    ),
+  );
+  final result = showAppSheet<bool>(
+    context: ctx,
+    title: ctx.l10n.taskAlarmExplainTitle,
+    builder: (_) => TaskAlarmExplain(line: line),
+  );
+  await tester.pumpAndSettle();
+  return result;
+}
+
+void main() {
+  testWidgets('says what happens, then Make it an alarm says yes', (
+    tester,
+  ) async {
+    final result = await _explain(tester, const RingsHere());
+    expect(find.text('Make this an alarm?'), findsOneWidget);
+    expect(
+      find.text(
+        'This alert will ring like an alarm, even on silent and in Focus.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Alarms ring on this device.'), findsOneWidget);
+    await tester.tap(find.text('Make it an alarm'));
+    await tester.pumpAndSettle();
+    expect(await result, isTrue);
+  });
+
+  testWidgets('Keep it a notification says no', (tester) async {
+    final result = await _explain(tester, const RingsElsewhere('iPhone'));
+    expect(
+      find.text("Alarms ring on your iPhone. Here it's a notification."),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Keep it a notification'));
+    await tester.pumpAndSettle();
+    expect(await result, isFalse);
+  });
+
+  testWidgets('an older iPhone is told it is a loud alert', (tester) async {
+    await _explain(tester, const RingsHere(loud: true));
+    expect(
+      find.text(
+        "On this iPhone it's a loud alert instead: on silent it vibrates.",
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('meets a11y guidelines in both themes', (tester) async {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      await _explain(tester, const RingsHere(), mode: mode);
+      await expectA11yGuidelines(tester);
+    }
+  });
+
+  testWidgets('the task sheet names an alarm alert', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Text(
+            alertsText(context.l10n, const [
+              Alert(kind: AlertKind.before, offsetMin: 10),
+              Alert(kind: AlertKind.atStart, alarm: true),
+            ]),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('10 min before · at start (alarm)'), findsOneWidget);
+  });
+}

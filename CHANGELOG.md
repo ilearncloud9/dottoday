@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Added
-- Groundwork for task alarms: an alert can be marked to ring as an alarm on the device that rings. Nothing can set it yet.
+- Task alarms: any alert can be set to ring as an alarm from its Notification / Alarm menu. The first time, a short explainer says how it works and where it rings. Settings › Reminders › Task alarms turns them all off. (Ringing through silent comes next.)
 
 ### Changed
 - The keyboard now closes when you tap anywhere outside the text field or scroll the page, on every screen.

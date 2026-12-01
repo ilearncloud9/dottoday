@@ -8634,6 +8634,70 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String alertAsAlarm(String alert) {
+    return '$alert (alarme)';
+  }
+
+  @override
+  String get alertKindNotification => 'Notification';
+
+  @override
+  String get alertKindAlarm => 'Alarme';
+
+  @override
+  String alertKindTooltip(String alert) {
+    return 'Comment $alert vous prévient';
+  }
+
+  @override
+  String get taskAlarmExplainTitle => 'En faire une alarme ?';
+
+  @override
+  String get taskAlarmExplainRings =>
+      'Ce rappel sonnera comme une alarme, même en mode silencieux et en concentration.';
+
+  @override
+  String get taskAlarmExplainKeeps =>
+      'Elle sonne jusqu\'à ce que vous l\'arrêtiez ou la répétiez.';
+
+  @override
+  String get taskAlarmExplainStop =>
+      'Quand vous l\'arrêtez, Dottoday s\'ouvre sur la tâche : la commencer, la répéter ou la laisser pour aujourd\'hui.';
+
+  @override
+  String get taskAlarmExplainOff =>
+      'Revenez en arrière sur ce rappel, ou désactivez les alarmes de tâches dans Réglages › Rappels.';
+
+  @override
+  String get taskAlarmExplainConfirm => 'En faire une alarme';
+
+  @override
+  String get taskAlarmExplainKeep => 'Garder une notification';
+
+  @override
+  String get taskAlarmRingsHere => 'Les alarmes sonnent sur cet appareil.';
+
+  @override
+  String taskAlarmRingsOn(String device) {
+    return 'Les alarmes sonnent sur votre $device. Ici, c\'est une notification.';
+  }
+
+  @override
+  String get taskAlarmRingsLoud =>
+      'Sur cet iPhone, c\'est plutôt un rappel sonore : en mode silencieux, il vibre.';
+
+  @override
+  String get taskAlarmRingsPhone =>
+      'Les alarmes sonnent sur votre téléphone. Ici, c\'est une notification.';
+
+  @override
+  String get taskAlarmsRow => 'Alarmes de tâches';
+
+  @override
+  String get taskAlarmsRowDetail =>
+      'Les rappels réglés sur Alarme sonnent comme une alarme. Désactivé : ils arrivent en notification.';
+
+  @override
   String get taskIconCategoryPlanning => 'Planification et rythme';
 
   @override

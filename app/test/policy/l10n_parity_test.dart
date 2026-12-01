@@ -17,6 +17,7 @@ const _translations = ['de', 'fr', 'es'];
 /// only when the English word is the right word in that language.
 const _sameAsEnglish = {
   'de': {
+    'alertKindAlarm', // "Alarm" (ED-526)
     'deviceIphone', // product names
     'deviceIpad',
     'deviceMac',
@@ -52,6 +53,7 @@ const _sameAsEnglish = {
     'layoutMinimal',
   },
   'fr': {
+    'alertKindNotification', // "Notification" (ED-526)
     'learningFormSuggestions', // « Suggestions » (ED-450)
     'settingsThemeAuto', // "Auto"
     'settingsFormat', // "Format"

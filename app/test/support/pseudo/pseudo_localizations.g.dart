@@ -6867,6 +6867,59 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudo(super.gridDaySaid(day, today, count, planned));
 
   @override
+  String alertAsAlarm(String alert) => pseudo(super.alertAsAlarm(alert));
+
+  @override
+  String get alertKindNotification => pseudo(super.alertKindNotification);
+
+  @override
+  String get alertKindAlarm => pseudo(super.alertKindAlarm);
+
+  @override
+  String alertKindTooltip(String alert) =>
+      pseudo(super.alertKindTooltip(alert));
+
+  @override
+  String get taskAlarmExplainTitle => pseudo(super.taskAlarmExplainTitle);
+
+  @override
+  String get taskAlarmExplainRings => pseudo(super.taskAlarmExplainRings);
+
+  @override
+  String get taskAlarmExplainKeeps => pseudo(super.taskAlarmExplainKeeps);
+
+  @override
+  String get taskAlarmExplainStop => pseudo(super.taskAlarmExplainStop);
+
+  @override
+  String get taskAlarmExplainOff => pseudo(super.taskAlarmExplainOff);
+
+  @override
+  String get taskAlarmExplainConfirm => pseudo(super.taskAlarmExplainConfirm);
+
+  @override
+  String get taskAlarmExplainKeep => pseudo(super.taskAlarmExplainKeep);
+
+  @override
+  String get taskAlarmRingsHere => pseudo(super.taskAlarmRingsHere);
+
+  @override
+  String taskAlarmRingsOn(String device) =>
+      pseudo(super.taskAlarmRingsOn(device));
+
+  @override
+  String get taskAlarmRingsLoud => pseudo(super.taskAlarmRingsLoud);
+
+  @override
+  String get taskAlarmRingsPhone => pseudo(super.taskAlarmRingsPhone);
+
+  @override
+  String get taskAlarmsRow => pseudo(super.taskAlarmsRow);
+
+  @override
+  String get taskAlarmsRowDetail => pseudo(super.taskAlarmsRowDetail);
+
+  @override
   String get taskIconCategoryPlanning => pseudo(super.taskIconCategoryPlanning);
 
   @override

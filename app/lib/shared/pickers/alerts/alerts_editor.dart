@@ -4,6 +4,8 @@ import 'package:dottoday/domain/entities/alert.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/validation/field_rules.dart' show maxAlerts;
 import 'package:dottoday/shared/feedback/permission_notice.dart';
+import 'package:dottoday/shared/menus/context_menu.dart';
+import 'package:dottoday/shared/pickers/alerts/task_alarm.dart';
 import 'package:dottoday/shared/settings/settings_group.dart';
 import 'package:dottoday/shared/sheets/app_sheet.dart';
 import 'package:dottoday/shared/sheets/sheet_nav_bar.dart';
@@ -90,6 +92,21 @@ class _AlertsState extends State<_Alerts> {
       ..sort((x, y) => _order(x).compareTo(_order(y))),
   );
 
+  /// Whether [a] is already on the list, whatever its kind of reminder.
+  bool _has(Alert a) =>
+      _alerts.any((x) => x.kind == a.kind && x.offsetMin == a.offsetMin);
+
+  /// Notification or Alarm (ED-526): the first alarm asks first.
+  Future<void> _setAlarm(Alert a, bool alarm) async {
+    if (alarm == a.alarm) return;
+    if (alarm && !await confirmTaskAlarm(context)) return;
+    if (!mounted) return;
+    setState(() {
+      final i = _alerts.indexOf(a);
+      if (i >= 0) _alerts[i] = a.copyWith(alarm: alarm);
+    });
+  }
+
   void _windDownTo(bool on, ValueChanged<bool> set) {
     setState(() => _windDown = on);
     set(on);
@@ -122,14 +139,28 @@ class _AlertsState extends State<_Alerts> {
                 ListTile(
                   minTileHeight: DotTouch.android,
                   title: Text(alertLabel(l10n, a), style: t.styles.body),
-                  trailing: IconButton(
-                    tooltip: l10n.alertsRemove(alertLabel(l10n, a)),
-                    onPressed: () => setState(() => _alerts.remove(a)),
-                    icon: DotIcon(DotGlyphs.close, color: t.colors.secondary),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _KindButton(
+                        alert: a,
+                        onChanged: (alarm) => _setAlarm(a, alarm).ignore(),
+                      ),
+                      IconButton(
+                        tooltip: l10n.alertsRemove(alertLabel(l10n, a)),
+                        onPressed: () => setState(() => _alerts.remove(a)),
+                        icon: DotIcon(
+                          DotGlyphs.close,
+                          color: t.colors.secondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
           ),
+        // Where the alarms ring (ED-526), once one is set.
+        if (_alerts.any((a) => a.alarm)) const _RingLine(),
         Text(l10n.alertsAdd.toUpperCase(), style: t.styles.caption),
         Wrap(
           spacing: DotSpace.xs,
@@ -137,7 +168,7 @@ class _AlertsState extends State<_Alerts> {
           children: [
             // Only those not added yet (E-R2-27); all off at the limit.
             for (final a in alertChoices)
-              if (!_alerts.contains(a))
+              if (!_has(a))
                 ActionChip(
                   label: Text(alertLabel(l10n, a)),
                   shape: dotChipShape(context),
@@ -199,6 +230,98 @@ class _Card extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "Notification ⌄" or a filled "Alarm ⌄" (ED-526): each platform's own
+/// menu ([DotMenuButton]) with the two, the current one ticked.
+class _KindButton extends StatelessWidget {
+  const _KindButton({required this.alert, required this.onChanged});
+
+  final Alert alert;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DotTheme.of(context);
+    final c = t.colors;
+    final l10n = context.l10n;
+    final alarm = alert.alarm;
+    final ink = alarm ? c.onAccent : c.accentText;
+    return DotMenuButton<bool>(
+      tooltip: l10n.alertKindTooltip(alertLabel(l10n, alert)),
+      entries: () => [
+        ContextMenuEntry(
+          value: false,
+          label: l10n.alertKindNotification,
+          symbol: 'bell', // l10n-ignore: SF Symbol name
+          glyph: DotGlyphs.bell,
+          checked: !alarm,
+        ),
+        ContextMenuEntry(
+          value: true,
+          label: l10n.alertKindAlarm,
+          symbol: 'alarm', // l10n-ignore: SF Symbol name
+          glyph: DotGlyphs.bell,
+          checked: alarm,
+        ),
+      ],
+      onSelected: onChanged,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: DotTouch.min),
+        child: Center(
+          widthFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: alarm ? c.accent : null,
+              borderRadius: BorderRadius.circular(DotRadii.pill),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DotSpace.s,
+                vertical: DotSpace.xxs,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: DotSpace.xxs,
+                children: [
+                  Text(
+                    alarm ? l10n.alertKindAlarm : l10n.alertKindNotification,
+                    style: t.styles.rowMeta.copyWith(color: ink),
+                  ),
+                  DotIcon(
+                    DotGlyphs.chevronDown,
+                    color: ink,
+                    size: DotSize.rowIcon,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Alarms ring on your iPhone. Here it's a notification." under the
+/// alerts (ED-526); nothing until it is known.
+class _RingLine extends StatelessWidget {
+  const _RingLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DotTheme.of(context);
+    return FutureBuilder<AlarmRingLine?>(
+      future: alarmRingLine(context),
+      builder: (context, snap) => switch (snap.data) {
+        final line? => Text(
+          alarmRingText(context.l10n, line),
+          style: t.styles.rowMeta.copyWith(color: t.colors.secondary),
+        ),
+        null => const SizedBox.shrink(),
+      },
     );
   }
 }

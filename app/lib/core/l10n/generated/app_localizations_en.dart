@@ -8573,6 +8573,70 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String alertAsAlarm(String alert) {
+    return '$alert (alarm)';
+  }
+
+  @override
+  String get alertKindNotification => 'Notification';
+
+  @override
+  String get alertKindAlarm => 'Alarm';
+
+  @override
+  String alertKindTooltip(String alert) {
+    return 'How $alert reminds you';
+  }
+
+  @override
+  String get taskAlarmExplainTitle => 'Make this an alarm?';
+
+  @override
+  String get taskAlarmExplainRings =>
+      'This alert will ring like an alarm, even on silent and in Focus.';
+
+  @override
+  String get taskAlarmExplainKeeps =>
+      'It keeps ringing until you stop it or snooze it.';
+
+  @override
+  String get taskAlarmExplainStop =>
+      'When you stop it, Dottoday opens on the task: start it, snooze it or leave it for today.';
+
+  @override
+  String get taskAlarmExplainOff =>
+      'Change it back on this alert, or turn task alarms off in Settings › Reminders.';
+
+  @override
+  String get taskAlarmExplainConfirm => 'Make it an alarm';
+
+  @override
+  String get taskAlarmExplainKeep => 'Keep it a notification';
+
+  @override
+  String get taskAlarmRingsHere => 'Alarms ring on this device.';
+
+  @override
+  String taskAlarmRingsOn(String device) {
+    return 'Alarms ring on your $device. Here it\'s a notification.';
+  }
+
+  @override
+  String get taskAlarmRingsLoud =>
+      'On this iPhone it\'s a loud alert instead: on silent it vibrates.';
+
+  @override
+  String get taskAlarmRingsPhone =>
+      'Alarms ring on your phone. Here it\'s a notification.';
+
+  @override
+  String get taskAlarmsRow => 'Task alarms';
+
+  @override
+  String get taskAlarmsRowDetail =>
+      'Alerts set to Alarm ring like an alarm. Off: they arrive as notifications.';
+
+  @override
   String get taskIconCategoryPlanning => 'Planning & rhythm';
 
   @override

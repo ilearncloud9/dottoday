@@ -62,6 +62,24 @@ void main() {
     ]);
   });
 
+  // ED-526: each alert's Notification / Alarm menu. A bare app has no
+  // providers, so the explainer is skipped here (task_alarm_test covers it).
+  testWidgets('an alert can be switched to Alarm and back', (tester) async {
+    final result = await _open(tester, const [_ten]);
+    expect(find.text('Notification'), findsOneWidget);
+    await tester.tap(find.byTooltip('How 10 min before reminds you'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alarm').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Alarm'), findsOneWidget);
+    // The chip for the same time stays out: one alert per time.
+    expect(find.widgetWithText(ActionChip, '10 min before'), findsNothing);
+    await tester.tap(find.text('Done'));
+    expect(await result, const [
+      Alert(kind: AlertKind.before, offsetMin: 10, alarm: true),
+    ]);
+  });
+
   testWidgets('five at most: the choices turn off', (tester) async {
     await _open(tester, [
       for (final m in [60, 30, 15, 10, 5])

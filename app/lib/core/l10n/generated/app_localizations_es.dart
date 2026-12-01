@@ -8614,6 +8614,70 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String alertAsAlarm(String alert) {
+    return '$alert (alarma)';
+  }
+
+  @override
+  String get alertKindNotification => 'Notificación';
+
+  @override
+  String get alertKindAlarm => 'Alarma';
+
+  @override
+  String alertKindTooltip(String alert) {
+    return 'Cómo te avisa $alert';
+  }
+
+  @override
+  String get taskAlarmExplainTitle => '¿Convertirlo en alarma?';
+
+  @override
+  String get taskAlarmExplainRings =>
+      'Este aviso sonará como una alarma, incluso en silencio y en Concentración.';
+
+  @override
+  String get taskAlarmExplainKeeps =>
+      'Sigue sonando hasta que la detengas o la pospongas.';
+
+  @override
+  String get taskAlarmExplainStop =>
+      'Al detenerla, Dottoday abre la tarea: empezarla, posponerla o dejarla por hoy.';
+
+  @override
+  String get taskAlarmExplainOff =>
+      'Cámbialo en este aviso o desactiva las alarmas de tareas en Ajustes › Recordatorios.';
+
+  @override
+  String get taskAlarmExplainConfirm => 'Convertir en alarma';
+
+  @override
+  String get taskAlarmExplainKeep => 'Dejarlo como notificación';
+
+  @override
+  String get taskAlarmRingsHere => 'Las alarmas suenan en este dispositivo.';
+
+  @override
+  String taskAlarmRingsOn(String device) {
+    return 'Las alarmas suenan en tu $device. Aquí es una notificación.';
+  }
+
+  @override
+  String get taskAlarmRingsLoud =>
+      'En este iPhone es un aviso fuerte: en silencio, vibra.';
+
+  @override
+  String get taskAlarmRingsPhone =>
+      'Las alarmas suenan en tu teléfono. Aquí es una notificación.';
+
+  @override
+  String get taskAlarmsRow => 'Alarmas de tareas';
+
+  @override
+  String get taskAlarmsRowDetail =>
+      'Los avisos en Alarma suenan como una alarma. Desactivado: llegan como notificaciones.';
+
+  @override
   String get taskIconCategoryPlanning => 'Planificación y ritmo';
 
   @override

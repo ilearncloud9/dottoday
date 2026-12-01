@@ -12,6 +12,7 @@ import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/features/settings/pages/page_frame.dart';
 import 'package:dottoday/features/settings/widgets/alarm_device_row.dart';
 import 'package:dottoday/features/settings/widgets/settings_change.dart';
+import 'package:dottoday/shared/settings/device_label.dart';
 import 'package:dottoday/shared/settings/settings_choice_mark.dart';
 import 'package:dottoday/shared/settings/settings_form.dart';
 import 'package:dottoday/shared/settings/settings_group.dart';

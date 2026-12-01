@@ -13014,6 +13014,108 @@ abstract class AppLocalizations {
   /// **'{day}{today, select, yes{, today} other{}}, {count, plural, =1{1 task} other{{count} tasks}}, {planned} planned'**
   String gridDaySaid(String day, String today, int count, String planned);
 
+  /// An alert set to ring as an alarm, in a summary: 'at start (alarm)' (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'{alert} (alarm)'**
+  String alertAsAlarm(String alert);
+
+  /// The alert menu choice: a normal notification (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get alertKindNotification;
+
+  /// The alert menu choice: ring as an alarm (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alertKindAlarm;
+
+  /// The alert menu button's name: 'How at start reminds you' (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'How {alert} reminds you'**
+  String alertKindTooltip(String alert);
+
+  /// The first-time task alarm explainer title (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Make this an alarm?'**
+  String get taskAlarmExplainTitle;
+
+  /// Task alarm explainer, line 1 (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'This alert will ring like an alarm, even on silent and in Focus.'**
+  String get taskAlarmExplainRings;
+
+  /// Task alarm explainer, line 2 (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'It keeps ringing until you stop it or snooze it.'**
+  String get taskAlarmExplainKeeps;
+
+  /// Task alarm explainer, line 3 (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'When you stop it, Dottoday opens on the task: start it, snooze it or leave it for today.'**
+  String get taskAlarmExplainStop;
+
+  /// Task alarm explainer, line 4 (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Change it back on this alert, or turn task alarms off in Settings › Reminders.'**
+  String get taskAlarmExplainOff;
+
+  /// Task alarm explainer: the main button (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Make it an alarm'**
+  String get taskAlarmExplainConfirm;
+
+  /// Task alarm explainer: the text button that cancels (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it a notification'**
+  String get taskAlarmExplainKeep;
+
+  /// Task alarm explainer: this device's line when it rings (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms ring on this device.'**
+  String get taskAlarmRingsHere;
+
+  /// Task alarm explainer and the Alerts sheet: another device rings. {device} is 'iPhone', 'iPad', 'Android phone' (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms ring on your {device}. Here it\'s a notification.'**
+  String taskAlarmRingsOn(String device);
+
+  /// Task alarm explainer on iOS 16–25 (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'On this iPhone it\'s a loud alert instead: on silent it vibrates.'**
+  String get taskAlarmRingsLoud;
+
+  /// Task alarm explainer on a Mac or the web with no ringing device chosen (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms ring on your phone. Here it\'s a notification.'**
+  String get taskAlarmRingsPhone;
+
+  /// Settings › Reminders: the task alarms switch (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Task alarms'**
+  String get taskAlarmsRow;
+
+  /// Under the Task alarms switch (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts set to Alarm ring like an alarm. Off: they arrive as notifications.'**
+  String get taskAlarmsRowDetail;
+
   /// Section title in the task icon picker.
   ///
   /// In en, this message translates to:

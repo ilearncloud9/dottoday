@@ -77,6 +77,7 @@ _Settings _$SettingsFromJson(Map<String, dynamic> json) => _Settings(
       allWeekdays,
   alarmDeviceId: json['alarmDeviceId'] as String?,
   taskAlarms: json['taskAlarms'] as bool? ?? true,
+  taskAlarmsExplained: json['taskAlarmsExplained'] as bool? ?? false,
   wakeUpSoundId: json['wakeUpSoundId'] as String?,
   wakeUpVarySound: json['wakeUpVarySound'] as bool? ?? false,
   wakeUpRotationIds:
@@ -183,6 +184,7 @@ Map<String, dynamic> _$SettingsToJson(_Settings instance) => <String, dynamic>{
       .toList(),
   'alarmDeviceId': instance.alarmDeviceId,
   'taskAlarms': instance.taskAlarms,
+  'taskAlarmsExplained': instance.taskAlarmsExplained,
   'wakeUpSoundId': instance.wakeUpSoundId,
   'wakeUpVarySound': instance.wakeUpVarySound,
   'wakeUpRotationIds': instance.wakeUpRotationIds,

@@ -8,7 +8,11 @@ import 'package:intl/intl.dart';
 /// "10 min before · at start" (A-ios-task-sheet), or "None".
 String alertsText(AppLocalizations l10n, List<Alert> alerts) {
   if (alerts.isEmpty) return l10n.sheetNoAlerts;
-  return [for (final a in alerts) alertLabel(l10n, a)].reduce(l10n.alertJoin);
+  return [
+    for (final a in alerts)
+      // "at start (alarm)" for one set to ring (ED-526).
+      a.alarm ? l10n.alertAsAlarm(alertLabel(l10n, a)) : alertLabel(l10n, a),
+  ].reduce(l10n.alertJoin);
 }
 
 /// "Weekdays", "Weekly on Mon, Wed", or "Never" without a rule.

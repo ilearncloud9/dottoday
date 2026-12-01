@@ -8624,6 +8624,70 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String alertAsAlarm(String alert) {
+    return '$alert (Alarm)';
+  }
+
+  @override
+  String get alertKindNotification => 'Mitteilung';
+
+  @override
+  String get alertKindAlarm => 'Alarm';
+
+  @override
+  String alertKindTooltip(String alert) {
+    return 'Wie $alert dich erinnert';
+  }
+
+  @override
+  String get taskAlarmExplainTitle => 'Als Alarm einstellen?';
+
+  @override
+  String get taskAlarmExplainRings =>
+      'Diese Erinnerung klingelt wie ein Wecker, auch im Stummmodus und im Fokus.';
+
+  @override
+  String get taskAlarmExplainKeeps =>
+      'Er klingelt weiter, bis du ihn stoppst oder schlummern lässt.';
+
+  @override
+  String get taskAlarmExplainStop =>
+      'Wenn du ihn stoppst, öffnet Dottoday die Aufgabe: starten, schlummern oder für heute lassen.';
+
+  @override
+  String get taskAlarmExplainOff =>
+      'Stell es bei dieser Erinnerung zurück oder schalte Aufgaben-Alarme unter Einstellungen › Erinnerungen aus.';
+
+  @override
+  String get taskAlarmExplainConfirm => 'Zum Alarm machen';
+
+  @override
+  String get taskAlarmExplainKeep => 'Als Mitteilung lassen';
+
+  @override
+  String get taskAlarmRingsHere => 'Alarme klingeln auf diesem Gerät.';
+
+  @override
+  String taskAlarmRingsOn(String device) {
+    return 'Alarme klingeln auf deinem $device. Hier ist es eine Mitteilung.';
+  }
+
+  @override
+  String get taskAlarmRingsLoud =>
+      'Auf diesem iPhone ist es stattdessen ein lauter Hinweis: im Stummmodus vibriert es.';
+
+  @override
+  String get taskAlarmRingsPhone =>
+      'Alarme klingeln auf deinem Telefon. Hier ist es eine Mitteilung.';
+
+  @override
+  String get taskAlarmsRow => 'Aufgaben-Alarme';
+
+  @override
+  String get taskAlarmsRowDetail =>
+      'Auf Alarm gestellte Erinnerungen klingeln wie ein Wecker. Aus: sie kommen als Mitteilungen.';
+
+  @override
   String get taskIconCategoryPlanning => 'Planung & Rhythmus';
 
   @override

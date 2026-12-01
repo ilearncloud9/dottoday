@@ -111,6 +111,17 @@ class RemindersGroup extends ConsumerWidget {
             context.push(AppRoutes.settingsPage(SettingsPage.sounds)),
           ),
         ),
+        // Off: every alert set to Alarm arrives as a notification, the
+        // choices kept (ED-526).
+        SettingsRow(
+          glyph: DotGlyphs.bell,
+          tint: t.tasks[TaskColor.amber].ink,
+          title: l10n.taskAlarmsRow,
+          subtitle: l10n.taskAlarmsRowDetail,
+          toggle: settings.taskAlarms,
+          onToggle: (on) =>
+              changeSettings(context, (s) => s.copyWith(taskAlarms: on)),
+        ),
         QuietHoursRow(settings: settings),
         SettingsRow(
           glyph: DotGlyphs.horizon,
@@ -225,7 +236,10 @@ String alertSetText(AppLocalizations l10n, List<Alert> alerts) =>
 
 /// One alert as a Settings value: "When it starts", "10 min before",
 /// "At end" (the editor's chip labels are mid-sentence lower case).
-String _alertText(AppLocalizations l10n, Alert a) => switch (a.kind) {
+String _alertText(AppLocalizations l10n, Alert a) =>
+    a.alarm ? l10n.alertAsAlarm(_kindText(l10n, a)) : _kindText(l10n, a);
+
+String _kindText(AppLocalizations l10n, Alert a) => switch (a.kind) {
   AlertKind.before => l10n.settingsAlertBefore(a.offsetMin),
   AlertKind.atStart => l10n.settingsAlertAtStart,
   AlertKind.atEnd || AlertKind.overdue => _capitalized(alertLabel(l10n, a)),
