@@ -116,7 +116,7 @@ void main() {
       expect(alerts.single.alarm, isTrue);
     });
 
-    test("a snoozed task with an Alarm alert rings its snooze as one "
+    test('a snoozed task with an Alarm alert rings its snooze as one '
         "(the card's Snooze 5 min)", () {
       final snoozed = _late(const [
         Alert(kind: AlertKind.atStart, alarm: true),
