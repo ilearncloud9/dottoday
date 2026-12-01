@@ -140,6 +140,9 @@ enum FeatureId {
   ),
   laterCards(
     'Later, when it helps: Want it simpler?, Make it a habit, Close the day, Sign in to sync again',
+  ),
+  taskAlarms(
+    'Task alarms: Alarm on an alert, the first-time explainer, Settings › Reminders › Task alarms',
   );
 
   const FeatureId(this.docRow);

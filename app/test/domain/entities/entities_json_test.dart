@@ -91,6 +91,8 @@ void main() {
         'kind': 'before',
         'offsetMin': 10,
         'sound': null,
+        // ED-526: a notification unless set to Alarm.
+        'alarm': false,
       });
       expect(const Settings().toJson()['snapMinutes'], 5);
     });

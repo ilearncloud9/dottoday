@@ -178,5 +178,6 @@ final class LayoutPolicy {
     FeatureId.firstToday: FeatureVisibility.hidden,
     // M20.11 part 6 (ED-491): Less already is simpler; its one hint a day.
     FeatureId.laterCards: FeatureVisibility.hidden,
+    FeatureId.taskAlarms: FeatureVisibility.shown,
   };
 }

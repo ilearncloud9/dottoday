@@ -6392,6 +6392,13 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Rules:** quiet hours never silence an alarm the user set; free (R-03); Minimal: shown. Not in this design: a daily cap, re-ringing until started (roadmap A0's escalation).
 - **To check before building:** Google Play's full-screen-intent policy for task alarms (Wake Up already declares it).
 
+### ED-527 · M21.4 part 1: task alarms' model and rules
+- **Date:** 2026-12-01. **Owner:** "Start part 1" (ED-526).
+- **Built (no screen yet):** `Alert.alarm` (the alerts JSON gains `"alarm"`, false unless set; a missing key reads as a notification; no schema change or migration), `Settings.taskAlarms` (on by default), `FeatureId.taskAlarms` with its docs/14 §3 row (Shown), `ringsAsAlarm` in `alarm_policy.dart`, and `PlannedNotification.alarm`. The planner marks an alert set to Alarm as alarm and loud on the device that rings ("Alarm sounds on", ED-084), never silenced by quiet hours and time-sensitive on iOS (a "before" alert too); on any other device, or with task alarms off, it stays an ordinary notification and quiet hours apply. Until parts 3 and 4 arm it natively it fires as a loud notification; nothing can set it yet.
+- **Rule chosen (the design left it open):** quiet hours still apply on the devices that don't ring, so a phone's alarm doesn't sound a late notification on the iPad too.
+- **Fixtures:** the backup snapshot (`pre_b5_replace_state.txt`) and the wire-format test gain the two keys, nothing else (checked by diff).
+- **Checks:** new `task_alarm_plan_test` (7); analyze and format clean; 9,029 tests pass, 31 skipped (the 5 Supabase tests need Docker); no test image moved.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

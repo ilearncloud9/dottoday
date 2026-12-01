@@ -10,12 +10,14 @@ _Alert _$AlertFromJson(Map<String, dynamic> json) => _Alert(
   kind: $enumDecode(_$AlertKindEnumMap, json['kind']),
   offsetMin: (json['offsetMin'] as num?)?.toInt() ?? 0,
   sound: json['sound'] as String?,
+  alarm: json['alarm'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$AlertToJson(_Alert instance) => <String, dynamic>{
   'kind': _$AlertKindEnumMap[instance.kind]!,
   'offsetMin': instance.offsetMin,
   'sound': instance.sound,
+  'alarm': instance.alarm,
 };
 
 const _$AlertKindEnumMap = {

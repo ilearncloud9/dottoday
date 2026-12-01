@@ -45,6 +45,7 @@ final class PlannedNotification {
     this.sound,
     this.silent = false,
     this.loud = false,
+    this.alarm = false,
     this.purpose = NotificationPurpose.task,
     this.blocks,
   });
@@ -89,6 +90,11 @@ final class PlannedNotification {
   /// Rings like an alarm: the day's first dot-start or a routine start
   /// (11 A0, `loudStartIds`). Never silent, even in quiet hours.
   final bool loud;
+
+  /// Set to Alarm by the user and ringing on this device (ED-526): the
+  /// platform arms it as an alarm where it can (AlarmKit, Android's alarm
+  /// screen); until then, and on iOS 16–25, it is [loud]. Never silent.
+  final bool alarm;
   final NotificationPurpose purpose;
 
   /// For a day-start summary, how many blocks the day has (a count, not
@@ -99,6 +105,7 @@ final class PlannedNotification {
   bool get timeSensitive =>
       purpose == NotificationPurpose.testAlarm ||
       purpose == NotificationPurpose.wakeUp ||
+      (purpose == NotificationPurpose.task && alarm) ||
       (purpose == NotificationPurpose.task &&
           kind == AlertKind.atStart &&
           !silent);
@@ -114,6 +121,7 @@ final class PlannedNotification {
       other.sound == sound &&
       other.silent == silent &&
       other.loud == loud &&
+      other.alarm == alarm &&
       other.purpose == purpose &&
       other.blocks == blocks;
 
@@ -127,6 +135,7 @@ final class PlannedNotification {
     sound,
     silent,
     loud,
+    alarm,
     purpose,
     blocks,
   );
@@ -135,7 +144,7 @@ final class PlannedNotification {
   String toString() =>
       'PlannedNotification($id, $occurrenceId#$alertIndex, '
       '$fireAtUtc, ${kind.name}${silent ? ', silent' : ''}'
-      '${loud ? ', loud' : ''})';
+      '${loud ? ', loud' : ''}${alarm ? ', alarm' : ''})';
 }
 
 /// What the scheduler must change to turn the OS pending set into the

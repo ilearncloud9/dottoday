@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file (Keep a Chan
 
 ## [Unreleased]
 
+### Added
+- Groundwork for task alarms: an alert can be marked to ring as an alarm on the device that rings. Nothing can set it yet.
+
 ### Changed
 - The keyboard now closes when you tap anywhere outside the text field or scroll the page, on every screen.
 - On iPhone, the tab bar no longer shows over sheets such as Create task.

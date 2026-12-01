@@ -16,7 +16,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Alert {
 
- AlertKind get kind; int get offsetMin; String? get sound;
+ AlertKind get kind; int get offsetMin; String? get sound;/// Rings as an alarm instead of a notification (ED-526): on the device
+/// that rings ("Alarm sounds on", ED-084) while `Settings.taskAlarms`
+/// is on; a notification everywhere else. A field in the alerts JSON,
+/// so no schema change; a missing key reads as a notification.
+ bool get alarm;
 /// Create a copy of Alert
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +34,20 @@ $AlertCopyWith<Alert> get copyWith => _$AlertCopyWithImpl<Alert>(this as Alert, 
 @override
 bool operator ==(Object other) {
   final _this = this as Alert;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Alert&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.offsetMin, _this.offsetMin) || other.offsetMin == _this.offsetMin)&&(identical(other.sound, _this.sound) || other.sound == _this.sound));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Alert&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.offsetMin, _this.offsetMin) || other.offsetMin == _this.offsetMin)&&(identical(other.sound, _this.sound) || other.sound == _this.sound)&&(identical(other.alarm, _this.alarm) || other.alarm == _this.alarm));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Alert;
-  return Object.hash(runtimeType,_this.kind,_this.offsetMin,_this.sound);
+  return Object.hash(runtimeType,_this.kind,_this.offsetMin,_this.sound,_this.alarm);
 }
 
 @override
 String toString() {
   final _this = this as Alert;
-  return 'Alert(kind: ${_this.kind}, offsetMin: ${_this.offsetMin}, sound: ${_this.sound})';
+  return 'Alert(kind: ${_this.kind}, offsetMin: ${_this.offsetMin}, sound: ${_this.sound}, alarm: ${_this.alarm})';
 }
 
 
@@ -54,7 +58,7 @@ abstract mixin class $AlertCopyWith<$Res>  {
   factory $AlertCopyWith(Alert value, $Res Function(Alert) _then) = _$AlertCopyWithImpl;
 @useResult
 $Res call({
- AlertKind kind, int offsetMin, String? sound
+ AlertKind kind, int offsetMin, String? sound, bool alarm
 });
 
 
@@ -71,12 +75,13 @@ class _$AlertCopyWithImpl<$Res>
 
 /// Create a copy of Alert
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? offsetMin = null,Object? sound = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? offsetMin = null,Object? sound = freezed,Object? alarm = null,}) {
   return _then(Alert(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AlertKind,offsetMin: null == offsetMin ? _self.offsetMin : offsetMin // ignore: cast_nullable_to_non_nullable
 as int,sound: freezed == sound ? _self.sound : sound // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,alarm: null == alarm ? _self.alarm : alarm // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -161,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AlertKind kind,  int offsetMin,  String? sound)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AlertKind kind,  int offsetMin,  String? sound,  bool alarm)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Alert() when $default != null:
-return $default(_that.kind,_that.offsetMin,_that.sound);case _:
+return $default(_that.kind,_that.offsetMin,_that.sound,_that.alarm);case _:
   return orElse();
 
 }
@@ -182,10 +187,10 @@ return $default(_that.kind,_that.offsetMin,_that.sound);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AlertKind kind,  int offsetMin,  String? sound)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AlertKind kind,  int offsetMin,  String? sound,  bool alarm)  $default,) {final _that = this;
 switch (_that) {
 case _Alert():
-return $default(_that.kind,_that.offsetMin,_that.sound);case _:
+return $default(_that.kind,_that.offsetMin,_that.sound,_that.alarm);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +207,10 @@ return $default(_that.kind,_that.offsetMin,_that.sound);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AlertKind kind,  int offsetMin,  String? sound)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AlertKind kind,  int offsetMin,  String? sound,  bool alarm)?  $default,) {final _that = this;
 switch (_that) {
 case _Alert() when $default != null:
-return $default(_that.kind,_that.offsetMin,_that.sound);case _:
+return $default(_that.kind,_that.offsetMin,_that.sound,_that.alarm);case _:
   return null;
 
 }
@@ -217,12 +222,17 @@ return $default(_that.kind,_that.offsetMin,_that.sound);case _:
 @JsonSerializable()
 
 class _Alert implements Alert {
-  const _Alert({required this.kind, this.offsetMin = 0, this.sound});
+  const _Alert({required this.kind, this.offsetMin = 0, this.sound, this.alarm = false});
   factory _Alert.fromJson(Map<String, dynamic> json) => _$AlertFromJson(json);
 
 @override final  AlertKind kind;
 @override@JsonKey() final  int offsetMin;
 @override final  String? sound;
+/// Rings as an alarm instead of a notification (ED-526): on the device
+/// that rings ("Alarm sounds on", ED-084) while `Settings.taskAlarms`
+/// is on; a notification everywhere else. A field in the alerts JSON,
+/// so no schema change; a missing key reads as a notification.
+@override@JsonKey() final  bool alarm;
 
 /// Create a copy of Alert
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Alert&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.offsetMin, offsetMin) || other.offsetMin == offsetMin)&&(identical(other.sound, sound) || other.sound == sound));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Alert&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.offsetMin, offsetMin) || other.offsetMin == offsetMin)&&(identical(other.sound, sound) || other.sound == sound)&&(identical(other.alarm, alarm) || other.alarm == alarm));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,offsetMin,sound);
+    return Object.hash(runtimeType,kind,offsetMin,sound,alarm);
 }
 
 @override
 String toString() {
-    return 'Alert(kind: $kind, offsetMin: $offsetMin, sound: $sound)';
+    return 'Alert(kind: $kind, offsetMin: $offsetMin, sound: $sound, alarm: $alarm)';
 }
 
 
@@ -259,7 +269,7 @@ abstract mixin class _$AlertCopyWith<$Res> implements $AlertCopyWith<$Res> {
   factory _$AlertCopyWith(_Alert value, $Res Function(_Alert) _then) = __$AlertCopyWithImpl;
 @override @useResult
 $Res call({
- AlertKind kind, int offsetMin, String? sound
+ AlertKind kind, int offsetMin, String? sound, bool alarm
 });
 
 
@@ -276,12 +286,13 @@ class __$AlertCopyWithImpl<$Res>
 
 /// Create a copy of Alert
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? offsetMin = null,Object? sound = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? offsetMin = null,Object? sound = freezed,Object? alarm = null,}) {
   return _then(_Alert(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AlertKind,offsetMin: null == offsetMin ? _self.offsetMin : offsetMin // ignore: cast_nullable_to_non_nullable
 as int,sound: freezed == sound ? _self.sound : sound // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,alarm: null == alarm ? _self.alarm : alarm // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

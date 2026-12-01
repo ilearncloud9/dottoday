@@ -15,6 +15,12 @@ abstract class Alert with _$Alert {
     required AlertKind kind,
     @Default(0) int offsetMin,
     String? sound,
+
+    /// Rings as an alarm instead of a notification (ED-526): on the device
+    /// that rings ("Alarm sounds on", ED-084) while `Settings.taskAlarms`
+    /// is on; a notification everywhere else. A field in the alerts JSON,
+    /// so no schema change; a missing key reads as a notification.
+    @Default(false) bool alarm,
   }) = _Alert;
 
   factory Alert.fromJson(Map<String, Object?> json) => _$AlertFromJson(json);

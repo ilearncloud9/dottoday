@@ -127,6 +127,8 @@ final class NotificationSync {
       withSteps: await _withSteps(userId, blocks),
       ringsWakeUp: here,
       armedWakeUps: armed,
+      // Task alarms ring on the same one device as Wake Up (ED-526).
+      ringsTaskAlarms: here,
     );
     final diff = NotificationPlanner.diff(desired, await _gateway.pending());
     if (diff.cancel.isEmpty && diff.schedule.isEmpty) return;

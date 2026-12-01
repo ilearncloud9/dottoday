@@ -1,3 +1,4 @@
+import 'package:dottoday/domain/entities/alert.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/occurrence.dart';
 import 'package:dottoday/domain/time/wall_clock.dart';
@@ -55,3 +56,19 @@ bool _earlier(Occurrence a, Occurrence b) {
   final byStart = a.startUtc!.compareTo(b.startUtc!);
   return byStart != 0 ? byStart < 0 : a.id.compareTo(b.id) < 0;
 }
+
+/// Whether [alert] rings as an alarm on this install (ED-526): the user set
+/// it to Alarm, task alarms are on ([taskAlarmsOn], Settings › Reminders),
+/// and this is the device that rings ([ringsHere]: "Alarm sounds on",
+/// ED-084). Anywhere else it is an ordinary notification, so two devices
+/// never ring for one task.
+///
+/// ```dart
+/// ringsAsAlarm(const Alert(kind: AlertKind.atStart, alarm: true),
+///     taskAlarmsOn: true, ringsHere: false); // false: another device rings
+/// ```
+bool ringsAsAlarm(
+  Alert alert, {
+  required bool taskAlarmsOn,
+  required bool ringsHere,
+}) => alert.alarm && taskAlarmsOn && ringsHere;

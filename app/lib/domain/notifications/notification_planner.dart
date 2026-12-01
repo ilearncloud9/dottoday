@@ -68,6 +68,10 @@ final class NotificationPlanner {
   /// notification instead of a second alarm. A Wake Up whose instant is in
   /// [armedWakeUps] already rings through `AlarmGateway` (W1b), so it is
   /// left out here: it never rings twice.
+  ///
+  /// When [ringsTaskAlarms] (this is the device that rings, ED-084), an
+  /// alert the user set to Alarm is [PlannedNotification.alarm] and loud,
+  /// never silenced by quiet hours (ED-526); elsewhere it is a normal one.
   List<PlannedNotification> plan({
     required Iterable<Occurrence> occurrences,
     required String tzId,
@@ -82,6 +86,7 @@ final class NotificationPlanner {
     Set<String> withSteps = const {},
     bool ringsWakeUp = false,
     Set<DateTime> armedWakeUps = const {},
+    bool ringsTaskAlarms = false,
   }) {
     final now = _clock.nowUtc();
     final end = now.add(horizon);
@@ -109,11 +114,21 @@ final class NotificationPlanner {
     for (final o in live) {
       for (final (index, alert, fireAt) in _fireTimes(o, seriesAlerts)) {
         if (!fireAt.isAfter(now) || fireAt.isAfter(end)) continue;
-        final isLoud =
-            alert.kind == AlertKind.atStart &&
+        // The user's own alarm (ED-526): loud wherever it fires, and never
+        // silenced by quiet hours, like the first dot of the day.
+        final isAlarm =
             index != PlannedNotification.snoozeIndex &&
-            loud.contains(o.id) &&
-            !(firstDots.contains(o.id) && nearWakeUp(fireAt));
+            ringsAsAlarm(
+              alert,
+              taskAlarmsOn: daily?.taskAlarms ?? true,
+              ringsHere: ringsTaskAlarms,
+            );
+        final isLoud =
+            isAlarm ||
+            (alert.kind == AlertKind.atStart &&
+                index != PlannedNotification.snoozeIndex &&
+                loud.contains(o.id) &&
+                !(firstDots.contains(o.id) && nearWakeUp(fireAt)));
         planned.add(
           PlannedNotification(
             id: uniqueNotificationId(usedIds, o.id, index),
@@ -131,6 +146,7 @@ final class NotificationPlanner {
                   ),
             silent: !isLoud && inQuietHours(location, fireAt, quietHours),
             loud: isLoud,
+            alarm: isAlarm,
           ),
         );
       }

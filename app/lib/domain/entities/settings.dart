@@ -90,6 +90,9 @@ abstract class Settings with _$Settings {
     // phone then rings as before, and the first one to sync with the alarm
     // on claims it, so an upgrade silences nobody.
     String? alarmDeviceId,
+    // Settings › Reminders › Task alarms (ED-526): off, every alert set to
+    // Alarm arrives as a notification and the choices are kept.
+    @Default(true) bool taskAlarms,
     // Settings › Wake Up alarm (15 §9, M17.2): its sound (null = the Start
     // sound), a different start-tier cue each day, Android's volume ramp,
     // and snooze (length in minutes; limit 0 = no limit).

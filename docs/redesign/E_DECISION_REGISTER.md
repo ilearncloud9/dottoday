@@ -1441,3 +1441,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-01, ED-524:** the iPhone's tab bar fades under Flutter's sheets again (fix to ED-518).
 - **2026-12-01, ED-525:** iPad and iOS 18 checks of ED-514 to ED-524 pass; the empty day's buttons in the free time clear Day ▾ too.
 - **2026-12-01, ED-526:** task alarms (owner): any alert can be an Alarm, with a first-time explainer, AlarmKit / Android ringing with Start, Snooze, Not today, one master switch, one ringing device. Approved design; not built.
+- **2026-12-01, ED-527:** M21.4 part 1: `Alert.alarm`, `Settings.taskAlarms`, `FeatureId.taskAlarms`, `ringsAsAlarm`; the planner rings an Alarm alert loud on the device that rings only.
