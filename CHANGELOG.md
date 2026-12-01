@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
+- Moving a task on a phone works as it did before the redesign again: the task's dot stays on the line beside your finger, and the task lands where the dot is.
 - On phones, tasks ahead and tasks not done have a thin outline ring again; only the task running now has the thick ring that fills as time passes.
 - Pull-up sheets now float on glass, like Structured's: in from the screen's edges with rounded corners all round, and the page behind shows softly through. On iPhone it is iOS's own glass; on Android the sheet stays solid and the screen behind it blurs (Android 12 and later). With Reduce Transparency the sheets stay solid.
 - New colours: dark mode is now true black with dark grey cards, light mode a cool light grey with white cards, and text is pure black or white. The app colour presets are refreshed, each gets a brighter partner in dark mode (Plum turns red, Ink navy bright blue), and there is a new Black preset that shows white in dark mode. Edit palette lists these presets, and the selected day and other highlights now follow your app colour instead of teal.

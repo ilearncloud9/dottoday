@@ -6308,6 +6308,14 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Unchanged:** done dots (filled), sizes (52 / 50, ED-419), colours, skipped (dashed), and the 34 and smaller dots on tablets, Mac and web.
 - **Checks:** analyze and format clean; 9,012 tests pass, 31 skipped (the 5 Supabase tests need Docker); 389 test images updated: the phone thread on Today, Minimal and the Wake Up card, and the large ahead dots in the task sheet and Create task, which follow the same rule.
 
+### ED-515 · Phone drag: the lifted dot is the pointer again, as before the redesign
+- **Date:** 2026-12-01. **Owner:** "how doe the Move and touch work before now … it does not work well"; shown a finger-based fix, then "is this how it used to be? is this the best way … before the redesign it was perfect"; shown now / pre-redesign / finger side by side (https://claude.ai/artifact/UL1NL4cVyENdcLhPLqg8jx), then "Yes, push and install".
+- **Cause:** ED-434 pulled the lifted dot sideways under the finger and drew it a dot higher, off the thread, while the drop still read where the held row would be. With rows by length (ED-419, up to 288) a long task held low showed its dot far from the finger and from the preview, so tasks landed away from where people aimed.
+- **Rule (main's ADR-0015 drag, 30 Oct):** the lifted dot keeps its place beside the finger, as if the row were held, on the thread; the task lands where the dot is and the landing preview shows there; a drop in free time starts at that time's start. One change for tall rows: the dot rises at most one dot above the finger. `shared/dot/thread_drag.dart`. Departs from ED-434's lifted-dot placement (E-R2-25 §1).
+- **Not chosen:** reading the drop at the finger. A 4 h free gap is a 48-tall row, so a finger-read time moves about 5 minutes a pixel, and the dot floats away from the preview.
+- **Unchanged:** the 250 ms hold, the preview, Shift later tasks, Undo, Trash, Inbox, the week strip; tablets, Mac and web.
+- **Checks:** analyze and format clean; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); new `thread_drag_finger_test` (a long task held low keeps its dot within a dot of the finger and lands where the dot is); `today_drag_test` unchanged. Not run: a finger on the real phone (the owner's check).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

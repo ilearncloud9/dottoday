@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/shared/dot/pointer_draggable.dart';
 import 'package:dottoday/shared/dot/task_dot.dart';
@@ -112,12 +114,15 @@ class _DraggableTaskRowState extends State<DraggableTaskRow> {
     final id = widget.task.id;
     final dot = ThreadScale.of(context).dot;
     return HoldOrMouseDraggable<String>(
-      // The dot follows the finger across (E-R2-25 §1); down the day it
-      // keeps the row's own place, which the drop's time is read from.
-      anchor: (draggable, context, position) => Offset(
-        dot / 2,
-        childDragAnchorStrategy(draggable, context, position).dy,
-      ),
+      // As before the redesign (ADR-0015): the lifted dot is the pointer.
+      // It keeps its place beside the finger, as if the row were held,
+      // and the task lands where the dot is (ED-515). Rows by length
+      // (ED-419, up to 288) would lift it far above a finger that held a
+      // long task low, so it rises at most one dot above the finger.
+      anchor: (draggable, context, position) {
+        final held = childDragAnchorStrategy(draggable, context, position);
+        return Offset(held.dx, math.min(held.dy, dot));
+      },
       data: id,
       feedback: LiftedDot(
         color: widget.task.color,
@@ -181,13 +186,7 @@ class LiftedDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DotTheme.of(context);
-    // A dot above the finger, so the landing preview under it stays in
-    // view (E-R2-25 §1). Only the picture moves: the drop still reads
-    // the row's own place.
-    return Transform.translate(
-      offset: Offset(0, -(size + DotSpace.s)),
-      child: _row(t),
-    );
+    return _row(t);
   }
 
   Widget _row(DotTheme t) {

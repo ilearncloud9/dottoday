@@ -906,6 +906,7 @@ Rules for every task in M18 to M22:
   - [x] Part 2 done 2026-11-30 (ED-511): on the owner's iPhone 17 Pro over the cable: AlarmKit, Live Activity, notification exactness and landscape PASS; the first-Today tip fixed. Left: Silent, the bundled sound looping and VoiceOver (owner's hands), iOS 16/17 on a device, a foldable.
   - [x] Glass pull-up sheets done 2026-11-30 (ED-513, owner request): `showPullUpSheet` and `SheetGlass` (shared/sheets), iOS's glass through `SheetGlass.swift`, Android's blur behind on 12+; `pull_up_sheet_test`, goldens regenerated, `integration_test/sheet_glass_test.dart` on the owner's iPhone.
   - [x] Thread rings done 2026-12-01 (ED-514, owner request): ahead and not-done phone dots back to the 4 outline; only the running ring is 5.5 (`task_dot.dart` `_ring`).
+  - [x] Phone drag done 2026-12-01 (ED-515, owner request): the pre-redesign lifted dot, capped one dot above the finger (`thread_drag.dart`); `thread_drag_finger_test`.
 
 ## Milestone 22 — Release (owner gates throughout)
 
