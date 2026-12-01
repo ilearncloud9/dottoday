@@ -6379,7 +6379,7 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **iPad Air 11-inch (iPadOS 26.5), light:** PASS. iPadOS's top tabs Today · Inbox · Calendar · Search, the sidebar with Settings at its foot, the + at the top end in the accent (ED-516); no Search button in the top row (Search is a tab, ED-518); Settings as a tab with no ← (ED-522); the keyboard closes on a tap outside in onboarding and in Create task's side panel (ED-523); the tabs stay put under the panel, as iPad's rule (ED-524 is phone-only).
 - **iPhone 16 Pro (iOS 18.6), dark:** PASS for the capsule row: Today · Inbox · Calendar · Settings and the round + in the accent, Search · Sync · profile in the top row. FIX: on an empty day the buttons inside the free time (not only those below the thread, ED-520) reached Day ▾ on this shorter screen and it covered the end of "Drop a routine".
 - **Rule:** both placements of the empty day's buttons keep clear of Day ▾'s lane (`EmptyDayActions`), under 180 wide they stay as before.
-- **Checks:** the same iPhone after the fix: the buttons end before Day ▾. Analyze clean; 9,022 tests pass, 31 skipped (the 5 Supabase tests need Docker); 13 empty-day test images updated (iPhone and Android).
+- **Checks:** the same iPhone after the fix: the buttons end before Day ▾. Analyze clean; 9,022 tests pass, 31 skipped (the 5 Supabase tests need Docker); 13 empty-day test images updated (iPhone and Android). Android phone emulator, the same day: the keyboard closes on a tap outside and on a scroll, and the empty day's buttons start right of Day ▾ (PASS).
 
 ## Pending owner answers
 
