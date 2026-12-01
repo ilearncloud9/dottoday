@@ -216,6 +216,9 @@ abstract final class DotSize {
   static const double emptyAction = 46;
   static const double emptyActionWidth = 250;
 
+  /// The narrowest the empty day's buttons get beside Day ▾ (ED-520).
+  static const double emptyActionMin = 180;
+
   /// Android's floating toolbar (ED-125): 72 tall, 36 round, 16 from the
   /// start, the + 56 beside it 8 away, centred on it. Its bottom sits 24
   /// from the screen edge with gesture navigation and 16 above the system

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/router/app_routes.dart';
@@ -7,6 +8,7 @@ import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/inbox/inbox_providers.dart';
 import 'package:dottoday/domain/scheduling/inbox_plan.dart';
 import 'package:dottoday/features/timeline/widgets/copy_day_sheet.dart';
+import 'package:dottoday/features/timeline/widgets/day_foot_inset.dart';
 import 'package:dottoday/shared/duration/duration_chips.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,19 +108,44 @@ class EmptyDayActions extends ConsumerWidget {
         ],
       ),
     );
-    final aligned = Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: column,
-    );
-    if (!inset) return aligned;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        DotSize.liveDot + DotSpace.xl,
-        DotSpace.s,
-        DotSpace.l,
-        0,
-      ),
-      child: aligned,
+    if (!inset) {
+      return Align(alignment: AlignmentDirectional.centerStart, child: column);
+    }
+    const start = DotSize.liveDot + DotSpace.xl;
+    const end = DotSpace.l;
+    final lane = DayFootInset.laneOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Below the thread they reach the day's foot, where Day ▾ floats:
+        // the column narrows to keep clear of it (ED-520), its other edge
+        // where it was, unless that leaves the buttons too narrow (large
+        // text). Inside an empty day's free time they sit higher, in the
+        // thread's column, and need no lane.
+        var s = start;
+        var right = math.min(
+          start + DotSize.emptyActionWidth,
+          box.maxWidth - end,
+        );
+        if (lane.atEnd) {
+          right = math.min(right, box.maxWidth - lane.width);
+        } else {
+          s = math.max(start, lane.width);
+        }
+        if (right - s < DotSize.emptyActionMin) {
+          s = start;
+          right = math.min(
+            start + DotSize.emptyActionWidth,
+            box.maxWidth - end,
+          );
+        }
+        return Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(s, DotSpace.s, 0, 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox(width: math.max(0, right - s), child: column),
+          ),
+        );
+      },
     );
   }
 }

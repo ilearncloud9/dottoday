@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/layout/app_layout.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
@@ -46,6 +47,20 @@ double dayChipHeight(BuildContext context) {
       MediaQuery.textScalerOf(context).scale(style.fontSize ?? DotSpace.l) *
       (style.height ?? 1);
   return math.max(DotTouch.android, line + 2 * DotSpace.xs);
+}
+
+/// Day ▾'s width: its label and chevron in their padding (ED-520).
+double dayChipWidth(BuildContext context) {
+  final t = DotTheme.of(context);
+  final label = TextPainter(
+    text: TextSpan(text: context.l10n.workspaceDay, style: t.styles.button),
+    textScaler: MediaQuery.textScalerOf(context),
+    textDirection: Directionality.of(context),
+    maxLines: 1,
+  )..layout();
+  final width = label.width + DotSpace.xs + DotSize.rowIcon + 2 * DotSpace.l;
+  label.dispose();
+  return width;
 }
 
 /// What scrolls at the day's foot ends this far above the shell's insets,
@@ -97,7 +112,13 @@ class TodayCompact extends ConsumerWidget {
       children: [
         // What sits at the day's foot (the reality insight) clears Day ▾
         // (E-R2-23 §4).
-        DayFootInset(extra: dayChipClearance(context), child: day),
+        DayFootInset(
+          extra: dayChipClearance(context),
+          // The empty day's buttons keep clear of Day ▾ (ED-520).
+          lane: dayChipWidth(context) + DotSpace.s,
+          laneAtEnd: ios,
+          child: day,
+        ),
         PositionedDirectional(
           start: ios ? null : DotSpace.page,
           end: ios ? DotSpace.page : null,

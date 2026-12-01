@@ -6344,6 +6344,12 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **How:** `TodayTopActions` moved from the timeline feature to `shared/navigation/top_actions.dart` (features import shared, not each other); `InboxHeader` takes a `trailing`.
 - **Checks:** iPhone 17 Pro simulator (iOS 26.5), dark: the capsule level with Today's. Analyze and format clean; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); 32 test images updated (the phone Inbox). Not run: Android emulator, web.
 
+### ED-520 · The empty day's buttons keep clear of Day ▾
+- **Date:** 2026-12-01. **Owner:** "Yes, fix it" (Day ▾ covered the start of "Drop a routine" on the web at phone width; the same showed on the iPhone simulator, "Add a task" under Day ▾ at the end).
+- **Rule:** below the thread, the empty day's column (Add a task, Drop a routine, Pull from inbox, Copy a day…) narrows to keep clear of Day ▾'s lane: it starts after Day ▾ where Day ▾ floats at the start (Android, the web) and ends before it where Day ▾ floats at the end (iPhone); its other edge stays put, so "Copy a day…" stays clear of the web's + Add. If that leaves under 180 (large text), the column is as before. Inside an empty day's free time the buttons sit higher, in the thread's column, and are unchanged.
+- **How:** `DayFootInset` carries Day ▾'s lane (`dayChipWidth` + 8, its side); `EmptyDayActions` reads it.
+- **Checks:** the web at 390 (dark): Day ▾ and the buttons apart, "Copy a day…" 5 short of + Add. New `empty_day_lane_test` (start, end, too narrow). Analyze clean; 9,016 tests pass, 31 skipped (the 5 Supabase tests need Docker); no test image moved.
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.
