@@ -8698,6 +8698,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les rappels réglés sur Alarme sonnent comme une alarme. Désactivé : ils arrivent en notification.';
 
   @override
+  String get taskAlarmStop => 'Arrêter';
+
+  @override
+  String taskAlarmCardWhen(String time) {
+    return '$time · maintenant';
+  }
+
+  @override
+  String get taskAlarmStartNow => 'Commencer maintenant';
+
+  @override
+  String taskAlarmSnoozeFor(int minutes) {
+    return 'Répéter dans $minutes min';
+  }
+
+  @override
+  String get taskAlarmNotToday => 'Pas aujourd\'hui';
+
+  @override
   String get taskIconCategoryPlanning => 'Planification et rythme';
 
   @override

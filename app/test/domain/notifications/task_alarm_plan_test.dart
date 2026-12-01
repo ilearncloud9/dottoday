@@ -116,6 +116,25 @@ void main() {
       expect(alerts.single.alarm, isTrue);
     });
 
+    test("a snoozed task with an Alarm alert rings its snooze as one "
+        "(the card's Snooze 5 min)", () {
+      final snoozed = _late(const [
+        Alert(kind: AlertKind.atStart, alarm: true),
+      ]).copyWith(snoozedUntilUtc: DateTime.utc(2026, 10, 21, 23, 5));
+      final plan = NotificationPlanner(clock: FakeClock(_now)).plan(
+        occurrences: [_early(), snoozed],
+        tzId: 'UTC',
+        quietHours: _quiet,
+        daily: const Settings(),
+        ringsTaskAlarms: true,
+      );
+      final n = plan.singleWhere(
+        (n) => n.alertIndex == PlannedNotification.snoozeIndex,
+      );
+      expect(n.alarm, isTrue);
+      expect(n.silent, isFalse);
+    });
+
     test('an alert left as a notification is unchanged', () {
       final [n] = _plan(const [
         Alert(kind: AlertKind.atStart),

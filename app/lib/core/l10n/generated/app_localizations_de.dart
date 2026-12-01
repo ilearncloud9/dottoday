@@ -8688,6 +8688,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf Alarm gestellte Erinnerungen klingeln wie ein Wecker. Aus: sie kommen als Mitteilungen.';
 
   @override
+  String get taskAlarmStop => 'Stopp';
+
+  @override
+  String taskAlarmCardWhen(String time) {
+    return '$time · jetzt';
+  }
+
+  @override
+  String get taskAlarmStartNow => 'Jetzt starten';
+
+  @override
+  String taskAlarmSnoozeFor(int minutes) {
+    return '$minutes Min. schlummern';
+  }
+
+  @override
+  String get taskAlarmNotToday => 'Heute nicht';
+
+  @override
   String get taskIconCategoryPlanning => 'Planung & Rhythmus';
 
   @override

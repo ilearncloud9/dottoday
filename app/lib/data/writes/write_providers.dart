@@ -11,6 +11,7 @@ import 'package:dottoday/data/notifications/notification_sync.dart';
 import 'package:dottoday/data/notifications/os_notification_gateway.dart';
 import 'package:dottoday/data/notifications/pending_notification_gateways.dart';
 import 'package:dottoday/data/notifications/permission_providers.dart';
+import 'package:dottoday/data/notifications/task_alarm_arming.dart';
 import 'package:dottoday/data/notifications/test_alarm.dart';
 import 'package:dottoday/data/notifications/wake_up_arming.dart';
 import 'package:dottoday/data/repositories/repository_providers.dart';
@@ -102,6 +103,10 @@ NotificationSync notificationSync(Ref ref) => NotificationSync(
     sensors: ref.watch(missionSensorsProvider),
     explainCheck: (userId) =>
         checkPingDue(ref.read(revealHintRepositoryProvider), userId),
+  ),
+  taskAlarms: TaskAlarmArming(
+    ref.watch(alarmGatewayProvider),
+    ref.watch(appDatabaseProvider),
   ),
   days: ref.watch(wakeUpDayRepositoryProvider),
   devices: ref.watch(deviceReporterProvider),

@@ -6920,6 +6920,23 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get taskAlarmsRowDetail => pseudo(super.taskAlarmsRowDetail);
 
   @override
+  String get taskAlarmStop => pseudo(super.taskAlarmStop);
+
+  @override
+  String taskAlarmCardWhen(String time) =>
+      pseudo(super.taskAlarmCardWhen(time));
+
+  @override
+  String get taskAlarmStartNow => pseudo(super.taskAlarmStartNow);
+
+  @override
+  String taskAlarmSnoozeFor(int minutes) =>
+      pseudo(super.taskAlarmSnoozeFor(minutes));
+
+  @override
+  String get taskAlarmNotToday => pseudo(super.taskAlarmNotToday);
+
+  @override
   String get taskIconCategoryPlanning => pseudo(super.taskIconCategoryPlanning);
 
   @override

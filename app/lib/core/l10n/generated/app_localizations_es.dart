@@ -8678,6 +8678,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los avisos en Alarma suenan como una alarma. Desactivado: llegan como notificaciones.';
 
   @override
+  String get taskAlarmStop => 'Detener';
+
+  @override
+  String taskAlarmCardWhen(String time) {
+    return '$time · ahora';
+  }
+
+  @override
+  String get taskAlarmStartNow => 'Empezar ahora';
+
+  @override
+  String taskAlarmSnoozeFor(int minutes) {
+    return 'Posponer $minutes min';
+  }
+
+  @override
+  String get taskAlarmNotToday => 'Hoy no';
+
+  @override
   String get taskIconCategoryPlanning => 'Planificación y ritmo';
 
   @override

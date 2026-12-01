@@ -53,6 +53,7 @@ import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:dottoday/domain/notifications/battery_optimization.dart';
 import 'package:dottoday/domain/notifications/exact_alarms.dart';
 import 'package:dottoday/domain/notifications/notification_permission.dart';
+import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:dottoday/domain/notifications/wake_up_alarm.dart';
 import 'package:dottoday/domain/repositories/device_repository.dart';
 import 'package:dottoday/domain/repositories/occurrence_repository.dart';
@@ -879,6 +880,37 @@ final class FakeAlarmGateway implements AlarmGateway {
   Future<List<AlarmEvent>> drainEvents() async {
     final out = events;
     events = [];
+    return out;
+  }
+
+  /// The last set handed to [syncTaskAlarms]; every one counts as armed
+  /// while [arms].
+  List<TaskAlarm> taskAlarms = const [];
+
+  @override
+  Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms) async {
+    if (!reachable) return null;
+    taskAlarms = alarms;
+    return {
+      if (arms)
+        for (final a in alarms) a.notificationId,
+    };
+  }
+
+  @override
+  Future<bool> disarmTaskAlarms() async {
+    if (!reachable) return false;
+    taskAlarms = const [];
+    return true;
+  }
+
+  /// Handed out once by [drainTaskAlarmStops].
+  List<String> taskStops = [];
+
+  @override
+  Future<List<String>> drainTaskAlarmStops() async {
+    final out = taskStops;
+    taskStops = [];
     return out;
   }
 

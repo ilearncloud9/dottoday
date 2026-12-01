@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dottoday/core/clock/clock_provider.dart';
 import 'package:dottoday/core/failures/result.dart';
 import 'package:dottoday/core/logging/logger_provider.dart';
+import 'package:dottoday/core/router/app_routes.dart';
 import 'package:dottoday/core/router/router_provider.dart';
 import 'package:dottoday/data/backup/backup_providers.dart';
 import 'package:dottoday/data/calendar/calendar_providers.dart';
@@ -27,6 +28,7 @@ import 'package:dottoday/data/wake_up/wake_up_providers.dart';
 import 'package:dottoday/data/widgets/mac_menu_actions.dart';
 import 'package:dottoday/data/widgets/mac_status_item_sink.dart';
 import 'package:dottoday/domain/time/housekeeping_due.dart';
+import 'package:dottoday/features/timeline/alarm/task_alarm_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -74,11 +76,27 @@ Future<void> _drainAlarmEvents(WidgetRef ref) async {
     final mission = await ref.read(alarmEventsDrainProvider.notifier).run();
     // iOS's Stop opened a mission (docs/15 §8): show it.
     if (mission != null) ref.read(routerProvider).go(mission);
+    await _openTaskAlarmCard(ref);
   } on Object catch (e, st) {
     ref
         .read(loggerProvider)
         .error('wake_up.drain_failed', error: e, stackTrace: st);
   }
+}
+
+// A task alarm stopped on the alarm (ED-526): Today, with the card of the
+// last one stopped over it. At a cold start the navigator may not be up
+// yet, so the card waits for the first frame.
+Future<void> _openTaskAlarmCard(WidgetRef ref) async {
+  final stops = await ref.read(alarmGatewayProvider).drainTaskAlarmStops();
+  if (stops.isEmpty) return;
+  final router = ref.read(routerProvider)..go(AppRoutes.today);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final context =
+        router.routerDelegate.navigatorKey.currentState?.overlay?.context;
+    if (context == null) return;
+    unawaited(showTaskAlarmCard(context, stops.last));
+  });
 }
 
 // Wake Up switched on elsewhere (another device, before an update to iOS

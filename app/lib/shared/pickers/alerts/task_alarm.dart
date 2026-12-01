@@ -88,12 +88,16 @@ Future<bool> confirmTaskAlarm(BuildContext context) async {
   );
   if (yes != true) return false;
   await updateSettings(c, (s) => s.copyWith(taskAlarmsExplained: true));
+  // Then the OS's own question, once (iOS 26+'s alarm prompt; elsewhere
+  // nothing opens by itself).
+  await c.read(alarmGatewayProvider).requestAuthorization(promptOnly: true);
+  c.invalidate(alarmCapabilitiesNowProvider);
   return true;
 }
 
 /// The explainer's body (ED-526): what happens, in four lines as Wake
 /// Up's (ED-344), this device's line, then Make it an alarm and Keep it a
-/// notification. The OS asks for its permission after, when it arms.
+/// notification. The OS asks for its permission right after a yes.
 class TaskAlarmExplain extends StatelessWidget {
   const TaskAlarmExplain({this.line, super.key});
 

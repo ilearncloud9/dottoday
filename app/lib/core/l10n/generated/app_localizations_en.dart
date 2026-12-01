@@ -8637,6 +8637,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Alerts set to Alarm ring like an alarm. Off: they arrive as notifications.';
 
   @override
+  String get taskAlarmStop => 'Stop';
+
+  @override
+  String taskAlarmCardWhen(String time) {
+    return '$time · now';
+  }
+
+  @override
+  String get taskAlarmStartNow => 'Start now';
+
+  @override
+  String taskAlarmSnoozeFor(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get taskAlarmNotToday => 'Not today';
+
+  @override
   String get taskIconCategoryPlanning => 'Planning & rhythm';
 
   @override

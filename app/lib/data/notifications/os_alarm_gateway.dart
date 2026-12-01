@@ -4,6 +4,7 @@ import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:dottoday/domain/notifications/exact_alarms.dart';
 import 'package:dottoday/domain/notifications/notification_health.dart';
 import 'package:dottoday/domain/notifications/notification_permission.dart';
+import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:dottoday/domain/notifications/wake_up_alarm.dart';
 import 'package:dottoday/domain/wake_up/wake_up_day.dart';
 import 'package:flutter/services.dart';
@@ -112,6 +113,54 @@ final class OsAlarmGateway implements AlarmGateway {
       return;
     }
   }
+
+  @override
+  Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms) async {
+    // Android rings task alarms in part 4; until then, notifications.
+    if (platform != HealthPlatform.iphone) return const {};
+    try {
+      final armed = await _channel.invokeListMethod<int>('syncTasks', {
+        'alarms': [for (final a in alarms) _taskToChannel(a)],
+      });
+      return {...?armed};
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> disarmTaskAlarms() async {
+    if (platform != HealthPlatform.iphone) return true;
+    try {
+      await _channel.invokeMethod<void>('disarmTasks');
+      return true;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<List<String>> drainTaskAlarmStops() async {
+    if (platform != HealthPlatform.iphone) return const [];
+    try {
+      return await _channel.invokeListMethod<String>('drainTaskStops') ??
+          const [];
+    } on MissingPluginException {
+      return const [];
+    }
+  }
+
+  Map<String, Object> _taskToChannel(TaskAlarm a) => {
+    'id': a.id,
+    'notificationId': a.notificationId,
+    'occurrenceId': a.occurrenceId,
+    'fireAtMs': a.fireAtUtc.millisecondsSinceEpoch,
+    'sound': appleSoundFile(a.sound),
+    'title': a.title,
+    'stop': a.stopLabel,
+    'snooze': a.snoozeLabel,
+    'snoozeMin': a.snoozeMinutes,
+  };
 
   AlarmEvent? _event(Map<Object?, Object?> e) {
     final kind = AlarmEventKind.values.asNameMap()[e['kind']];

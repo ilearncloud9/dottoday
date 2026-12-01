@@ -72,6 +72,18 @@ enum AlarmBridge {
           await WakeUpAlarms.perform(args?["action"] as? String ?? "", dayId: id)
           result(nil)
         }
+      // Task alarms (ED-526, M21.4 part 3): their own ids and store.
+      case "syncTasks":
+        let args = call.arguments as? [String: Any]
+        let specs = (args?["alarms"] as? [[String: Any]] ?? []).compactMap(TaskAlarmSpec.init)
+        guard #available(iOS 26.0, *) else { return result([Int]()) }
+        Task { result(await TaskAlarms.sync(specs)) }
+      case "drainTaskStops":
+        guard #available(iOS 26.0, *) else { return result([String]()) }
+        result(TaskAlarms.drainStops())
+      case "disarmTasks":
+        if #available(iOS 26.0, *) { TaskAlarms.disarmAll() }
+        result(nil)
       case "disarmAll":
         if #available(iOS 26.0, *) { WakeUpAlarms.disarmAll() }
         result(nil)

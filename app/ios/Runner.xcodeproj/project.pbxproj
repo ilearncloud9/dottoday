@@ -12,6 +12,7 @@
 		D61030AD2FF6A40A8F86CCD1 /* Manrope-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DA66FD842AC6FE41DCED982F /* Manrope-Variable.ttf */; };
 		0198158024A57009A75B0BEB /* start_lovingly.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0902871A5CE25538DAD36A02 /* start_lovingly.caf */; };
 		02678329CCD2A03207DA79D5 /* AlarmBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 923A60B7EFB7BFEBF94DBB37 /* AlarmBridge.swift */; };
+		7A5C1E2F9D3B4A6E8C0F1B2D /* TaskAlarmKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B6D2F3A0E4C5B7F9D1A2C3E /* TaskAlarmKit.swift */; };
 		0277774B9AAC96638F8B085E /* DotIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF20C1EBD7428AB1D846DDA /* DotIntents.swift */; };
 		048B3BB197C543D7DF8C4DD3 /* DottodayShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DD96AFEBEC6DC487B38BA47A /* DottodayShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		08A3E384D6D24DF1A6DE98E3 /* clear_lift.caf in Resources */ = {isa = PBXBuildFile; fileRef = 89D24CE647055FDCBE987970 /* clear_lift.caf */; };
@@ -257,6 +258,7 @@
 		8A7F3DBEA3F12BCB8407A9B4 /* play_gulls.caf */ = {isa = PBXFileReference; includeInIndex = 1; name = play_gulls.caf; path = Runner/Sounds/play_gulls.caf; sourceTree = SOURCE_ROOT; };
 		9012690487F74080E890CF7D /* DottodayWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DottodayWidgets.swift; sourceTree = "<group>"; };
 		923A60B7EFB7BFEBF94DBB37 /* AlarmBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlarmBridge.swift; sourceTree = "<group>"; };
+		8B6D2F3A0E4C5B7F9D1A2C3E /* TaskAlarmKit.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TaskAlarmKit.swift; sourceTree = "<group>"; };
 		938E2D9F7892511A64ACA938 /* clear_smile.caf */ = {isa = PBXFileReference; includeInIndex = 1; name = clear_smile.caf; path = Runner/Sounds/clear_smile.caf; sourceTree = SOURCE_ROOT; };
 		93AB358D63D95905230F72BA /* DotTokens.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DotTokens.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -575,6 +577,7 @@
 				A1B2C3D4E5F60718293A4C02 /* CalendarSeriesBridge.swift */,
 				38D6FFE543424C4973F4A138 /* Sounds */,
 				923A60B7EFB7BFEBF94DBB37 /* AlarmBridge.swift */,
+				8B6D2F3A0E4C5B7F9D1A2C3E /* TaskAlarmKit.swift */,
 				B48F46CD11C519672B445D57 /* MissionSensors.swift */,
 			);
 			path = Runner;
@@ -991,6 +994,7 @@
 				A1B2C3D4E5F60718293A4C01 /* CalendarSeriesBridge.swift in Sources */,
 				FB06A964B9B1197955384188 /* WakeUpAlarmKit.swift in Sources */,
 				02678329CCD2A03207DA79D5 /* AlarmBridge.swift in Sources */,
+				7A5C1E2F9D3B4A6E8C0F1B2D /* TaskAlarmKit.swift in Sources */,
 				DF387F38E98E3E022E2B012A /* MissionSensors.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

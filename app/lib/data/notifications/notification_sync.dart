@@ -1,5 +1,6 @@
 import 'package:dottoday/core/clock/clock.dart';
 import 'package:dottoday/data/devices/device_reporter.dart';
+import 'package:dottoday/data/notifications/task_alarm_arming.dart';
 import 'package:dottoday/data/notifications/wake_up_arming.dart';
 import 'package:dottoday/data/wake_up/wake_up_providers.dart';
 import 'package:dottoday/domain/entities/alert.dart';
@@ -31,6 +32,7 @@ final class NotificationSync {
     Future<DateTime?> Function()? testAlarmAt,
     SubtaskRepository? subtasks,
     WakeUpArming? arming,
+    TaskAlarmArming? taskAlarms,
     WakeUpDayRepository? days,
     DeviceReporter? devices,
     this.ringsWakeUp = false,
@@ -44,6 +46,7 @@ final class NotificationSync {
        _testAlarmAt = testAlarmAt,
        _subtasks = subtasks,
        _arming = arming,
+       _taskAlarms = taskAlarms,
        _days = days;
 
   // Alert offsets are <= 1 day (maxAlertOffsetMin) and blocks <= 1 day long,
@@ -66,6 +69,10 @@ final class NotificationSync {
   /// Arms the Wake Up alarms through `AlarmGateway` (docs/15 W1b); null
   /// rings them all on the notification path.
   final WakeUpArming? _arming;
+
+  /// Arms the alerts set to Alarm through `AlarmGateway` (ED-526); null
+  /// rings them all as notifications.
+  final TaskAlarmArming? _taskAlarms;
 
   /// This device's mornings: a card "Start the day" calls the check off.
   final WakeUpDayRepository? _days;
@@ -130,7 +137,11 @@ final class NotificationSync {
       // Task alarms ring on the same one device as Wake Up (ED-526).
       ringsTaskAlarms: here,
     );
-    final diff = NotificationPlanner.diff(desired, await _gateway.pending());
+    final armedAlarms = await _armTaskAlarms(profile, blocks, desired, here);
+    final diff = NotificationPlanner.diff([
+      for (final n in desired)
+        if (!armedAlarms.contains(n.id)) n,
+    ], await _gateway.pending());
     if (diff.cancel.isEmpty && diff.schedule.isEmpty) return;
     await _gateway.apply(diff);
   }
@@ -156,6 +167,24 @@ final class NotificationSync {
         for (final w in wakeUps) w.occurrenceId,
       }),
       startedDays: await _startedDays(profile, blocks),
+    );
+  }
+
+  /// The ids of [desired]'s alarms `AlarmGateway` rings (ED-526), which
+  /// the notification path leaves out; on a device that doesn't ring, it
+  /// takes back what it armed.
+  Future<Set<int>> _armTaskAlarms(
+    Profile profile,
+    List<Occurrence> blocks,
+    List<PlannedNotification> desired,
+    bool here,
+  ) async {
+    final arming = _taskAlarms;
+    if (arming == null || !ringsWakeUp) return const {};
+    return arming.arm(
+      here ? desired : const [],
+      profile: profile,
+      tasks: {for (final o in blocks) o.id: o},
     );
   }
 

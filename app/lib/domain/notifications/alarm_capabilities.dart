@@ -1,5 +1,6 @@
 import 'package:dottoday/domain/notifications/notification_health.dart';
 import 'package:dottoday/domain/notifications/notification_permission.dart';
+import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:dottoday/domain/notifications/wake_up_alarm.dart';
 import 'package:dottoday/domain/wake_up/wake_up_day.dart';
 
@@ -169,6 +170,20 @@ abstract interface class AlarmGateway {
   /// Pushes alarm [id]'s re-ring a minute out while its mission screen is
   /// in use (15 §8 iOS Stop): only a phone left alone rings again.
   Future<void> keepMission(String id);
+
+  /// Makes [alarms] the armed task alarms (ED-526), apart from Wake Up's:
+  /// arms new and changed ones and disarms the rest, except one ringing or
+  /// snoozed. Returns the notification ids armed (empty where this device
+  /// has no alarm path: the notifications ring instead), or null when the
+  /// OS side can't be reached, so the caller keeps what it knew.
+  Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms);
+
+  /// Disarms every task alarm (a change of owner); false out of reach.
+  Future<bool> disarmTaskAlarms();
+
+  /// The tasks whose alarm was stopped since the last drain, oldest first:
+  /// the app opens the last one's card (Start now, Snooze, Not today).
+  Future<List<String>> drainTaskAlarmStops();
 
   /// Arms [alarm] (a [WakeUpAlarm.testId] one) apart from [sync]'s set;
   /// false when this device has no alarm path, so the caller falls back to

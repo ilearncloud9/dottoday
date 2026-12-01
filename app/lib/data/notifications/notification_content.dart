@@ -30,7 +30,7 @@ OsNotification? composeNotification(
   required Profile profile,
   Subtask? step,
 }) {
-  final l10n = _l10n(profile.locale);
+  final l10n = notificationL10n(profile.locale);
   final String title;
   final String body;
   if (planned.purpose == NotificationPurpose.testAlarm) {
@@ -167,7 +167,7 @@ WakeUpAlarm composeWakeUpAlarm(
   Subtask? step,
   bool explainCheck = false,
 }) {
-  final l10n = _l10n(profile.locale);
+  final l10n = notificationL10n(profile.locale);
   final settings = profile.settings;
   final shown = composeNotification(planned, task: task, profile: profile);
   final checkBody = step == null ? l10n.wakeUpCheckBody : task?.title ?? '';
@@ -258,7 +258,9 @@ String _taskBody(
   };
 }
 
-AppLocalizations _l10n(String locale) {
+/// The app's words in [locale], else English: what the OS shows with
+/// the app closed.
+AppLocalizations notificationL10n(String locale) {
   final wanted = Locale(locale);
   final supported = AppLocalizations.supportedLocales.any(
     (l) => l.languageCode == wanted.languageCode,

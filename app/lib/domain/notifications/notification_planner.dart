@@ -115,14 +115,13 @@ final class NotificationPlanner {
       for (final (index, alert, fireAt) in _fireTimes(o, seriesAlerts)) {
         if (!fireAt.isAfter(now) || fireAt.isAfter(end)) continue;
         // The user's own alarm (ED-526): loud wherever it fires, and never
-        // silenced by quiet hours, like the first dot of the day.
-        final isAlarm =
-            index != PlannedNotification.snoozeIndex &&
-            ringsAsAlarm(
-              alert,
-              taskAlarmsOn: daily?.taskAlarms ?? true,
-              ringsHere: ringsTaskAlarms,
-            );
+        // silenced by quiet hours, like the first dot of the day. A snooze
+        // is one when the task has an Alarm alert ([_fireTimes]).
+        final isAlarm = ringsAsAlarm(
+          alert,
+          taskAlarmsOn: daily?.taskAlarms ?? true,
+          ringsHere: ringsTaskAlarms,
+        );
         final isLoud =
             isAlarm ||
             (alert.kind == AlertKind.atStart &&
@@ -333,9 +332,11 @@ final class NotificationPlanner {
     return [
       for (final t in all)
         if (!t.$3.isBefore(snooze)) t,
+      // A task with an alert set to Alarm rings its snooze as one too
+      // (ED-526: the card's "Snooze 5 min" after Stop).
       (
         PlannedNotification.snoozeIndex,
-        const Alert(kind: AlertKind.atStart),
+        Alert(kind: AlertKind.atStart, alarm: alerts.any((a) => a.alarm)),
         snooze,
       ),
     ];

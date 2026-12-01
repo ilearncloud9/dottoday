@@ -7,6 +7,7 @@ import 'package:dottoday/data/db/database_providers.dart';
 import 'package:dottoday/data/intents/intent_providers.dart';
 import 'package:dottoday/data/intents/queue_owners.dart';
 import 'package:dottoday/data/notifications/permission_providers.dart';
+import 'package:dottoday/data/notifications/task_alarm_arming.dart';
 import 'package:dottoday/data/notifications/wake_up_arming.dart';
 import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/data/snapshot/snapshot_providers.dart';
@@ -242,6 +243,11 @@ final class OwnerSwitch {
     }
     if (!await _done(() async {
       await WakeUpArming(
+        _ref.read(alarmGatewayProvider),
+        _ref.read(appDatabaseProvider),
+      ).disarmAll();
+      // Task alarms carry the old owner's titles too (ED-526).
+      await TaskAlarmArming(
         _ref.read(alarmGatewayProvider),
         _ref.read(appDatabaseProvider),
       ).disarmAll();

@@ -13116,6 +13116,36 @@ abstract class AppLocalizations {
   /// **'Alerts set to Alarm ring like an alarm. Off: they arrive as notifications.'**
   String get taskAlarmsRowDetail;
 
+  /// A task alarm's Stop button on the iPhone alarm (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get taskAlarmStop;
+
+  /// Under the task title on the card after a task alarm is stopped (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · now'**
+  String taskAlarmCardWhen(String time);
+
+  /// Card after a task alarm is stopped: start the task (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get taskAlarmStartNow;
+
+  /// Card after a task alarm is stopped: ring again later (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String taskAlarmSnoozeFor(int minutes);
+
+  /// Card after a task alarm is stopped: move the task to the Inbox (ED-526).
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get taskAlarmNotToday;
+
   /// Section title in the task icon picker.
   ///
   /// In en, this message translates to:

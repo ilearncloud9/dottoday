@@ -1443,3 +1443,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-01, ED-526:** task alarms (owner): any alert can be an Alarm, with a first-time explainer, AlarmKit / Android ringing with Start, Snooze, Not today, one master switch, one ringing device. Approved design; not built.
 - **2026-12-01, ED-527:** M21.4 part 1: `Alert.alarm`, `Settings.taskAlarms`, `FeatureId.taskAlarms`, `ringsAsAlarm`; the planner rings an Alarm alert loud on the device that rings only.
 - **2026-12-01, ED-528:** M21.4 part 2: the Notification / Alarm pill on every alert, the first-time explainer, the ring line, "(alarm)" in summaries, Settings › Reminders › Task alarms; Minimal mode Simplified.
+- **2026-12-01, ED-529:** M21.4 part 3: task alarms in AlarmKit with their own ids (Wake Up skips them); Stop opens the card over Today (Start now, Snooze 5 min, Not today); a snoozed alarm task rings as an alarm; the Task alarms page is part 3b.
