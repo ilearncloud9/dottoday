@@ -55,25 +55,29 @@ final class ChannelNativeBar implements NativeBar {
   Stream<NativeBarEvent> get events => _events.stream;
 
   @override
-  Future<void> configure(ShellBar bar) => _channel.invokeMethod('configure', {
-    'items': [
-      for (final d in bar.items)
-        {
-          // Stable across languages: the place's symbol.
-          'id': _symbol(d.glyph, selected: false),
-          'label': d.label,
-          'semanticLabel': d.semanticLabel,
-          'symbol': _symbol(d.glyph, selected: false),
-          'selectedSymbol': _symbol(d.glyph, selected: true),
-          'badge': d.badge ?? 0,
-          // Settings: the iPad sidebar only, never a tab (ED-265).
-          'foot': d.foot,
-        },
-    ],
-    'selected': bar.selected,
-    'addLabel': bar.addLabel,
-    'showAdd': bar.onAdd != null,
-  });
+  Future<void> configure(ShellBar bar, NativeBarTint tint) =>
+      _channel.invokeMethod('configure', {
+        'items': [
+          for (final d in bar.items)
+            {
+              // Stable across languages: the place's symbol.
+              'id': _symbol(d.glyph, selected: false),
+              'label': d.label,
+              'semanticLabel': d.semanticLabel,
+              'symbol': _symbol(d.glyph, selected: false),
+              'selectedSymbol': _symbol(d.glyph, selected: true),
+              'badge': d.badge ?? 0,
+              // Settings: the iPad sidebar only, never a tab (ED-265).
+              'foot': d.foot,
+            },
+        ],
+        'selected': bar.selected,
+        'addLabel': bar.addLabel,
+        'showAdd': bar.onAdd != null,
+        'selectedTint': tint.selected.toARGB32(),
+        'accent': tint.accent.toARGB32(),
+        'onAccent': tint.onAccent.toARGB32(),
+      });
 
   @override
   Future<void> setVisible({required bool visible}) =>

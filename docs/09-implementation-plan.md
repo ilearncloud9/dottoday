@@ -907,6 +907,8 @@ Rules for every task in M18 to M22:
   - [x] Glass pull-up sheets done 2026-11-30 (ED-513, owner request): `showPullUpSheet` and `SheetGlass` (shared/sheets), iOS's glass through `SheetGlass.swift`, Android's blur behind on 12+; `pull_up_sheet_test`, goldens regenerated, `integration_test/sheet_glass_test.dart` on the owner's iPhone.
   - [x] Thread rings done 2026-12-01 (ED-514, owner request): ahead and not-done phone dots back to the 4 outline; only the running ring is 5.5 (`task_dot.dart` `_ring`).
   - [x] Phone drag done 2026-12-01 (ED-515, owner request): the pre-redesign lifted dot, capped one dot above the finger (`thread_drag.dart`); `thread_drag_finger_test`.
+  - [x] Themed tab bar done 2026-12-01 (ED-516, owner request): `NativeBarTint` through `configure`; native bar, badge and + follow the App colour.
+  - [x] Settings tab and centred bar done 2026-12-01 (ED-517, owner request): Full phones' fifth tab; the iOS 26 capsule and + centred.
 
 ## Milestone 22 — Release (owner gates throughout)
 

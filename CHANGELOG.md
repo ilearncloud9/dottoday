@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file (Keep a Chan
 ## [Unreleased]
 
 ### Changed
+- On iPhone, Settings is now a tab, and the tab bar and + sit in the middle of the screen.
+- On iPhone and iPad, the tab bar's selected tab, Inbox badge and + now take your App colour.
 - Moving a task on a phone works as it did before the redesign again: the task's dot stays on the line beside your finger, and the task lands where the dot is.
 - On phones, tasks ahead and tasks not done have a thin outline ring again; only the task running now has the thick ring that fills as time passes.
 - Pull-up sheets now float on glass, like Structured's: in from the screen's edges with rounded corners all round, and the page behind shows softly through. On iPhone it is iOS's own glass; on Android the sheet stays solid and the screen behind it blurs (Android 12 and later). With Reduce Transparency the sheets stay solid.

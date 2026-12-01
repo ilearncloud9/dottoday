@@ -64,8 +64,8 @@ List<String> _order(WidgetTester tester, Finder within) {
 }
 
 void main() {
-  testWidgets('iPhone compact: pill bar with 4 tabs and the add dot; '
-      'Settings is behind the profile, not a tab (ED-238)', (tester) async {
+  testWidgets('iPhone compact: pill bar with 5 tabs and the add dot; '
+      'Settings is the last tab (ED-517)', (tester) async {
     await _size(tester, 390);
     await tester.pumpWidget(_shell());
     expect(find.byType(PillTabShell), findsOneWidget);
@@ -74,6 +74,7 @@ void main() {
       'Inbox',
       'Calendar',
       'Search',
+      'Settings',
     ]);
     expect(find.bySemanticsLabel('Add a task'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

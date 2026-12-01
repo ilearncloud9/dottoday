@@ -6316,6 +6316,19 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Unchanged:** the 250 ms hold, the preview, Shift later tasks, Undo, Trash, Inbox, the week strip; tablets, Mac and web.
 - **Checks:** analyze and format clean; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); new `thread_drag_finger_test` (a long task held low keeps its dot within a dot of the finger and lands where the dot is); `today_drag_test` unchanged. Not run: a finger on the real phone (the owner's check).
 
+### ED-516 · The iPhone and iPad tab bar take the theme's App colour
+- **Date:** 2026-12-01. **Owner:** "the tab bar color should be the same as the theme, that means the + and the active icon on the tab bar"; shown before / after (https://claude.ai/artifact/MKzvSHYrpRyuWVqDHVkMKD), then "Approve, push, install".
+- **Cause:** the native tab bar (`NativeTabBar.swift`, `NativeIPadTabs.swift`) had Dottoday teal fixed, so another App colour (ED-161, ED-512) left the selected tab, the badge and the + teal. Android and the web already used the theme.
+- **Rule:** each `configure` sends the theme's colours (`NativeBarTint`): the selected tab and the Inbox badge in `accentText` (the accent's 4.5:1 text shade), the + in `accent` with `onAccent` on it, the same pair as the web and Android +. The + glyph is drawn in its own colour (on iOS 26 the glass's vibrancy turned a dark glyph olive in dark mode). Changing the App colour or light / dark updates the bar at once.
+- **Checks:** iPhone 17 Pro simulator (iOS 26.5), amber, light and dark: glyph #0C2523 on #E9A900. `native_bar_test` and `native_tab_bar_test` check the colours. Not run on an iPad.
+
+### ED-517 · Settings is a phone tab, and the tab bar and + sit centred
+- **Date:** 2026-12-01. **Owner:** "add settings with its icon to the tab bar and also make sure to center the tab bar and + to the screen in it's position", then "Approve, push, install".
+- **Rule:** Full phones show Today · Inbox · Calendar · Search · Settings (the gear); the profile button still opens Settings too. Replaces ED-238's "Settings is behind the profile, not a tab" on phones. Minimal phones keep Now · Today · Inbox (docs/14 §7; the Day menu has Settings). The iPad keeps Settings in its sidebar, so a narrow iPad window still shows four tabs (M21.3).
+- **Centring:** on iOS 26 the glass capsule is narrower than its bar and sat flush against the +; the capsule, the 6 gap and the + now move together to the screen's centre (`NativeTabBar.align`). iOS 16–25 and Android already span the width evenly (Android 16 from each edge).
+- **Known:** Settings opened from the tab still shows its back arrow (it returns to the last page), as when opened from the profile.
+- **Checks:** iPhone 17 Pro simulator: the group 97 / 98 px from each side (of 920), the Settings tab opens Settings and lights in the theme colour; 9,013 tests pass, 31 skipped (the 5 Supabase tests need Docker); 32 test images updated (the phone shells, Today and Now states, the Calendar).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

@@ -33,11 +33,29 @@ enum NativeBarKind {
 
 /// The native navigation behind a seam, so the shell stays testable; the
 /// data layer implements it over the `dottoday/native_tab_bar` channel.
+/// The theme's colours for the native bar (ED-516).
+@immutable
+final class NativeBarTint {
+  const NativeBarTint({
+    required this.selected,
+    required this.accent,
+    required this.onAccent,
+  });
+
+  /// The selected tab and the badge: the accent's text shade (4.5:1).
+  final Color selected;
+
+  /// The + and the glyph on it.
+  final Color accent;
+  final Color onAccent;
+}
+
 abstract interface class NativeBar {
   NativeBarKind get kind;
 
-  /// Shows [items] with [selected] lit and the + named [addLabel].
-  Future<void> configure(ShellBar bar);
+  /// Shows [bar]'s items with the selected one lit and the + named, in
+  /// [tint]: the theme's accent and the ink on it (ED-516).
+  Future<void> configure(ShellBar bar, NativeBarTint tint);
 
   /// Fades the row out (false) under a Flutter sheet or dialog, or back.
   Future<void> setVisible({required bool visible});
@@ -209,8 +227,16 @@ class _NativeBarShellState extends State<NativeBarShell> {
     // After the frame: the bar shows what this build shows. The first time,
     // also what is already covering it: a dim raised before the native
     // bar existed (onboarding's card on iPad) was lost otherwise (M21).
+    // The selected tab and the + follow the theme's colour (ED-516).
+    final c = DotTheme.of(context).colors;
+    final tint = NativeBarTint(
+      selected: c.accentText,
+      accent: c.accent,
+      onAccent: c.onAccent,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await widget.native.configure(widget.bar);
+      if (!mounted) return;
+      await widget.native.configure(widget.bar, tint);
       if (_applied || !mounted) return;
       _applied = true;
       if (NativeBarObserver.wholeWindow.value > 0) _onWholeWindow();

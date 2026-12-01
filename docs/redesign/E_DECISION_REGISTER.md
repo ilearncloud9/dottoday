@@ -1430,3 +1430,5 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-11-30, ED-513:** floating glass pull-up sheets (owner, replaces ED-036): 8 in, 36 corners, iOS's own glass on iPhone and narrow iPad, Android's solid sheet with the screen behind blurred on 12+, Flutter's blur on the web, Mac unchanged (popovers); the `sheetGlass` tint keeps 4.5:1; solid with Reduce Transparency.
 - **2026-12-01, ED-514:** phone thread rings (owner): ahead and not-done dots keep the 4 outline at 52; only the running dot's ring is 5.5 (fixes ED-419's side effect).
 - **2026-12-01, ED-515:** phone drag as before the redesign (owner): the lifted dot stays beside the finger on the thread and the task lands where it is; at most one dot above the finger on tall rows (replaces ED-434's placement).
+- **2026-12-01, ED-516:** the iPhone and iPad tab bar in the theme's App colour (owner): selected tab and badge in the accent's text shade, the + in the accent.
+- **2026-12-01, ED-517:** Settings is the fifth tab on Full phones and the tab bar and + sit centred (owner; replaces ED-238 on phones; Minimal phones and narrow iPad unchanged).

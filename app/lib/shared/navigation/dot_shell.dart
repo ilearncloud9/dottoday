@@ -157,10 +157,12 @@ class DotShell extends StatelessWidget {
         // The window's class, H1 included: a short window keeps the
         // phone's bar (ED-168).
         final width = AppLayout.classOf(context, width: box.maxWidth);
-        // Phones list no Settings: it opens from the profile in the top
-        // row (ED-238). So does a narrow iPad window, which is the phone
-        // layout exactly (ED-171; M21.3: a fifth tab the + covered). From
-        // medium up the iPad's native tabs keep it, in the sidebar.
+        // Phones list Settings as their last tab (owner, ED-517; it also
+        // opens from the profile, ED-238). The iPad keeps it in its
+        // sidebar (`foot`, ED-265), so a narrow iPad window, the phone
+        // layout otherwise, still shows four tabs (M21.3: a fifth tab the
+        // iPad's + covered).
+        final pad = this.native?.kind == NativeBarKind.pad;
         final shown = [
           for (final i in order ?? List.generate(destinations.length, (i) => i))
             if (destinations[i] case final d
@@ -169,7 +171,7 @@ class DotShell extends StatelessWidget {
                     (width == WidthClass.compact || !d.compactOnly) &&
                     (width != WidthClass.compact || !d.wideOnly) &&
                     (width != WidthClass.compact || compactBar) &&
-                    !(width == WidthClass.compact && d.foot))
+                    !(width == WidthClass.compact && pad && d.foot))
               i,
         ];
         final bar = ShellBar(

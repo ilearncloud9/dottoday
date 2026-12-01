@@ -2,13 +2,13 @@ import Flutter
 import UIKit
 
 /// The iPhone's native bottom row (ED-124, ED-128 N3): a genuine UIKit tab
-/// bar with the teal + on its line, over the Flutter content. Flutter says
+/// bar with the + on its line, over the Flutter content. Flutter says
 /// what it shows (`configure`) and when it hides under a Flutter sheet or
 /// dialog (`visible`); taps go back as `select` and `add`.
 ///
-/// iOS 26 and later draw the system's Liquid Glass capsule and a teal
-/// prominent-glass +; iOS 16–25 get F2: the system material bar rounded to
-/// a capsule and a solid teal + (ED-128 D2). Geometry: the bar 21 from the
+/// iOS 26 and later draw the system's Liquid Glass capsule and a
+/// prominent-glass + in the theme's accent; iOS 16–25 get F2: the system material bar rounded to
+/// a capsule and a solid + (ED-128 D2). Geometry: the bar 21 from the
 /// left and bottom, the + 21 from the right and bottom, 6 apart, the + as
 /// tall as the bar (ED-124).
 final class NativeTabBar: NSObject, UITabBarDelegate {
@@ -28,11 +28,27 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
   /// The capsule's height before iOS reports its own (ED-124: 63).
   private let capsule: CGFloat = 63
 
-  /// Dottoday teal, light and dark (ED-262: trait-resolving).
-  private let teal = UIColor { traits in
+  /// Dottoday teal, light and dark (ED-262: trait-resolving), until
+  /// Flutter sends the theme's own colour.
+  private static let teal = UIColor { traits in
     traits.userInterfaceStyle == .dark
       ? UIColor(red: 0x5B / 255, green: 0xC4 / 255, blue: 0xB8 / 255, alpha: 1)
       : UIColor(red: 0x11 / 255, green: 0x61 / 255, blue: 0x5C / 255, alpha: 1)
+  }
+
+  /// The theme's colours from each `configure` (ED-516), so the bar
+  /// follows Settings › Appearance: [selected] (the accent's text shade,
+  /// 4.5:1) for the selected tab and the badge; [accent] and [onAccent]
+  /// for the + and its glyph.
+  private var selected: UIColor = NativeTabBar.teal
+  private var accent: UIColor = NativeTabBar.teal
+  private var onAccent: UIColor = .white
+
+  /// Reads `selectedTint`, `accent` and `onAccent` (ARGB) when Flutter sends them.
+  private func readTint(_ args: [String: Any]) {
+    if let argb = args["selectedTint"] as? Int { selected = UIColor(argb: argb) }
+    if let argb = args["accent"] as? Int { accent = UIColor(argb: argb) }
+    if let argb = args["onAccent"] as? Int { onAccent = UIColor(argb: argb) }
   }
 
   func attach(to messenger: FlutterBinaryMessenger) {
@@ -46,6 +62,7 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
         result(self.kind)
       case "configure":
         let args = call.arguments as? [String: Any] ?? [:]
+        self.readTint(args)
         if self.kind == "pad" { self.configurePad(args) } else { self.configure(args) }
         result(nil)
       case "visible":
@@ -88,7 +105,7 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
         onSelect: { [weak self] index in self?.channel?.invokeMethod("select", arguments: index) },
         onAdd: { [weak self] in self?.channel?.invokeMethod("add", arguments: nil) })
     pad = tabs
-    tabs.configure(args, teal: teal)
+    tabs.configure(args, selected: selected, accent: accent, onAccent: onAccent)
   }
 
   private func padSetVisible(_ visible: Bool) {
@@ -115,7 +132,7 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
     let bar = CapsuleTabBar()
     bar.onCapsule = { [weak self] capsule in self?.align(to: capsule) }
     bar.delegate = self
-    bar.tintColor = teal
+    bar.tintColor = selected
     bar.translatesAutoresizingMaskIntoConstraints = false
     let add = makeAdd()
     add.translatesAutoresizingMaskIntoConstraints = false
@@ -146,9 +163,9 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
     return (bar, add)
   }
 
-  /// The shared teal + (ED-124), wired to `add`.
+  /// The shared + (ED-124) in the theme's accent, wired to `add`.
   private func makeAdd() -> UIButton {
-    let button = NativeAddButton.make(teal: teal)
+    let button = NativeAddButton.make(accent: accent, onAccent: onAccent)
     button.addTarget(self, action: #selector(addTapped), for: .touchUpInside)
     return button
   }
@@ -169,13 +186,13 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
       look.configureWithDefaultBackground()
     }
     // Inactive items #6E6E73 (ED-154: 4.75:1; the system grey is 2.75:1);
-    // the selected one stays teal. iOS 26's glass bar keeps its own (ED-262).
+    // the selected one is the theme's accent text shade (ED-516).
     for item in [look.stackedLayoutAppearance, look.inlineLayoutAppearance,
                  look.compactInlineLayoutAppearance] {
       item.normal.iconColor = tabOff
       item.normal.titleTextAttributes = [.foregroundColor: tabOff]
-      item.selected.iconColor = teal
-      item.selected.titleTextAttributes = [.foregroundColor: teal]
+      item.selected.iconColor = selected
+      item.selected.titleTextAttributes = [.foregroundColor: selected]
     }
     bar.standardAppearance = look
     if #available(iOS 15.0, *) { bar.scrollEdgeAppearance = look }
@@ -233,12 +250,23 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
   /// so the capsule's right edge sits 6 from the + and its bottom 21 from
   /// the screen's, and size the + to the capsule (ED-124, ED-132: from the
   /// rendered capsule, on every layout pass).
+  /// iOS 26 draws its glass capsule narrower than the bar: the capsule,
+  /// the gap and the + move together to the screen's centre (owner,
+  /// ED-517; was flush right against the +).
   private func align(to capsule: CGRect) {
-    guard let bar else { return }
+    guard let bar, let add, let host = bar.superview else { return }
+    let addWidth = capsule.height
+    let group = capsule.width + gap + addWidth
+    let left = max(edge, (host.bounds.width - group) / 2)
     let shift = CGAffineTransform(
-      translationX: bar.bounds.width - capsule.maxX,
+      translationX: left - (edge + capsule.minX),
       y: bar.bounds.height - capsule.maxY)
     if bar.transform != shift { bar.transform = shift }
+    // The + is laid out flush right; it follows the capsule.
+    let addShift = CGAffineTransform(
+      translationX: left + capsule.width + gap - (host.bounds.width - edge - addWidth),
+      y: 0)
+    if add.transform != addShift { add.transform = addShift }
     if addHeight?.constant != capsule.height { addHeight?.constant = capsule.height }
   }
 
@@ -246,6 +274,9 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
 
   private func configure(_ args: [String: Any]) {
     guard let (bar, add) = install() else { return }
+    bar.tintColor = selected
+    NativeAddButton.tint(add, accent: accent, onAccent: onAccent)
+    if #unavailable(iOS 26.0) { styleCompat(bar) }
     let items = (args["items"] as? [[String: Any]] ?? []).enumerated().map { index, item in
       tabItem(item, index: index)
     }
@@ -266,7 +297,7 @@ final class NativeTabBar: NSObject, UITabBarDelegate {
     tab.tag = index
     if let badge = item["badge"] as? Int, badge > 0 {
       tab.badgeValue = badge > 99 ? "99+" : String(badge)
-      tab.badgeColor = teal
+      tab.badgeColor = self.selected
     }
     tab.accessibilityLabel = item["semanticLabel"] as? String ?? title
     return tab

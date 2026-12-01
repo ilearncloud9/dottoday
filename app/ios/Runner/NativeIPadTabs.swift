@@ -36,11 +36,14 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
   /// True while [configure] selects a tab Flutter chose.
   private var configuring = false
 
-  func configure(_ args: [String: Any], teal: UIColor) {
+  func configure(
+    _ args: [String: Any], selected tint: UIColor, accent: UIColor, onAccent: UIColor
+  ) {
     let items = args["items"] as? [[String: Any]] ?? []
     let selected = args["selected"] as? Int ?? -1
-    guard let tabs = install(teal: teal) else { return }
-    tabs.view.tintColor = teal
+    guard let tabs = install(accent: accent, onAccent: onAccent) else { return }
+    tabs.view.tintColor = tint
+    if let add { NativeAddButton.tint(add, accent: accent, onAccent: onAccent) }
     add?.accessibilityLabel = args["addLabel"] as? String
     // A whole-window screen keeps it away until it closes.
     add?.isHidden = wholeWindow || !(args["showAdd"] as? Bool ?? true)
@@ -95,7 +98,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
 
   // MARK: Building
 
-  private func install(teal: UIColor) -> PadTabsController? {
+  private func install(accent: UIColor, onAccent: UIColor) -> PadTabsController? {
     if let controller { return controller }
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     guard let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow)
@@ -106,7 +109,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
     tabs.mode = .tabSidebar
     tabs.delegate = self
     tabs.onLayout = { [weak self] in self?.placeAdd() }
-    let add = NativeAddButton.make(teal: teal)
+    let add = NativeAddButton.make(accent: accent, onAccent: onAccent)
     add.addAction(UIAction { [weak self] _ in self?.onAdd() }, for: .touchUpInside)
     tabs.view.addSubview(add)
     self.add = add
@@ -173,7 +176,7 @@ final class NativeIPadTabs: NSObject, UITabBarControllerDelegate {
 
   // MARK: The +
 
-  /// The teal + at the window's trailing edge, level with iPadOS's top
+  /// The + at the window's trailing edge, level with iPadOS's top
   /// bar (E-R2-1 1b). With the sidebar docked there is no top bar: the +
   /// keeps the same band and the content starts below it, so the + never
   /// covers the page's own header. In a compact window it sits beside
@@ -272,28 +275,51 @@ final class PadTabsController: UITabBarController {
   }
 }
 
-/// The teal + (ED-124): prominent glass on iOS 26, a solid teal circle
-/// before (ED-128 D2). The iPhone row and the iPad share it.
+/// The + (ED-124) in the theme's accent (ED-516): prominent glass on
+/// iOS 26, a solid circle before (ED-128 D2). The iPhone row and the iPad
+/// share it.
 enum NativeAddButton {
-  static func make(teal: UIColor) -> UIButton {
-    let plus = UIImage(
-      systemName: "plus",
-      withConfiguration: UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold))
+  private static let plus = UIImage(
+    systemName: "plus",
+    withConfiguration: UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold))
+
+  static func make(accent: UIColor, onAccent: UIColor) -> UIButton {
+    var config: UIButton.Configuration
     if #available(iOS 26.0, *) {
-      var config = UIButton.Configuration.prominentGlass()
-      config.image = plus
-      config.baseForegroundColor = .white
-      config.cornerStyle = .capsule
-      let button = UIButton(configuration: config)
-      button.tintColor = teal
-      return button
+      config = .prominentGlass()
+    } else {
+      config = .filled()
     }
-    var config = UIButton.Configuration.filled()
-    config.image = plus
-    config.baseBackgroundColor = teal
-    config.baseForegroundColor = .white
     config.cornerStyle = .capsule
-    return UIButton(configuration: config)
+    let button = UIButton(configuration: config)
+    tint(button, accent: accent, onAccent: onAccent)
+    return button
+  }
+
+  /// Recolours [button] when the theme changes.
+  static func tint(_ button: UIButton, accent: UIColor, onAccent: UIColor) {
+    guard var config = button.configuration else { return }
+    // The glyph in its own colour: the glass's vibrancy turned a dark
+    // glyph olive on a light accent in dark mode.
+    config.image = plus?.withTintColor(onAccent, renderingMode: .alwaysOriginal)
+    config.baseForegroundColor = onAccent
+    if #available(iOS 26.0, *) {
+      button.tintColor = accent
+    } else {
+      config.baseBackgroundColor = accent
+    }
+    button.configuration = config
+  }
+}
+
+extension UIColor {
+  /// A colour from Flutter's ARGB int.
+  convenience init(argb: Int) {
+    self.init(
+      red: CGFloat((argb >> 16) & 0xFF) / 255,
+      green: CGFloat((argb >> 8) & 0xFF) / 255,
+      blue: CGFloat(argb & 0xFF) / 255,
+      alpha: CGFloat((argb >> 24) & 0xFF) / 255)
   }
 }
 

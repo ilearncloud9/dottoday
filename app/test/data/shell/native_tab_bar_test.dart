@@ -44,7 +44,14 @@ void main() {
         ),
       ),
     );
-    await ChannelNativeBar(NativeBarKind.pad).configure(bar);
+    await ChannelNativeBar(NativeBarKind.pad).configure(
+      bar,
+      const NativeBarTint(
+        selected: Color(0xFF7A5A12),
+        accent: Color(0xFFD9A23A),
+        onAccent: Color(0xFF241F2B),
+      ),
+    );
     final args = calls.single.arguments as Map<Object?, Object?>;
     final items = (args['items']! as List<Object?>)
         .cast<Map<Object?, Object?>>();
@@ -60,5 +67,9 @@ void main() {
     );
     expect(args['showAdd'], isTrue);
     expect(args['addLabel'], 'Add a task');
+    // The theme's accent and its ink go with it (ED-516).
+    expect(args['selectedTint'], 0xFF7A5A12);
+    expect(args['accent'], 0xFFD9A23A);
+    expect(args['onAccent'], 0xFF241F2B);
   });
 }

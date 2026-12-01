@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dottoday/app_shell.dart';
 import 'package:dottoday/core/l10n/l10n.dart';
+import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/shared/navigation/dot_shell.dart';
 import 'package:dottoday/shared/navigation/native_bar.dart';
 import 'package:dottoday/shared/navigation/pill_tab_bar.dart';
@@ -27,7 +28,12 @@ final class _FakeBar implements NativeBar {
   void tap(NativeBarEvent event) => _events.add(event);
 
   @override
-  Future<void> configure(ShellBar bar) async => configured.add(bar);
+  Future<void> configure(ShellBar bar, NativeBarTint tint) async {
+    configured.add(bar);
+    tints.add(tint);
+  }
+
+  final tints = <NativeBarTint>[];
 
   @override
   Future<void> setVisible({required bool visible}) async =>
@@ -91,15 +97,20 @@ void main() {
     expect(find.byType(NativeBarShell), findsOneWidget);
     expect(find.byType(PillTabShell), findsNothing);
     final shown = bar.configured.last;
-    // Settings is behind the profile on phones, not a tab (ED-238);
-    // the Calendar is (ED-075).
+    // Settings is the last tab on phones (ED-517); the Calendar is a
+    // tab too (ED-075).
     expect(
       [for (final d in shown.items) d.label],
-      ['Today', 'Inbox', 'Calendar', 'Search'],
+      ['Today', 'Inbox', 'Calendar', 'Search', 'Settings'],
     );
     expect(shown.selected, 0);
     expect(shown.items[1].badge, 2);
     expect(shown.addLabel, 'Add a task');
+    // The selected tab and the + in the theme's colour (ED-516).
+    final c = DotTheme.of(tester.element(find.byType(NativeBarShell))).colors;
+    expect(bar.tints.last.selected, c.accentText);
+    expect(bar.tints.last.accent, c.accent);
+    expect(bar.tints.last.onAccent, c.onAccent);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('taps on the native row reach the shell', (tester) async {
@@ -125,6 +136,7 @@ void main() {
     final bar = _FakeBar();
     await tester.pumpWidget(
       MaterialApp(
+        theme: DotTheme.light(),
         navigatorObservers: [NativeBarObserver()],
         home: Builder(
           builder: (context) => DotShell(
@@ -166,6 +178,7 @@ void main() {
     final bar = _FakeBar();
     await tester.pumpWidget(
       MaterialApp(
+        theme: DotTheme.light(),
         navigatorObservers: [NativeBarObserver()],
         home: Builder(
           builder: (context) => DotShell(

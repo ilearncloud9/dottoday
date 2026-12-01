@@ -229,9 +229,11 @@ List<ShellDestination> minimalDestinations(
         wideOnly: true,
         keyCap: searchKey,
       ),
+      // Not a Minimal phone tab (docs/14 §7): the Day menu has it.
       ShellTab.settings => ShellDestination(
         glyph: DotGlyphs.settings,
         foot: true,
+        wideOnly: true,
         label: l10n.navSettings,
       ),
     },
