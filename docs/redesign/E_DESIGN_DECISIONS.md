@@ -6415,7 +6415,7 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Permission:** "Make it an alarm" in the explainer asks iOS once for alarms (prompt only; nothing opens by itself after a no).
 - **Chosen here (the board left it open):** Snooze re-arms at a fixed time with no countdown, so no Live Activity has to be drawn for a snoozed task (the board draws none); the sound is Wake Up's (`wakeUpSound`, varied with it) until the Task alarms page.
 - **Not in this part:** the board's Task alarms page (sound, Vary the sound, snooze length, a test alarm, the count) and the iOS 16–25 explainer wording ("Make it a loud alert") had no plan line; added as part 3b. Android is part 4.
-- **Checks:** new `task_alarm_arming_test` (5), `task_alarm_sync_test` (3: armed once, no alarm path rings the notification, a Mac never arms), a planner test (snoozed alarm), `task_alarm_card_test` (choices, a11y in both themes) with `task_alarm_card` goldens (three widths, both themes, large text and right-to-left). The iOS app builds. Analyze and format clean; 9,080 tests pass, 31 skipped (the 5 Supabase tests need Docker). Not yet rung on the owner's iPhone.
+- **Checks:** new `task_alarm_arming_test` (5), `task_alarm_sync_test` (3: armed once, no alarm path rings the notification, a Mac never arms), a planner test (snoozed alarm), `task_alarm_card_test` (choices, a11y in both themes) with `task_alarm_card` goldens (three widths, both themes, large text and right-to-left). The iOS app builds. Analyze and format clean; 9,080 tests pass, 31 skipped (the 5 Supabase tests need Docker). Rung on the owner's iPhone 17 Pro (iOS 27.2.1), owner: "It works".
 
 ## Pending owner answers
 
