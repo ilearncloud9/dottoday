@@ -44,14 +44,17 @@ OsNotification? composeNotification(
     title = l10n.notifWakeUpTitle;
     body = task?.startUtc == null
         ? l10n.notifWakeUpBody
-        : l10n.notifWakeUpFirst(task!.title, _time(task.startUtc!, profile));
+        : l10n.notifWakeUpFirst(
+            task!.title,
+            notificationTime(task.startUtc!, profile),
+          );
   } else if (planned.purpose == NotificationPurpose.daySummary) {
     // The first block gone since planning: the next resync re-counts.
     if (task?.startUtc == null) return null;
     title = l10n.notifDaySummaryTitle;
     body = l10n.notifDaySummaryBody(
       planned.blocks ?? 1,
-      _time(task!.startUtc!, profile),
+      notificationTime(task!.startUtc!, profile),
     );
   } else if (planned.purpose == NotificationPurpose.smallestStep) {
     // Started, or every step done, since planning: the next resync drops it.
@@ -139,16 +142,26 @@ String _windDownBody(
   if (profile.settings.sleepTargetMin == null) {
     return start == null
         ? l10n.notifWindDownFree
-        : l10n.notifWindDownFirst(task!.title, _time(start, profile));
+        : l10n.notifWindDownFirst(
+            task!.title,
+            notificationTime(start, profile),
+          );
   }
   final location = tz.getLocation(profile.tzId);
   // The day this Wind Down closes, which after midnight is yesterday (Q8).
   final day = DayShape.dayOf(location, planned.fireAtUtc, profile.settings);
   final wake = nextWakeUtc(location, day, profile.settings);
-  final length = _length(l10n, nightMinutes(planned.fireAtUtc, wake));
+  final length = notificationLength(
+    l10n,
+    nightMinutes(planned.fireAtUtc, wake),
+  );
   return start == null
-      ? l10n.notifWindDownNudgeNoDot(length, _time(wake, profile))
-      : l10n.notifWindDownNudge(length, task!.title, _time(start, profile));
+      ? l10n.notifWindDownNudgeNoDot(length, notificationTime(wake, profile))
+      : l10n.notifWindDownNudge(
+          length,
+          task!.title,
+          notificationTime(start, profile),
+        );
 }
 
 /// [planned] (a Wake Up) as the alarm `AlarmGateway` arms (docs/15 W1b):
@@ -226,11 +239,11 @@ CatalogueSound? _soundOf(PlannedNotification planned) {
 String smallestStepText(AppLocalizations l10n, Subtask step) {
   final minutes = step.durationMin;
   if (minutes == null) return l10n.smallestStepTitleShort(step.title);
-  return l10n.smallestStepTitle(step.title, _length(l10n, minutes));
+  return l10n.smallestStepTitle(step.title, notificationLength(l10n, minutes));
 }
 
 /// "10 min", "2 h", "7 h 30".
-String _length(AppLocalizations l10n, int minutes) => minutes < 60
+String notificationLength(AppLocalizations l10n, int minutes) => minutes < 60
     ? l10n.durationMinutes(minutes)
     : minutes % 60 == 0
     ? l10n.durationHours(minutes ~/ 60)
@@ -270,7 +283,7 @@ AppLocalizations notificationL10n(String locale) {
 
 /// The task's start on the profile's clock, 12 h or 24 h as set (null
 /// follows the OS, docs/05).
-String _time(DateTime utc, Profile profile) {
+String notificationTime(DateTime utc, Profile profile) {
   final local = tz.TZDateTime.from(utc, tz.getLocation(profile.tzId));
   final use24h =
       profile.settings.use24h ??

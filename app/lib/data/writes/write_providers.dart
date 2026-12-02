@@ -107,6 +107,7 @@ NotificationSync notificationSync(Ref ref) => NotificationSync(
   taskAlarms: TaskAlarmArming(
     ref.watch(alarmGatewayProvider),
     ref.watch(appDatabaseProvider),
+    minimal: () => readSimplified(ref, FeatureId.taskAlarms),
   ),
   days: ref.watch(wakeUpDayRepositoryProvider),
   devices: ref.watch(deviceReporterProvider),

@@ -116,8 +116,7 @@ final class OsAlarmGateway implements AlarmGateway {
 
   @override
   Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms) async {
-    // Android rings task alarms in part 4; until then, notifications.
-    if (platform != HealthPlatform.iphone) return const {};
+    if (!_native) return const {};
     try {
       final armed = await _channel.invokeListMethod<int>('syncTasks', {
         'alarms': [for (final a in alarms) _taskToChannel(a)],
@@ -130,7 +129,7 @@ final class OsAlarmGateway implements AlarmGateway {
 
   @override
   Future<bool> testTaskAlarm(TaskAlarm alarm) async {
-    if (platform != HealthPlatform.iphone) return false;
+    if (!_native) return false;
     try {
       return await _channel.invokeMethod<bool>(
             'testTask',
@@ -144,7 +143,7 @@ final class OsAlarmGateway implements AlarmGateway {
 
   @override
   Future<bool> disarmTaskAlarms() async {
-    if (platform != HealthPlatform.iphone) return true;
+    if (!_native) return true;
     try {
       await _channel.invokeMethod<void>('disarmTasks');
       return true;
@@ -154,26 +153,45 @@ final class OsAlarmGateway implements AlarmGateway {
   }
 
   @override
-  Future<List<String>> drainTaskAlarmStops() async {
-    if (platform != HealthPlatform.iphone) return const [];
+  Future<List<TaskAlarmEvent>> drainTaskAlarmEvents() async {
+    if (!_native) return const [];
     try {
-      return await _channel.invokeListMethod<String>('drainTaskStops') ??
-          const [];
+      final raw = await _channel.invokeListMethod<Map<Object?, Object?>>(
+        'drainTaskEvents',
+      );
+      return [
+        for (final e in raw ?? const <Map<Object?, Object?>>[])
+          if ((
+                e['occurrenceId'],
+                TaskAlarmEventKind.values.asNameMap()[e['kind']],
+              )
+              case (final String id, final TaskAlarmEventKind kind))
+            (occurrenceId: id, kind: kind),
+      ];
     } on MissingPluginException {
       return const [];
     }
   }
 
+  /// A task alarm for the channel: iOS reads the AlarmKit fields, Android
+  /// the ringing screen's words too (ED-526 step 3).
   Map<String, Object> _taskToChannel(TaskAlarm a) => {
     'id': a.id,
     'notificationId': a.notificationId,
     'occurrenceId': a.occurrenceId,
     'fireAtMs': a.fireAtUtc.millisecondsSinceEpoch,
-    'sound': appleSoundFile(a.sound),
+    'sound': platform == HealthPlatform.iphone
+        ? appleSoundFile(a.sound)
+        : androidSoundResource(a.sound),
     'title': a.title,
     'stop': a.stopLabel,
     'snooze': a.snoozeLabel,
     'snoozeMin': a.snoozeMinutes,
+    'line': a.line,
+    'start': a.startLabel,
+    'snoozeFor': a.snoozeForLabel,
+    'notToday': a.notTodayLabel,
+    'minimal': a.minimal,
   };
 
   AlarmEvent? _event(Map<Object?, Object?> e) {
@@ -265,7 +283,7 @@ final class OsAlarmGateway implements AlarmGateway {
   }
 
   Future<AlarmKitStatus> _alarmKit() async {
-    if (platform != HealthPlatform.iphone) return AlarmKitStatus.unsupported;
+    if (!_native) return AlarmKitStatus.unsupported;
     try {
       final name = await _channel.invokeMethod<String>('alarmKitStatus');
       return AlarmKitStatus.values.asNameMap()[name] ??

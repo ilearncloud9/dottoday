@@ -46,6 +46,8 @@ if [[ ${#tests[@]} -eq 0 ]]; then
   # The Wake Up alarm: the ringing service (M17.2), AlarmKit (W1b); on
   # Android also re-armed by the background worker (ADR-0019).
   if [[ "$platform" == android ]]; then tests+=(wake_up_alarm wake_up_background); else tests+=(wake_up_alarmkit); fi
+  # Task alarms (ED-526, M21.4 part 4): Android rings them itself.
+  if [[ "$platform" == android ]]; then tests+=(task_alarm); fi
   # The on-device model (M10.1): availability, and < 2 s where one is ready.
   tests+=(thinking sweep)
 fi
@@ -191,6 +193,9 @@ run_one() {
   local keep=""
   [[ "$t" == calendar_write_back || "$t" == calendar_revoked || "$t" == widgets_day ]] &&
     keep="--keep-app-running"
+  # KEEP_APP=1 keeps it too: task_alarm's reboot check arms an alarm for the
+  # host to reboot past (ARM_FOR_REBOOT).
+  [[ -n "${KEEP_APP:-}" ]] && keep="--keep-app-running"
   with_limit flutter drive --driver="$driver" \
     --target="integration_test/${t}_test.dart" \
     --use-application-binary="$binary" $keep \

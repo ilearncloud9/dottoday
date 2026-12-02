@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A task alarm's ringing screen (ED-526 step 3, Android): the board's dark
+     ground, the dark theme's teal for the mark and Start now, its ink on
+     teal, and the outline of Snooze. -->
+<resources>
+    <color name="task_alarm_ground">#0E1514</color>
+    <color name="task_alarm_teal">#5BC4B8</color>
+    <color name="task_alarm_on_teal">#06201D</color>
+    <color name="task_alarm_outline">#4A5654</color>
+</resources>

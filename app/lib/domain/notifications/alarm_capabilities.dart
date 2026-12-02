@@ -181,9 +181,10 @@ abstract interface class AlarmGateway {
   /// Disarms every task alarm (a change of owner); false out of reach.
   Future<bool> disarmTaskAlarms();
 
-  /// The tasks whose alarm was stopped since the last drain, oldest first:
-  /// the app opens the last one's card (Start now, Snooze, Not today).
-  Future<List<String>> drainTaskAlarmStops();
+  /// The choices made on task alarms since the last drain, oldest first
+  /// (iPhone's Stop; Android's Start now and Not today), for the app to
+  /// carry out.
+  Future<List<TaskAlarmEvent>> drainTaskAlarmEvents();
 
   /// Arms the Task alarms page's test [alarm] apart from
   /// [syncTaskAlarms]' set (ED-530); false when this device has no alarm

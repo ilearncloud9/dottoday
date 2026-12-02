@@ -8680,6 +8680,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAlarmTestTitle => 'Test alarm';
 
   @override
+  String taskAlarmUntil(String time, String length) {
+    return 'until $time · $length';
+  }
+
+  @override
+  String get taskAlarmExplainRingsAndroid =>
+      'This alert will ring like an alarm and fill the screen, even in Do Not Disturb.';
+
+  @override
+  String get taskAlarmExplainKeepsAndroid =>
+      'It keeps ringing until you stop it or snooze it, with Start, Snooze and Not today right there.';
+
+  @override
   String get taskAlarmLoudTitle => 'Make this a loud alert?';
 
   @override

@@ -25,6 +25,27 @@ import 'package:timezone/timezone.dart' as tz;
 /// What the card after a task alarm's Stop can do (ED-526 step 3).
 enum TaskAlarmChoice { start, snooze, notToday }
 
+/// Carries out a choice made on a task alarm (ED-526): iPhone's Stop opens
+/// the card ([showTaskAlarmCard]); Android's ringing screen already had the
+/// card's choices, so Start now opens Focus and Not today moves the task to
+/// the Inbox, with Undo (M21.4 part 4).
+Future<void> carryOutTaskAlarmEvent(
+  BuildContext context,
+  TaskAlarmEvent event,
+) async {
+  final choice = switch (event.kind) {
+    TaskAlarmEventKind.stopped => null,
+    TaskAlarmEventKind.start => TaskAlarmChoice.start,
+    TaskAlarmEventKind.notToday => TaskAlarmChoice.notToday,
+  };
+  if (choice == null) return showTaskAlarmCard(context, event.occurrenceId);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final profile = await readProfile(container);
+  final task = await _planned(container, profile, event.occurrenceId);
+  if (task == null || !context.mounted) return;
+  await _choose(context, container, profile, task, choice);
+}
+
 /// Opens the card for task [id] over Today after its alarm was stopped
 /// (ED-526 step 3, M21.4 part 3): Start now opens Focus, which records the
 /// real start; Snooze rings the alarm again after the Task alarms page's
@@ -35,27 +56,49 @@ enum TaskAlarmChoice { start, snooze, notToday }
 Future<void> showTaskAlarmCard(BuildContext context, String id) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final profile = await readProfile(container);
-  final now = container.read(clockProvider).nowUtc();
   if (id == TaskAlarm.testOccurrenceId) {
     if (!context.mounted) return;
+    final now = container.read(clockProvider).nowUtc();
     await _show(context, profile, _testTask(context, profile, now));
     return;
   }
+  final task = await _planned(container, profile, id);
+  if (task == null || !context.mounted) return;
+  final choice = await _show(context, profile, task);
+  if (choice == null || !context.mounted) return;
+  await _choose(context, container, profile, task, choice);
+}
+
+/// Task [id] while it is still a planned, timed task; null once it is gone,
+/// done, skipped or in the Inbox.
+Future<Occurrence?> _planned(
+  ProviderContainer container,
+  Profile profile,
+  String id,
+) async {
   final task = await container
       .read(occurrenceRepositoryProvider)
       .findById(profile.id, id);
-  if (task == null || !context.mounted) return;
-  if (task.deletedAt != null || task.status != OccurrenceStatus.planned) {
-    return;
+  if (task == null || task.deletedAt != null) return null;
+  if (task.status != OccurrenceStatus.planned || task.startUtc == null) {
+    return null;
   }
-  if (task.startUtc == null) return;
+  return task;
+}
+
+Future<void> _choose(
+  BuildContext context,
+  ProviderContainer container,
+  Profile profile,
+  Occurrence task,
+  TaskAlarmChoice choice,
+) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final choice = await _show(context, profile, task);
-  if (choice == null) return;
+  final now = container.read(clockProvider).nowUtc();
   switch (choice) {
     case TaskAlarmChoice.start:
-      if (context.mounted) openFocus(context, task.id);
+      openFocus(context, task.id);
     case TaskAlarmChoice.snooze:
       // The planner rings a snoozed task with an Alarm alert as an alarm.
       final minutes = profile.settings.taskAlarmSnoozeMin;

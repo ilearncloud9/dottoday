@@ -13176,6 +13176,24 @@ abstract class AppLocalizations {
   /// **'Test alarm'**
   String get taskAlarmTestTitle;
 
+  /// Android task alarm ringing screen, under the task (ED-526 step 3): when it ends and how long it is.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time} · {length}'**
+  String taskAlarmUntil(String time, String length);
+
+  /// Task alarm explainer on Android, line 1 (ED-526 board).
+  ///
+  /// In en, this message translates to:
+  /// **'This alert will ring like an alarm and fill the screen, even in Do Not Disturb.'**
+  String get taskAlarmExplainRingsAndroid;
+
+  /// Task alarm explainer on Android, line 2 (ED-526 board).
+  ///
+  /// In en, this message translates to:
+  /// **'It keeps ringing until you stop it or snooze it, with Start, Snooze and Not today right there.'**
+  String get taskAlarmExplainKeepsAndroid;
+
   /// Task alarm explainer on iOS 16–25, which cannot ring AlarmKit alarms (ED-526, ED-530).
   ///
   /// In en, this message translates to:

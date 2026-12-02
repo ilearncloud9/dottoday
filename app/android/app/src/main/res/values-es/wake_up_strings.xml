@@ -5,4 +5,6 @@
     <string name="wake_up_channel">Alarma al despertar</string>
     <string name="wake_up_snoozed">Pospuesta hasta las %1$s</string>
     <string name="wake_up_check_channel">Comprobación del despertar</string>
+    <!-- Task alarms' notification channel (ED-526, M21.4 part 4). -->
+    <string name="task_alarms_channel">Alarmas de tareas</string>
 </resources>

@@ -8721,6 +8721,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskAlarmTestTitle => 'Alarma de prueba';
 
   @override
+  String taskAlarmUntil(String time, String length) {
+    return 'hasta las $time · $length';
+  }
+
+  @override
+  String get taskAlarmExplainRingsAndroid =>
+      'Este aviso sonará como una alarma y ocupará toda la pantalla, incluso en No molestar.';
+
+  @override
+  String get taskAlarmExplainKeepsAndroid =>
+      'Suena hasta que la detengas o la pospongas, con Empezar, Posponer y Hoy no ahí mismo.';
+
+  @override
   String get taskAlarmLoudTitle => '¿Convertirlo en un aviso sonoro?';
 
   @override

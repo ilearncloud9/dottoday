@@ -82,9 +82,10 @@ enum AlarmBridge {
         guard #available(iOS 26.0, *), let spec = (call.arguments as? [String: Any]).flatMap(TaskAlarmSpec.init)
         else { return result(false) }
         Task { result(await TaskAlarms.test(spec)) }
-      case "drainTaskStops":
-        guard #available(iOS 26.0, *) else { return result([String]()) }
-        result(TaskAlarms.drainStops())
+      case "drainTaskEvents":
+        guard #available(iOS 26.0, *) else { return result([[String: String]]()) }
+        // Stop is the only choice made on the alarm here: the card does the rest.
+        result(TaskAlarms.drainStops().map { ["occurrenceId": $0, "kind": "stopped"] })
       case "disarmTasks":
         if #available(iOS 26.0, *) { TaskAlarms.disarmAll() }
         result(nil)

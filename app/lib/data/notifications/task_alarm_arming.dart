@@ -15,12 +15,17 @@ import 'package:timezone/timezone.dart' as tz;
 /// an engine that can't reach the gateway still leaves out what the last
 /// reachable sync armed, and rings the rest as notifications.
 final class TaskAlarmArming {
-  const TaskAlarmArming(this._gateway, this._db);
+  const TaskAlarmArming(this._gateway, this._db, {bool Function()? minimal})
+    : _minimal = minimal;
 
   static const _key = 'armed_task_alarms';
 
   final AlarmGateway _gateway;
   final AppDatabase _db;
+
+  /// Whether Android's ringing screen is Minimal mode's (the provider asks
+  /// `LayoutPolicy`, as for Wake Up).
+  final bool Function()? _minimal;
 
   /// Arms the [planned] notifications whose `alarm` is set, for
   /// [profile]; [tasks] finds each one's task by id. Planned alarms of a
@@ -31,10 +36,16 @@ final class TaskAlarmArming {
     required Profile profile,
     required Map<String, Occurrence> tasks,
   }) async {
+    final minimal = _minimal?.call() ?? false;
     final alarms = [
       for (final p in planned)
         if (p.alarm && tasks[p.occurrenceId] != null)
-          composeTaskAlarm(p, task: tasks[p.occurrenceId]!, profile: profile),
+          composeTaskAlarm(
+            p,
+            task: tasks[p.occurrenceId]!,
+            profile: profile,
+            minimal: minimal,
+          ),
     ];
     final known = await _read();
     // Nothing to arm and nothing armed: no call, as on the Mac and web.
@@ -74,28 +85,47 @@ final class TaskAlarmArming {
 }
 
 /// [planned] (an alert set to Alarm) as the alarm the OS rings: the
-/// task's title, Stop and Snooze in [profile]'s language, and the Task
-/// alarms page's sound and snooze length (ED-530).
+/// task's title, its buttons in [profile]'s language, and the Task alarms
+/// page's sound and snooze length (ED-530). Android's ringing screen also
+/// shows "until 10:30 AM · 1 h 30" ([minimal]: Minimal mode's screen).
 TaskAlarm composeTaskAlarm(
   PlannedNotification planned, {
   required Occurrence task,
   required Profile profile,
-}) => _compose(
-  profile,
-  notificationId: planned.id,
-  occurrenceId: task.id,
-  fireAtUtc: planned.fireAtUtc,
-  title: task.title,
-);
+  bool minimal = false,
+}) {
+  final l10n = notificationL10n(profile.locale);
+  final end = task.endUtc;
+  return _compose(
+    profile,
+    notificationId: planned.id,
+    occurrenceId: task.id,
+    fireAtUtc: planned.fireAtUtc,
+    title: task.title,
+    line: end == null
+        ? ''
+        : l10n.taskAlarmUntil(
+            notificationTime(end, profile),
+            notificationLength(l10n, task.durationMin),
+          ),
+    minimal: minimal,
+  );
+}
 
 /// Task alarms' test (ED-530): a real task alarm at [fireAtUtc] titled
-/// "Test alarm", whose Stop opens the card.
-TaskAlarm composeTestTaskAlarm(Profile profile, DateTime fireAtUtc) => _compose(
+/// "Test alarm"; its buttons only end it.
+TaskAlarm composeTestTaskAlarm(
+  Profile profile,
+  DateTime fireAtUtc, {
+  bool minimal = false,
+}) => _compose(
   profile,
   notificationId: TaskAlarm.testNotificationId,
   occurrenceId: TaskAlarm.testOccurrenceId,
   fireAtUtc: fireAtUtc,
   title: notificationL10n(profile.locale).taskAlarmTestTitle,
+  line: '',
+  minimal: minimal,
 );
 
 TaskAlarm _compose(
@@ -104,9 +134,12 @@ TaskAlarm _compose(
   required String occurrenceId,
   required DateTime fireAtUtc,
   required String title,
+  required String line,
+  required bool minimal,
 }) {
   final l10n = notificationL10n(profile.locale);
   final day = tz.TZDateTime.from(fireAtUtc, tz.getLocation(profile.tzId));
+  final snooze = profile.settings.taskAlarmSnoozeMin;
   return TaskAlarm(
     notificationId: notificationId,
     occurrenceId: occurrenceId,
@@ -115,6 +148,11 @@ TaskAlarm _compose(
     title: title,
     stopLabel: l10n.taskAlarmStop,
     snoozeLabel: l10n.wakeUpSnooze,
-    snoozeMinutes: profile.settings.taskAlarmSnoozeMin,
+    snoozeMinutes: snooze,
+    line: line,
+    startLabel: l10n.taskAlarmStartNow,
+    snoozeForLabel: l10n.taskAlarmSnoozeFor(snooze),
+    notTodayLabel: l10n.taskAlarmNotToday,
+    minimal: minimal,
   );
 }

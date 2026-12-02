@@ -5,6 +5,7 @@ import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/planned_notification.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import '../../domain/fixtures.dart';
@@ -29,6 +30,7 @@ PlannedNotification _planned(int id, {bool alarm = true}) =>
 
 void main() {
   setUpAll(tz_data.initializeTimeZones);
+  setUpAll(initializeDateFormatting);
 
   late AppDatabase db;
   setUp(() => db = AppDatabase(NativeDatabase.memory()));
@@ -69,6 +71,25 @@ void main() {
     final a = composeTaskAlarm(_planned(41), task: gym, profile: own);
     expect(a.sound.id, 'start.rain');
     expect(a.snoozeMinutes, 15);
+  });
+
+  test("Android's ringing screen words: the end, length and choices", () {
+    final a = composeTaskAlarm(
+      _planned(41),
+      task: gym.copyWith(
+        startUtc: DateTime.utc(2026, 12, 2, 9),
+        durationMin: 90,
+      ),
+      profile: profile.copyWith(
+        settings: const Settings(use24h: false, taskAlarmSnoozeMin: 10),
+      ),
+      minimal: true,
+    );
+    expect(a.line, 'until 10:30 AM · 1 h 30');
+    expect(a.startLabel, 'Start now');
+    expect(a.snoozeForLabel, 'Snooze 10 min');
+    expect(a.notTodayLabel, 'Not today');
+    expect(a.minimal, isTrue);
   });
 
   test('the test alarm: its own id and title, never a planned one', () {

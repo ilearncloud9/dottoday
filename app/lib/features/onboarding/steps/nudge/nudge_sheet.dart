@@ -72,11 +72,9 @@ class NudgeSheet extends StatelessWidget {
             OnbSize.sheetPadSide,
             OnbSize.sheetPadBottom,
           ),
-          child: AnimatedSize(
-            duration: t.motion.isReduced ? Duration.zero : OnbMotion.stepIn,
-            curve: OnbMotion.decelerate,
-            alignment: Alignment.bottomCenter,
-            child: AnimatedSwitcher(
+          child: _resizing(
+            t,
+            AnimatedSwitcher(
               duration: OnbMotion.fade,
               layoutBuilder: (current, previous) => Stack(
                 alignment: Alignment.bottomCenter,
@@ -89,6 +87,18 @@ class NudgeSheet extends StatelessWidget {
       ),
     );
   }
+
+  /// The sheet grows to "Two more"; with reduced motion it just changes
+  /// size. A zero-length AnimatedSize ends inside its own layout and asks
+  /// for another, which Flutter rejects (found by the Android device tests).
+  static Widget _resizing(DotTheme t, Widget child) => t.motion.isReduced
+      ? child
+      : AnimatedSize(
+          duration: OnbMotion.stepIn,
+          curve: OnbMotion.decelerate,
+          alignment: Alignment.bottomCenter,
+          child: child,
+        );
 
   Widget _ask(BuildContext context, DotTheme t) {
     final l10n = context.l10n;

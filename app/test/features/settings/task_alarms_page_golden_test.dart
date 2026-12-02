@@ -113,4 +113,35 @@ void main() {
       ),
     ),
   );
+  // The board's Android explainer (ED-526, M21.4 part 4).
+  goldenMatrix(
+    'task_alarm_explain_android',
+    height: 700,
+    widths: const {'compact'},
+    act: (tester) => tester.tap(find.text('open')),
+    build: (_) => Builder(
+      builder: (context) => Theme(
+        data: Theme.of(context).copyWith(platform: TargetPlatform.android),
+        child: Builder(
+          builder: (context) => Center(
+            child: TextButton(
+              onPressed: () => unawaited(
+                showAppSheet<bool>(
+                  context: context,
+                  title: context.l10n.taskAlarmExplainTitle,
+                  builder: (_) => Theme(
+                    data: Theme.of(
+                      context,
+                    ).copyWith(platform: TargetPlatform.android),
+                    child: const TaskAlarmExplain(line: RingsHere()),
+                  ),
+                ),
+              ),
+              child: const Text('open'), // l10n-ignore: test fixture
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

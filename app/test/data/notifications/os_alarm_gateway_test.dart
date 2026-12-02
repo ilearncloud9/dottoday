@@ -6,6 +6,7 @@ import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:dottoday/domain/notifications/exact_alarms.dart';
 import 'package:dottoday/domain/notifications/notification_health.dart';
 import 'package:dottoday/domain/notifications/sound_catalogue.dart';
+import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:dottoday/domain/notifications/wake_up_alarm.dart';
 import 'package:dottoday/domain/notifications/wake_up_arc.dart';
 import 'package:flutter/services.dart';
@@ -198,6 +199,69 @@ void main() {
       expect(sent['checkStart'], 'Start');
     },
   );
+
+  // Task alarms (ED-526, M21.4 parts 3 and 4): both phones arm them, each
+  // with its own sound file; Android also gets the ringing screen's words.
+  final task = TaskAlarm(
+    notificationId: 41,
+    occurrenceId: 'gym',
+    fireAtUtc: DateTime.utc(2026, 12, 2, 9),
+    sound: catalogueSound('start.bells')!,
+    title: 'Gym',
+    stopLabel: 'Stop',
+    snoozeLabel: 'Snooze',
+    snoozeMinutes: 10,
+    line: 'until 10:00 AM · 1 h',
+    startLabel: 'Start now',
+    snoozeForLabel: 'Snooze 10 min',
+    notTodayLabel: 'Not today',
+    minimal: true,
+  );
+
+  test('task alarms: both phones arm them; the Mac never calls', () async {
+    answer((call) => [41]);
+    expect(await _gateway(HealthPlatform.iphone).syncTaskAlarms([task]), {41});
+    expect(
+      (((calls.single.arguments as Map)['alarms'] as List).single
+          as Map)['sound'],
+      'start_bells.caf',
+    );
+    calls.clear();
+    expect(await _gateway(HealthPlatform.android).syncTaskAlarms([task]), {41});
+    final sent =
+        ((calls.single.arguments as Map)['alarms'] as List).single as Map;
+    expect(sent['id'], 'task:41');
+    expect(sent['sound'], 'start_bells');
+    expect(sent['line'], 'until 10:00 AM · 1 h');
+    expect(sent['start'], 'Start now');
+    expect(sent['snoozeFor'], 'Snooze 10 min');
+    expect(sent['notToday'], 'Not today');
+    expect(sent['snoozeMin'], 10);
+    expect(sent['minimal'], isTrue);
+    calls.clear();
+    expect(await _gateway(HealthPlatform.mac).syncTaskAlarms([task]), isEmpty);
+    expect(calls, isEmpty);
+  });
+
+  test('task alarm choices: read by kind, unknown ones dropped', () async {
+    answer(
+      (call) => [
+        {'occurrenceId': 'gym', 'kind': 'notToday'},
+        {'occurrenceId': 'run', 'kind': 'start'},
+        {'occurrenceId': 'tea', 'kind': 'stopped'},
+        {'occurrenceId': 'odd', 'kind': 'later'},
+      ],
+    );
+    final events = await _gateway(
+      HealthPlatform.android,
+    ).drainTaskAlarmEvents();
+    expect(calls.single.method, 'drainTaskEvents');
+    expect(events, [
+      (occurrenceId: 'gym', kind: TaskAlarmEventKind.notToday),
+      (occurrenceId: 'run', kind: TaskAlarmEventKind.start),
+      (occurrenceId: 'tea', kind: TaskAlarmEventKind.stopped),
+    ]);
+  });
 }
 
 /// "Alarms & reminders", allowed or not; counts the settings visits.

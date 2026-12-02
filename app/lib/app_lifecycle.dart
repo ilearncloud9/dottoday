@@ -85,20 +85,29 @@ Future<void> _drainAlarmEvents(WidgetRef ref) async {
   }
 }
 
-// A task alarm stopped on the alarm (ED-526): Today, with the card of the
-// last one stopped over it. The page's test (ED-530) stays where it is, so
-// its "Did it ring?" follows. At a cold start the navigator may not be up
-// yet, so the card waits for the first frame.
+// A choice made on a task alarm (ED-526): iPhone's Stop opens Today with
+// the card over it; Android's Start now and Not today are carried out over
+// Today. The page's test (ED-530) stays where it is, so its "Did it ring?"
+// follows. At a cold start the navigator may not be up yet, so it waits for
+// the first frame. Only the last choice opens anything.
 Future<void> _openTaskAlarmCard(WidgetRef ref) async {
-  final stops = await ref.read(alarmGatewayProvider).drainTaskAlarmStops();
-  if (stops.isEmpty) return;
+  final events = await ref.read(alarmGatewayProvider).drainTaskAlarmEvents();
+  if (events.isEmpty) return;
+  final last = events.last;
   final router = ref.read(routerProvider);
-  if (stops.last != TaskAlarm.testOccurrenceId) router.go(AppRoutes.today);
-  WidgetsBinding.instance.addPostFrameCallback((_) {
+  if (last.occurrenceId != TaskAlarm.testOccurrenceId) {
+    router.go(AppRoutes.today);
+  }
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
     final context =
         router.routerDelegate.navigatorKey.currentState?.overlay?.context;
     if (context == null) return;
-    unawaited(showTaskAlarmCard(context, stops.last));
+    // Earlier Not todays are carried out too; only the last opens anything.
+    for (final e in events.take(events.length - 1)) {
+      if (e.kind != TaskAlarmEventKind.notToday || !context.mounted) continue;
+      await carryOutTaskAlarmEvent(context, e);
+    }
+    if (context.mounted) await carryOutTaskAlarmEvent(context, last);
   });
 }
 

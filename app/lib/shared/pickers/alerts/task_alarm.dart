@@ -102,7 +102,8 @@ Future<bool> confirmTaskAlarm(BuildContext context) async {
 /// Up's (ED-344), this device's line, then Make it an alarm and Keep it a
 /// notification. The OS asks for its permission right after a yes. An
 /// iPhone on iOS 16–25 ([RingsHere.loud]) gets the board's loud-alert
-/// wording instead, its silent line in place of the ring line (ED-530).
+/// wording instead, its silent line in place of the ring line (ED-530);
+/// Android gets the board's own lines (M21.4 part 4).
 class TaskAlarmExplain extends StatelessWidget {
   const TaskAlarmExplain({this.line, super.key});
 
@@ -117,23 +118,12 @@ class TaskAlarmExplain extends StatelessWidget {
       RingsHere(:final loud) => loud,
       _ => false,
     };
+    final android = Theme.of(context).platform == TargetPlatform.android;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: DotSpace.m,
       children: [
-        for (final text
-            in loud
-                ? [
-                    l10n.taskAlarmLoudPlays,
-                    l10n.taskAlarmLoudSilent,
-                    l10n.taskAlarmExplainOff,
-                  ]
-                : [
-                    l10n.taskAlarmExplainRings,
-                    l10n.taskAlarmExplainKeeps,
-                    l10n.taskAlarmExplainStop,
-                    l10n.taskAlarmExplainOff,
-                  ])
+        for (final text in _lines(l10n, loud: loud, android: android))
           Text(text, style: body),
         if (line case final l? when !loud)
           Text(
@@ -154,4 +144,30 @@ class TaskAlarmExplain extends StatelessWidget {
       ],
     );
   }
+
+  /// What happens, as the board words it: iOS 26+'s alarm, an older
+  /// iPhone's loud alert (ED-530), or Android's full-screen alarm with its
+  /// three choices, which has no "Stop opens the task" line (M21.4 part 4).
+  static List<String> _lines(
+    AppLocalizations l10n, {
+    required bool loud,
+    required bool android,
+  }) => switch ((loud, android)) {
+    (true, _) => [
+      l10n.taskAlarmLoudPlays,
+      l10n.taskAlarmLoudSilent,
+      l10n.taskAlarmExplainOff,
+    ],
+    (false, true) => [
+      l10n.taskAlarmExplainRingsAndroid,
+      l10n.taskAlarmExplainKeepsAndroid,
+      l10n.taskAlarmExplainOff,
+    ],
+    (false, false) => [
+      l10n.taskAlarmExplainRings,
+      l10n.taskAlarmExplainKeeps,
+      l10n.taskAlarmExplainStop,
+      l10n.taskAlarmExplainOff,
+    ],
+  };
 }

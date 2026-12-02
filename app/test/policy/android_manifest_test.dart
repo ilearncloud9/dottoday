@@ -38,8 +38,10 @@ void main() {
     expect(_manifest, contains('android.speech.RecognitionService'));
   });
 
-  // Only the Wake Up ringing screen shows over the lock screen (docs/15
-  // W1b): the time and two buttons, never the task list.
+  // Only the two ringing screens show over the lock screen, never the task
+  // list: Wake Up's (docs/15 W1b: the time and two buttons) and a task
+  // alarm's (ED-531: the time, the ringing task's title and its three
+  // choices).
   test('no task list over the lock screen', () {
     final activities = RegExp(
       r'<activity\b[^>]*>',
@@ -47,9 +49,14 @@ void main() {
     final locked = activities.where(
       (a) => a.contains('showWhenLocked') || a.contains('turnScreenOn'),
     );
-    expect(locked, hasLength(1));
-    expect(locked.single, contains('.alarms.WakeUpAlarmActivity'));
-    expect(locked.single, contains('android:exported="false"'));
+    expect(locked, hasLength(2));
+    for (final name in const [
+      '.alarms.WakeUpAlarmActivity',
+      '.alarms.TaskAlarmActivity',
+    ]) {
+      final screen = locked.singleWhere((a) => a.contains('"$name"'));
+      expect(screen, contains('android:exported="false"'));
+    }
   });
 
   test('clock and zone changes re-arm through the background task', () {

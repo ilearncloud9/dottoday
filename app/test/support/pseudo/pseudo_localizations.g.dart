@@ -6952,6 +6952,18 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get taskAlarmTestTitle => pseudo(super.taskAlarmTestTitle);
 
   @override
+  String taskAlarmUntil(String time, String length) =>
+      pseudo(super.taskAlarmUntil(time, length));
+
+  @override
+  String get taskAlarmExplainRingsAndroid =>
+      pseudo(super.taskAlarmExplainRingsAndroid);
+
+  @override
+  String get taskAlarmExplainKeepsAndroid =>
+      pseudo(super.taskAlarmExplainKeepsAndroid);
+
+  @override
   String get taskAlarmLoudTitle => pseudo(super.taskAlarmLoudTitle);
 
   @override

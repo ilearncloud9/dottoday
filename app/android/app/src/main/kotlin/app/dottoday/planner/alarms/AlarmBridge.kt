@@ -72,6 +72,35 @@ object AlarmBridge {
                     }
                     result.success(null)
                 }
+                // Task alarms (ED-526, M21.4 part 4): their own store and ids.
+                "syncTasks" -> {
+                    val alarms = ((call.arguments as? Map<*, *>)?.get("alarms") as? List<*>).orEmpty()
+                        .mapNotNull { (it as? Map<*, *>)?.let(TaskAlarm::fromMap) }
+                    result.success(TaskAlarms.sync(context, alarms))
+                }
+                "testTask" -> {
+                    val alarm = (call.arguments as? Map<*, *>)?.let(TaskAlarm::fromMap)
+                    result.success(alarm != null && TaskAlarms.test(context, alarm))
+                }
+                "drainTaskEvents" -> result.success(TaskAlarms.drainEvents(context))
+                "disarmTasks" -> {
+                    TaskAlarms.disarmAll(context)
+                    result.success(null)
+                }
+                // The device test (integration_test/task_alarm_test.dart).
+                "taskRingingId" -> result.success(TaskRingService.instance?.ringingId)
+                "taskStored" -> result.success(
+                    TaskAlarms.all(context).map { mapOf("id" to it.id, "state" to it.state, "fireAtMs" to it.fireAtMs) },
+                )
+                "performTask" -> {
+                    val id = call.argument<String>("id").orEmpty()
+                    when (call.argument<String>("action")) {
+                        "snooze" -> TaskAlarmActions.snooze(context, id)
+                        "start" -> TaskAlarmActions.start(context, id)
+                        else -> TaskAlarmActions.notToday(context, id)
+                    }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }

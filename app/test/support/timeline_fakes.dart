@@ -904,13 +904,13 @@ final class FakeAlarmGateway implements AlarmGateway {
     return true;
   }
 
-  /// Handed out once by [drainTaskAlarmStops].
-  List<String> taskStops = [];
+  /// Handed out once by [drainTaskAlarmEvents].
+  List<TaskAlarmEvent> taskEvents = [];
 
   @override
-  Future<List<String>> drainTaskAlarmStops() async {
-    final out = taskStops;
-    taskStops = [];
+  Future<List<TaskAlarmEvent>> drainTaskAlarmEvents() async {
+    final out = taskEvents;
+    taskEvents = [];
     return out;
   }
 

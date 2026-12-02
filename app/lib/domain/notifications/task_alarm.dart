@@ -37,6 +37,11 @@ final class TaskAlarm {
     required this.stopLabel,
     required this.snoozeLabel,
     required this.snoozeMinutes,
+    this.line = '',
+    this.startLabel = '',
+    this.snoozeForLabel = '',
+    this.notTodayLabel = '',
+    this.minimal = false,
   });
 
   /// Stopping the test alarm opens its card with this id (ED-530).
@@ -65,9 +70,27 @@ final class TaskAlarm {
   /// Snooze's length, `taskAlarmSnoozeMin` (ED-530).
   final int snoozeMinutes;
 
+  /// Android's ringing screen, which Dottoday draws (ED-526 step 3):
+  /// "until 10:30 AM · 1 h 30", Start now, "Snooze 5 min", Not today, and
+  /// whether it is Minimal mode's screen. iOS's alarm shows none of them.
+  final String line;
+  final String startLabel;
+  final String snoozeForLabel;
+  final String notTodayLabel;
+  final bool minimal;
+
   /// The alarm's own id on the OS side, never a Wake Up's (`wakeup:…`);
   /// the test's is `task:test`, which a sync leaves alone.
   String get id => occurrenceId == testOccurrenceId
       ? 'task:$testOccurrenceId'
       : 'task:$notificationId';
 }
+
+/// What was chosen on a task alarm, for the app to carry out (ED-526):
+/// iPhone's Stop opens the card; Android's ringing screen has the card's
+/// choices itself, so Start now opens Focus and Not today moves the task to
+/// the Inbox when the app next runs.
+enum TaskAlarmEventKind { stopped, start, notToday }
+
+/// One choice on the alarm of the task [occurrenceId].
+typedef TaskAlarmEvent = ({String occurrenceId, TaskAlarmEventKind kind});

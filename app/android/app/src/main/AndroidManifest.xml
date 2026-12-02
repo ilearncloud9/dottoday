@@ -26,10 +26,14 @@
          Android 12+; asked at the first tap on the mic, after Dottoday's own
          rationale. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <!-- The Wake Up alarm's ringing (docs/15 W1b, ADR-0017): a foreground
-         service that plays the alarm for at most 10 minutes, with vibration. -->
+    <!-- The Wake Up alarm's and task alarms' ringing (docs/15 W1b, ADR-0017,
+         ED-531): a foreground service that plays the alarm for at most 10
+         minutes, with vibration. Android 14+ runs it as the alarm-app type
+         (systemExempted, through USE_EXACT_ALARM) so it may start right
+         after a reboot; Android 10-13 as mediaPlayback. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Walk, the step mission (docs/15 §8): asked when it is picked. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
@@ -186,7 +190,22 @@
         <service
             android:name=".alarms.WakeUpRingService"
             android:exported="false"
-            android:foregroundServiceType="mediaPlayback"/>
+            android:foregroundServiceType="mediaPlayback|systemExempted"/>
+        <!-- Task alarms (ED-526, M21.4 part 4): their ringing service and
+             screen; their ring and buttons go through WakeUpAlarmReceiver. -->
+        <service
+            android:name=".alarms.TaskRingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|systemExempted"/>
+        <activity
+            android:name=".alarms.TaskAlarmActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=""
+            android:theme="@style/NormalTheme"/>
         <activity
             android:name=".alarms.WakeUpAlarmActivity"
             android:exported="false"

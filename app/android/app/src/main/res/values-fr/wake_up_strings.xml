@@ -5,4 +5,6 @@
     <string name="wake_up_channel">Alarme du réveil</string>
     <string name="wake_up_snoozed">Répétition jusqu\'à %1$s</string>
     <string name="wake_up_check_channel">Vérification du réveil</string>
+    <!-- Task alarms' notification channel (ED-526, M21.4 part 4). -->
+    <string name="task_alarms_channel">Alarmes des tâches</string>
 </resources>

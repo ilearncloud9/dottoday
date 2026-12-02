@@ -7,24 +7,15 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.media.AudioAttributes
-import android.media.AudioManager
-import android.media.MediaPlayer
-import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.VibrationEffect
-import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import app.dottoday.planner.R
 
 /**
  * Rings one Wake Up alarm (docs/15 W1b): a foreground service so the ring
- * outlives the app, playing the alarm's cue on the alarm stream (it ignores
- * media volume and rings through Do Not Disturb while "Alarms" is allowed)
- * from 40 % up to that stream's volume over the ramp, with vibration. Its
+ * outlives the app, playing the alarm's cue through [AlarmSound]. Its
  * notification carries the full-screen [WakeUpAlarmActivity] and the same
  * two buttons, so a revoked full-screen intent still leaves a ringing
  * heads-up (15 §2). It stops on "I'm up", on Snooze and after [CAP_MS];
@@ -33,7 +24,7 @@ import app.dottoday.planner.R
  */
 class WakeUpRingService : Service() {
     private val handler = Handler(Looper.getMainLooper())
-    private var player: MediaPlayer? = null
+    private val sound = AlarmSound(this, handler)
     private var ringing: String? = null
 
     /** The alarm ringing now, if any. */
@@ -64,8 +55,7 @@ class WakeUpRingService : Service() {
         WakeUpAlarms.put(this, alarm.copy(state = WakeUpAlarm.RINGING))
         WakeUpAlarms.record(this, alarm.id, "rang")
         notes().cancel(WakeUpActions.SNOOZED_NOTE)
-        play(alarm)
-        vibrate()
+        sound.start(alarm.sound, alarm.rampSec)
         handler.removeCallbacks(cap)
         // A mission morning's re-ring stops at the mission's own cap.
         val left = if (alarm.missionSinceMs > 0) alarm.missionSinceMs + WakeUpActions.MISSION_CAP_MS - now else CAP_MS
@@ -76,9 +66,7 @@ class WakeUpRingService : Service() {
     /** Stops the sound and the service; the alarm's state is the caller's. */
     fun silence() {
         handler.removeCallbacksAndMessages(null)
-        player?.run { runCatching { stop() }; release() }
-        player = null
-        vibrator().cancel()
+        sound.stop()
         ringing = null
         instance = null
         WakeUpAlarmActivity.close()
@@ -94,11 +82,7 @@ class WakeUpRingService : Service() {
     private fun startForeground(alarm: WakeUpAlarm?) {
         ensureChannel(this)
         val note = if (alarm == null) bare() else ringNote(alarm)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(RING_NOTE, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-        } else {
-            startForeground(RING_NOTE, note)
-        }
+        startRinging(this, RING_NOTE, note)
     }
 
     private fun bare(): Notification = NotificationCompat.Builder(this, CHANNEL)
@@ -134,50 +118,6 @@ class WakeUpRingService : Service() {
         return builder.addAction(0, alarm.stop, WakeUpActions.upIntent(this, alarm)).build()
     }
 
-    private fun play(alarm: WakeUpAlarm) {
-        player?.release()
-        // keep.xml keeps every sound prefix: they are only named at run time.
-        @Suppress("DiscouragedApi")
-        val res = resources.getIdentifier(alarm.sound, "raw", packageName)
-            .takeIf { it != 0 }
-            ?: resources.getIdentifier("dot_alarm", "raw", packageName)
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        val audio = getSystemService(AudioManager::class.java)
-        val p = MediaPlayer.create(this, res, attributes, audio.generateAudioSessionId()) ?: return
-        p.isLooping = true
-        player = p
-        ramp(p, alarm.rampSec)
-        p.start()
-    }
-
-    /** 40 % to the stream's own volume over [seconds] (15 §4, 0 = at once). */
-    private fun ramp(p: MediaPlayer, seconds: Int) {
-        if (seconds <= 0) return p.setVolume(1f, 1f)
-        val steps = seconds * 2
-        for (i in 0..steps) {
-            handler.postDelayed({
-                val v = START_VOLUME + (1f - START_VOLUME) * i / steps
-                runCatching { p.setVolume(v, v) }
-            }, i * 500L)
-        }
-    }
-
-    private fun vibrate() {
-        val pattern = longArrayOf(0, 600, 400, 600, 1400)
-        vibrator().vibrate(VibrationEffect.createWaveform(pattern, 0))
-    }
-
-    private fun vibrator() =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            getSystemService(VibratorManager::class.java).defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
-        }
-
     private fun notes() = getSystemService(NotificationManager::class.java)
 
     companion object {
@@ -187,7 +127,6 @@ class WakeUpRingService : Service() {
 
         /** The ringing cap (15 §4): it stops itself after 10 minutes. */
         private const val CAP_MS = 10 * 60 * 1000L
-        private const val START_VOLUME = 0.4f
 
         /** The one ringing service, if any (same process as its callers). */
         @Volatile

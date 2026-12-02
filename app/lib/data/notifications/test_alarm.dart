@@ -104,7 +104,11 @@ class TestAlarm extends _$TestAlarm {
   Future<DateTime> sendTask() async {
     final at = ref.read(clockProvider).nowUtc().add(TestAlarmStore.delay);
     final profile = await ref.read(localProfileProvider.future);
-    final alarm = composeTestTaskAlarm(profile, at);
+    final alarm = composeTestTaskAlarm(
+      profile,
+      at,
+      minimal: readSimplified(ref, FeatureId.taskAlarms),
+    );
     if (await ref.read(alarmGatewayProvider).testTaskAlarm(alarm)) return at;
     return send();
   }

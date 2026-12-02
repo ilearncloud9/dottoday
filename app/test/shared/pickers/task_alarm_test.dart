@@ -16,6 +16,7 @@ Future<Future<bool?>> _explain(
   WidgetTester tester,
   AlarmRingLine? line, {
   ThemeMode mode = ThemeMode.light,
+  TargetPlatform platform = TargetPlatform.iOS,
 }) async {
   tester.view
     ..physicalSize = const Size(390, 844)
@@ -24,8 +25,8 @@ Future<Future<bool?>> _explain(
   late BuildContext ctx;
   await tester.pumpWidget(
     MaterialApp(
-      theme: DotTheme.light(),
-      darkTheme: DotTheme.dark(),
+      theme: DotTheme.light().copyWith(platform: platform),
+      darkTheme: DotTheme.dark().copyWith(platform: platform),
       themeMode: mode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -100,6 +101,23 @@ void main() {
     await tester.tap(find.text('Make it a loud alert'));
     await tester.pumpAndSettle();
     expect(await result, isTrue);
+  });
+
+  testWidgets("Android: the board's lines, all three choices on the alarm", (
+    tester,
+  ) async {
+    await _explain(tester, const RingsHere(), platform: TargetPlatform.android);
+    for (final text in [
+      'This alert will ring like an alarm and fill the screen, even in Do '
+          'Not Disturb.',
+      'It keeps ringing until you stop it or snooze it, with Start, Snooze '
+          'and Not today right there.',
+      'Alarms ring on this device.',
+      'Make it an alarm',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.textContaining('Dottoday opens on the task'), findsNothing);
   });
 
   testWidgets('meets a11y guidelines in both themes', (tester) async {

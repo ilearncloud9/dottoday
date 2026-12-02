@@ -8732,6 +8732,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskAlarmTestTitle => 'Testalarm';
 
   @override
+  String taskAlarmUntil(String time, String length) {
+    return 'bis $time · $length';
+  }
+
+  @override
+  String get taskAlarmExplainRingsAndroid =>
+      'Diese Erinnerung klingelt wie ein Wecker und füllt den Bildschirm, auch bei „Bitte nicht stören“.';
+
+  @override
+  String get taskAlarmExplainKeepsAndroid =>
+      'Er klingelt, bis du ihn stoppst oder schlummern lässt, mit Starten, Schlummern und Heute nicht direkt dabei.';
+
+  @override
   String get taskAlarmLoudTitle => 'Zu einer lauten Erinnerung machen?';
 
   @override
