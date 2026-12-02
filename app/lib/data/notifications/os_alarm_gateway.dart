@@ -115,11 +115,15 @@ final class OsAlarmGateway implements AlarmGateway {
   }
 
   @override
-  Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms) async {
+  Future<Set<int>?> syncTaskAlarms(
+    List<TaskAlarm> alarms, {
+    required Set<String> live,
+  }) async {
     if (!_native) return const {};
     try {
       final armed = await _channel.invokeListMethod<int>('syncTasks', {
         'alarms': [for (final a in alarms) _taskToChannel(a)],
+        'live': live.toList(),
       });
       return {...?armed};
     } on MissingPluginException {
@@ -192,6 +196,8 @@ final class OsAlarmGateway implements AlarmGateway {
     'snoozeFor': a.snoozeForLabel,
     'notToday': a.notTodayLabel,
     'minimal': a.minimal,
+    if (a.taskStartUtc case final start?)
+      'taskStartMs': start.millisecondsSinceEpoch,
   };
 
   AlarmEvent? _event(Map<Object?, Object?> e) {

@@ -282,9 +282,10 @@ AppLocalizations notificationL10n(String locale) {
 }
 
 /// The task's start on the profile's clock, 12 h or 24 h as set (null
-/// follows the OS, docs/05).
-String notificationTime(DateTime utc, Profile profile) {
-  final local = tz.TZDateTime.from(utc, tz.getLocation(profile.tzId));
+/// follows the OS, docs/05), in [tzId] when given (a task's own zone),
+/// else the profile's.
+String notificationTime(DateTime utc, Profile profile, {String? tzId}) {
+  final local = tz.TZDateTime.from(utc, tz.getLocation(tzId ?? profile.tzId));
   final use24h =
       profile.settings.use24h ??
       PlatformDispatcher.instance.alwaysUse24HourFormat;

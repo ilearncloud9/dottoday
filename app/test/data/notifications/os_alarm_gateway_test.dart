@@ -216,18 +216,29 @@ void main() {
     snoozeForLabel: 'Snooze 10 min',
     notTodayLabel: 'Not today',
     minimal: true,
+    taskStartUtc: DateTime.utc(2026, 12, 2, 9),
   );
 
   test('task alarms: both phones arm them; the Mac never calls', () async {
     answer((call) => [41]);
-    expect(await _gateway(HealthPlatform.iphone).syncTaskAlarms([task]), {41});
+    expect(
+      await _gateway(
+        HealthPlatform.iphone,
+      ).syncTaskAlarms([task], live: {'gym@1'}),
+      {41},
+    );
     expect(
       (((calls.single.arguments as Map)['alarms'] as List).single
           as Map)['sound'],
       'start_bells.caf',
     );
     calls.clear();
-    expect(await _gateway(HealthPlatform.android).syncTaskAlarms([task]), {41});
+    expect(
+      await _gateway(
+        HealthPlatform.android,
+      ).syncTaskAlarms([task], live: {'gym@1'}),
+      {41},
+    );
     final sent =
         ((calls.single.arguments as Map)['alarms'] as List).single as Map;
     expect(sent['id'], 'task:41');
@@ -238,8 +249,17 @@ void main() {
     expect(sent['notToday'], 'Not today');
     expect(sent['snoozeMin'], 10);
     expect(sent['minimal'], isTrue);
+    expect(
+      sent['taskStartMs'],
+      DateTime.utc(2026, 12, 2, 9).millisecondsSinceEpoch,
+    );
+    // What a snoozed or ringing alarm needs to go on (M21.4 part 5).
+    expect((calls.single.arguments as Map)['live'], ['gym@1']);
     calls.clear();
-    expect(await _gateway(HealthPlatform.mac).syncTaskAlarms([task]), isEmpty);
+    expect(
+      await _gateway(HealthPlatform.mac).syncTaskAlarms([task], live: const {}),
+      isEmpty,
+    );
     expect(calls, isEmpty);
   });
 

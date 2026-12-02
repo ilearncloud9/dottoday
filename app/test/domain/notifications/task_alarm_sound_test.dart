@@ -73,5 +73,21 @@ void main() {
         0,
       );
     });
+
+    test("a repeat without its own alerts counts its series' (M21.4 "
+        'part 5)', () {
+      final repeat = task.copyWith(alerts: null, seriesId: 's1');
+      expect(countAlarmAlerts([repeat], now), 0);
+      expect(
+        countAlarmAlerts(
+          [repeat],
+          now,
+          seriesAlerts: {
+            's1': const [Alert(kind: AlertKind.atStart, alarm: true)],
+          },
+        ),
+        1,
+      );
+    });
   });
 }

@@ -1,3 +1,5 @@
+import 'package:dottoday/domain/entities/enums.dart';
+import 'package:dottoday/domain/entities/occurrence.dart';
 import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/sound_catalogue.dart';
 import 'package:dottoday/domain/notifications/sound_resolution.dart';
@@ -42,7 +44,23 @@ final class TaskAlarm {
     this.snoozeForLabel = '',
     this.notTodayLabel = '',
     this.minimal = false,
+    this.taskStartUtc,
   });
+
+  /// How [liveTasks] names a task still planned at [startUtc]: a snoozed
+  /// alarm stays only while its task's key is among them (M21.4 part 5).
+  static String liveKey(String occurrenceId, DateTime startUtc) =>
+      '$occurrenceId@${startUtc.millisecondsSinceEpoch}';
+
+  /// The keys ([liveKey]) of [tasks] still planned and not deleted: what a
+  /// snoozed or ringing alarm needs to go on (M21.4 part 5). A task done,
+  /// deleted or moved since its alarm rang ends that alarm at the next sync.
+  static Set<String> liveTasks(Iterable<Occurrence> tasks) => {
+    for (final o in tasks)
+      if (o.startUtc case final start?
+          when o.deletedAt == null && o.status == OccurrenceStatus.planned)
+        liveKey(o.id, start),
+  };
 
   /// Stopping the test alarm opens its card with this id (ED-530).
   static const testOccurrenceId = 'test';
@@ -78,6 +96,10 @@ final class TaskAlarm {
   final String snoozeForLabel;
   final String notTodayLabel;
   final bool minimal;
+
+  /// The task's start when this was armed, for [liveKey]; null for the
+  /// test alarm, which a sync never ends.
+  final DateTime? taskStartUtc;
 
   /// The alarm's own id on the OS side, never a Wake Up's (`wakeup:…`);
   /// the test's is `task:test`, which a sync leaves alone.

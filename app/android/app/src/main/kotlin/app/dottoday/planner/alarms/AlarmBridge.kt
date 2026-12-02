@@ -74,9 +74,11 @@ object AlarmBridge {
                 }
                 // Task alarms (ED-526, M21.4 part 4): their own store and ids.
                 "syncTasks" -> {
-                    val alarms = ((call.arguments as? Map<*, *>)?.get("alarms") as? List<*>).orEmpty()
+                    val args = call.arguments as? Map<*, *>
+                    val alarms = (args?.get("alarms") as? List<*>).orEmpty()
                         .mapNotNull { (it as? Map<*, *>)?.let(TaskAlarm::fromMap) }
-                    result.success(TaskAlarms.sync(context, alarms))
+                    val live = (args?.get("live") as? List<*>).orEmpty().filterIsInstance<String>().toSet()
+                    result.success(TaskAlarms.sync(context, alarms, live))
                 }
                 "testTask" -> {
                     val alarm = (call.arguments as? Map<*, *>)?.let(TaskAlarm::fromMap)

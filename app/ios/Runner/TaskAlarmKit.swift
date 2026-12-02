@@ -27,8 +27,14 @@ import os
     var stop: String
     var snooze: String
     var snoozeMin: Int
-    /// Re-armed by Snooze: kept until it rings, whatever the app plans.
+    /// The task's start when armed (0 for the test): see [liveKey].
+    var taskStartMs: Int64 = 0
+    /// Re-armed by Snooze: kept while its task is still planned ([liveKey]).
     var snoozed = false
+
+    /// How the app names this task while it is still planned at the same
+    /// start (lib/domain/notifications/task_alarm.dart `liveKey`).
+    var liveKey: String { "\(occurrenceId)@\(taskStartMs)" }
 
     init?(_ map: [String: Any]) {
       guard let id = map["id"] as? String, let n = map["notificationId"] as? NSNumber,
@@ -45,6 +51,7 @@ import os
       self.stop = stop
       self.snooze = snooze
       snoozeMin = (map["snoozeMin"] as? NSNumber)?.intValue ?? 0
+      taskStartMs = (map["taskStartMs"] as? NSNumber)?.int64Value ?? 0
     }
   }
 
@@ -64,15 +71,22 @@ import os
 
     /// Makes [specs] the armed task alarms; returns the notification ids
     /// armed, which the app then leaves off the notification path (R-10).
-    /// One ringing, or re-armed by Snooze, stays until it rings.
-    static func sync(_ specs: [TaskAlarmSpec]) async -> [Int] {
+    /// One ringing stays; one re-armed by Snooze stays while its task is in
+    /// [tasks] (done, deleted or moved, it ends: M21.4 part 5). One sync at
+    /// a time with Wake Up's and Snooze ([AlarmSyncLock]).
+    static func sync(_ specs: [TaskAlarmSpec], tasks: Set<String>) async -> [Int] {
+      await AlarmSyncLock.run { await locked(specs, tasks: tasks) }
+    }
+
+    private static func locked(_ specs: [TaskAlarmSpec], tasks: Set<String>) async -> [Int] {
       let stored = load()
       let live = (try? manager.alarms) ?? []
       let wanted = manager.authorizationState == .authorized ? specs : []
       // The page's test (ED-530) is no planned alarm: a sync leaves it.
       func held(_ alarm: Alarm) -> Bool {
-        alarm.state != .scheduled || stored[alarm.id.uuidString]?.snoozed == true
-          || alarm.id == WakeUpAlarms.uuid(testId)
+        if alarm.state != .scheduled || alarm.id == WakeUpAlarms.uuid(testId) { return true }
+        guard let spec = stored[alarm.id.uuidString], spec.snoozed else { return false }
+        return tasks.contains(spec.liveKey)
       }
       var next: [String: TaskAlarmSpec] = [:]
       for alarm in live where stored[alarm.id.uuidString] != nil {
@@ -84,6 +98,11 @@ import os
         let same = wanted.contains { WakeUpAlarms.uuid($0.id) == alarm.id && $0 == stored[key] }
         if !same { try? manager.cancel(id: alarm.id) }
       }
+      // Claimed in the store before iOS has them, so a Wake Up sync never
+      // takes one for its own stray alarm (M21.4 part 5).
+      var claimed = next
+      for spec in wanted { claimed[WakeUpAlarms.uuid(spec.id).uuidString] = spec }
+      save(claimed)
       var armed: [Int] = []
       for spec in wanted {
         let key = WakeUpAlarms.uuid(spec.id).uuidString
@@ -103,15 +122,23 @@ import os
     /// synced set; false without permission, so the app sends a
     /// notification instead.
     static func test(_ spec: TaskAlarmSpec) async -> Bool {
+      await AlarmSyncLock.run { await lockedTest(spec) }
+    }
+
+    private static func lockedTest(_ spec: TaskAlarmSpec) async -> Bool {
       guard manager.authorizationState == .authorized else { return false }
       let id = WakeUpAlarms.uuid(testId)
       try? manager.cancel(id: id)
       var test = spec
       test.id = testId
-      guard await tryArm(test) else { return false }
       var stored = load()
       stored[id.uuidString] = test
       save(stored)
+      guard await tryArm(test) else {
+        stored[id.uuidString] = nil
+        save(stored)
+        return false
+      }
       return true
     }
 
@@ -132,6 +159,10 @@ import os
     /// Snooze (`SnoozeTaskAlarmIntent`): ends this ring and rings again
     /// `snoozeMin` from now, with the app closed.
     static func snooze(_ key: String) async {
+      await AlarmSyncLock.run { await lockedSnooze(key) }
+    }
+
+    private static func lockedSnooze(_ key: String) async {
       guard let id = UUID(uuidString: key) else { return }
       try? manager.stop(id: id)
       var stored = load()
@@ -139,9 +170,14 @@ import os
       spec.snoozed = true
       spec.fireAtMs = Int64((Date().timeIntervalSince1970 + Double(spec.snoozeMin * 60)) * 1000)
       try? manager.cancel(id: id)
-      guard await tryArm(spec) else { return }
+      // Saved first, so a Wake Up sync sees it as a task alarm.
       stored[key] = spec
       save(stored)
+      guard await tryArm(spec) else {
+        stored[key] = nil
+        save(stored)
+        return
+      }
     }
 
     /// The tasks stopped since the last drain, oldest first; clears them.

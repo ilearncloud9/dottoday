@@ -918,13 +918,13 @@ Rules for every task in M18 to M22:
   - [x] iPad and iOS 18 checks done 2026-12-01 (ED-525): today's changes pass on iPadOS 26.5 and iOS 18.6; the empty day's in-thread buttons clear Day ▾.
   - [x] iOS 16/17 fallbacks closed 2026-12-01 (owner): Xcode 27.2 runs no iOS 16 or 17 simulator; iOS 18.6 accepted as the oldest checked; a real iOS 16/17 device would still cover it (`M21_QA_LEDGER.md`).
 
-- [ ] M21.4 Task alarms (ED-526, owner request, approved design): any alert can ring as an alarm.
+- [x] M21.4 Task alarms (ED-526, owner request, approved design): any alert can ring as an alarm.
   - [x] Part 1 done 2026-12-01 (ED-527), model and rules: `Alert.alarm` (a field in the alerts JSON: no schema change, no migration); `Settings.taskAlarms` (the master switch); `FeatureId.taskAlarms` and its docs/14 §3 row (Simplified in Minimal, ED-528) before any view; `alarm_policy.dart` reads it (quiet hours never silence it); the ringing device is Wake Up's (ED-084). Unit tests.
   - [x] Part 2 done 2026-12-01 (ED-528), the choice and the explainer: the Notification / Alarm pill on every alert row (iOS pull-down, Material menu), the first-time explainer with the ring line, "at start (alarm)" in summaries, Settings › Reminders › Task alarms; Minimal mode corrected to Simplified. Strings in en/de/fr/es; widget tests and goldens.
   - [x] Part 3, iPhone and iPad, done 2026-12-01 (ED-529; rung on the owner's iPhone): AlarmKit task alarms beside Wake Up's (their own ids, so a Wake Up sync never clears them), Stop and Snooze; Stop opens the task card (Start now, Snooze 5 min, Not today); iOS 16–25 gets a loud time-sensitive alert.
   - [x] Part 3b, the Task alarms page, done 2026-12-02 (ED-526 step 4, ED-530): Settings › Reminders › Task alarms opens a page with the count, Alarm sounds on, the alarm sound ("Same as Wake Up" by default), its own Vary the sound, snooze length (5/10/15) and Send a test alarm; the explainer's iOS 16–25 wording ("Make it a loud alert"). Goldens on every width.
   - [x] Part 4, Android, done 2026-12-02 (ED-531): task alarms on the alarm clock with the full-screen ringing screen (phone and tablet frames, Minimal, Start now, Snooze, Not today), choices carried out by the app, a late ring after a restart; both ringing services use the alarm-app foreground type (`systemExempted`) on Android 14+. Play's full-screen-intent and foreground-service declarations listed in docs/08. Checked on the phone and tablet emulators.
-  - [ ] Part 5: the full suite, a review page, QA ledger rows.
+  - [x] Part 5 done 2026-12-02 (ED-532): the full suite, a review page (https://claude.ai/artifact/KCAFK5R4JFYzyk2PP7LWz6), an independent code review and its fixes, QA ledger rows.
 
 ## Milestone 22 — Release (owner gates throughout)
 

@@ -887,10 +887,17 @@ final class FakeAlarmGateway implements AlarmGateway {
   /// while [arms].
   List<TaskAlarm> taskAlarms = const [];
 
+  /// The last [syncTaskAlarms]' live tasks ([TaskAlarm.liveTasks]).
+  Set<String> liveTasks = const {};
+
   @override
-  Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms) async {
+  Future<Set<int>?> syncTaskAlarms(
+    List<TaskAlarm> alarms, {
+    required Set<String> live,
+  }) async {
     if (!reachable) return null;
     taskAlarms = alarms;
+    liveTasks = live;
     return {
       if (arms)
         for (final a in alarms) a.notificationId,

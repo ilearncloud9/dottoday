@@ -35,6 +35,9 @@ Future<List<Map<Object?, Object?>>> _events() async =>
     await _channel.invokeListMethod<Map<Object?, Object?>>('drainTaskEvents') ??
     const [];
 
+// Each test alarm's task starts here: [_live] keeps it planned.
+const _startMs = 1796000000000;
+
 Map<String, Object> _alarm(String id, {required int inMs}) => {
   'id': id,
   'notificationId': id.hashCode,
@@ -50,10 +53,21 @@ Map<String, Object> _alarm(String id, {required int inMs}) => {
   'snoozeFor': 'Snooze 5 min',
   'notToday': 'Not today',
   'minimal': _minimal,
+  'taskStartMs': _startMs,
 };
 
-Future<void> _sync(List<Map<String, Object>> alarms) =>
-    _channel.invokeMethod<Object>('syncTasks', {'alarms': alarms});
+/// [ids]' tasks as still planned (M21.4 part 5).
+List<String> _live(List<String> ids) => [
+  for (final id in ids) 'occ-$id@$_startMs',
+];
+
+Future<void> _sync(
+  List<Map<String, Object>> alarms, {
+  List<String> live = const [],
+}) => _channel.invokeMethod<Object>('syncTasks', {
+  'alarms': alarms,
+  'live': live,
+});
 
 Future<void> _perform(String action, String id) =>
     _channel.invokeMethod<void>('performTask', {'action': action, 'id': id});
@@ -95,8 +109,8 @@ void main() {
       snoozed?['fireAtMs'] as int,
       greaterThan(DateTime.now().millisecondsSinceEpoch + 4 * 60000),
     );
-    // Only a choice ends a snoozed alarm, not a resync.
-    await _sync(const []);
+    // A resync keeps a snoozed alarm while its task is planned.
+    await _sync(const [], live: _live([id]));
     expect(await _stored(id), isNotNull);
     expect(
       await _events(),
@@ -145,5 +159,49 @@ void main() {
     await _perform('start', 'task:test');
     expect(await _events(), isEmpty);
     expect(await _stored('task:test'), isNull);
+  });
+
+  testWidgets('a snoozed alarm whose task is done or moved ends at the next '
+      'sync (M21.4 part 5)', (tester) async {
+    if (!android || _forReboot || _hold > 0) return;
+    await startApp(tester);
+    await _events();
+    const id = 'task:9003';
+    await _sync([_alarm(id, inMs: 3000)]);
+    await waitUntil(
+      tester,
+      () async => await _ringing() == id,
+      timeout: const Duration(seconds: 30),
+    );
+    await _perform('snooze', id);
+    await waitUntil(tester, () async => await _ringing() == null);
+    expect((await _stored(id))?['state'], 'snoozed');
+    await _sync(const []);
+    expect(await _stored(id), isNull);
+    expect(await _events(), isEmpty);
+  });
+
+  testWidgets('two at the same minute: the second waits, then rings once '
+      'the first is answered (M21.4 part 5)', (tester) async {
+    if (!android || _forReboot || _hold > 0) return;
+    await startApp(tester);
+    await _events();
+    const first = 'task:9004';
+    const second = 'task:9005';
+    await _sync([_alarm(first, inMs: 3000), _alarm(second, inMs: 4000)]);
+    await waitUntil(
+      tester,
+      () async => (await _stored(second))?['state'] == 'waiting',
+      timeout: const Duration(seconds: 30),
+    );
+    expect(await _ringing(), first);
+    await _perform('notToday', first);
+    await waitUntil(tester, () async => await _ringing() == second);
+    await _perform('start', second);
+    await waitUntil(tester, () async => await _ringing() == null);
+    expect(await _events(), [
+      {'occurrenceId': 'occ-$first', 'kind': 'notToday'},
+      {'occurrenceId': 'occ-$second', 'kind': 'start'},
+    ]);
   });
 }

@@ -88,7 +88,7 @@ final class TestAlarmProvider extends $NotifierProvider<TestAlarm, void> {
   }
 }
 
-String _$testAlarmHash() => r'5f52c51e3f6b4df1a713cceafbfb0bba60059b72';
+String _$testAlarmHash() => r'4b4310f871664765efd7abd161c5ec8289db198a';
 
 /// Sends or cancels the test alarm, then re-plans so the OS holds exactly
 /// what the store says.

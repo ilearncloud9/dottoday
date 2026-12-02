@@ -4,7 +4,6 @@ import 'package:dottoday/core/clock/clock_provider.dart';
 import 'package:dottoday/core/clock/minute_tick.dart';
 import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/data/repositories/repository_providers.dart';
-import 'package:dottoday/domain/entities/alert.dart';
 import 'package:dottoday/domain/entities/occurrence.dart';
 import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/entities/subtask.dart';
@@ -138,19 +137,6 @@ Stream<Map<String, Subtask>> dayFirstSteps(Ref ref, DateTime date) {
       };
     });
   });
-}
-
-/// Alerts of each active series, inherited by occurrences without their
-/// own (`alerts` null, docs/05).
-@Riverpod(keepAlive: true)
-Stream<Map<String, List<Alert>>> seriesAlerts(Ref ref) {
-  final profile = ref.watch(currentProfileProvider.future);
-  final repo = ref.watch(seriesRepositoryProvider);
-  return Stream.fromFuture(profile).asyncExpand(
-    (profile) => repo
-        .watchActive(profile.id)
-        .map((all) => {for (final s in all) s.id: s.alerts}),
-  );
 }
 
 /// [date]'s timeline, held while it loads: nothing may be watching it

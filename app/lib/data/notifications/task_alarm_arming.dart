@@ -50,7 +50,10 @@ final class TaskAlarmArming {
     final known = await _read();
     // Nothing to arm and nothing armed: no call, as on the Mac and web.
     if (alarms.isEmpty && known == null) return const {};
-    final armed = await _gateway.syncTaskAlarms(alarms);
+    final armed = await _gateway.syncTaskAlarms(
+      alarms,
+      live: TaskAlarm.liveTasks(tasks.values),
+    );
     if (armed == null) return known ?? const {};
     await _write(armed.isEmpty ? null : armed);
     return armed;
@@ -101,11 +104,13 @@ TaskAlarm composeTaskAlarm(
     notificationId: planned.id,
     occurrenceId: task.id,
     fireAtUtc: planned.fireAtUtc,
+    taskStartUtc: task.startUtc,
     title: task.title,
+    // In the task's own zone, as its card shows it.
     line: end == null
         ? ''
         : l10n.taskAlarmUntil(
-            notificationTime(end, profile),
+            notificationTime(end, profile, tzId: task.tzId),
             notificationLength(l10n, task.durationMin),
           ),
     minimal: minimal,
@@ -136,6 +141,7 @@ TaskAlarm _compose(
   required String title,
   required String line,
   required bool minimal,
+  DateTime? taskStartUtc,
 }) {
   final l10n = notificationL10n(profile.locale);
   final day = tz.TZDateTime.from(fireAtUtc, tz.getLocation(profile.tzId));
@@ -154,5 +160,6 @@ TaskAlarm _compose(
     snoozeForLabel: l10n.taskAlarmSnoozeFor(snooze),
     notTodayLabel: l10n.taskAlarmNotToday,
     minimal: minimal,
+    taskStartUtc: taskStartUtc,
   );
 }

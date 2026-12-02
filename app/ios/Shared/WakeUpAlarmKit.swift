@@ -8,6 +8,39 @@ import os
   import AlarmKit
   import SwiftUI
 
+  /// Runs AlarmKit changes one at a time in this process (M21.4 part 5):
+  /// Wake Up's and the task alarms' syncs, tests and snoozes each read the
+  /// armed set, await iOS, then save; two at once could cancel each other's
+  /// alarms or undo a Snooze.
+  actor AlarmSyncLock {
+    static let shared = AlarmSyncLock()
+    private var busy = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    private func lock() async {
+      guard busy else {
+        busy = true
+        return
+      }
+      await withCheckedContinuation { waiting.append($0) }
+    }
+
+    private func unlock() {
+      if waiting.isEmpty {
+        busy = false
+      } else {
+        waiting.removeFirst().resume()
+      }
+    }
+
+    static func run<T>(_ body: () async -> T) async -> T {
+      await shared.lock()
+      let result = await body()
+      await shared.unlock()
+      return result
+    }
+  }
+
   /// What a Wake Up alarm's Live Activity shows (DottodayWidgets
   /// `WakeUpAlarmActivity`, docs/15 W1b; E-R2-19-B, ED-464): "Wake Up", the
   /// Snooze label, what the day starts with and its dots. Optional, so an
@@ -139,6 +172,10 @@ import os
     /// alarm ringing, counting down a snooze or re-ringing a mission stays,
     /// as does the test alarm. Without permission nothing is armed.
     static func sync(_ specs: [WakeUpAlarmSpec]) async -> [Int64] {
+      await AlarmSyncLock.run { await locked(specs) }
+    }
+
+    private static func locked(_ specs: [WakeUpAlarmSpec]) async -> [Int64] {
       let stored = load()
       let live = ownAlarms()
       let wanted = manager.authorizationState == .authorized ? specs : []
@@ -174,6 +211,10 @@ import os
 
     /// Arms [spec] as the test alarm; false without permission.
     static func test(_ spec: WakeUpAlarmSpec) async -> Bool {
+      await AlarmSyncLock.run { await lockedTest(spec) }
+    }
+
+    private static func lockedTest(_ spec: WakeUpAlarmSpec) async -> Bool {
       guard manager.authorizationState == .authorized else { return false }
       var test = spec
       test.id = testId
@@ -197,6 +238,10 @@ import os
     /// a countdown of `snoozeMin` with one more snooze counted, so the next
     /// alert drops Snooze once the limit is reached (15 §4).
     static func snooze(_ key: String) async {
+      await AlarmSyncLock.run { await lockedSnooze(key) }
+    }
+
+    private static func lockedSnooze(_ key: String) async {
       guard let id = UUID(uuidString: key) else { return }
       try? manager.stop(id: id)
       var stored = load()

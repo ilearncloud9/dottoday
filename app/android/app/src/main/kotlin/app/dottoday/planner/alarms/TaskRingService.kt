@@ -33,22 +33,33 @@ class TaskRingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val alarm = intent?.getStringExtra(EXTRA_ID)?.let { TaskAlarms.find(this, it) }
+        val current = ringing?.let { TaskAlarms.find(this, it) }
         // startForegroundService promises startForeground, even for an alarm
-        // disarmed a moment ago; one already ringing goes on.
-        startForeground(alarm ?: ringing?.let { TaskAlarms.find(this, it) })
+        // disarmed a moment ago; one already ringing keeps its notification.
+        startForeground(current ?: alarm)
         if (alarm == null) {
             if (ringing == null) silence()
             return START_NOT_STICKY
         }
-        // A second task alarm while one rings: the newer one takes over.
-        ringing?.takeIf { it != alarm.id }?.let { TaskAlarms.disarm(this, it) }
+        // A second task alarm while one rings waits its turn (M21.4 part 5):
+        // it rings once the first is answered or times out.
+        if (current != null && current.id != alarm.id) {
+            TaskAlarms.put(this, alarm.copy(state = TaskAlarm.WAITING))
+            return START_NOT_STICKY
+        }
+        take(alarm)
+        return START_NOT_STICKY
+    }
+
+    /** Rings [alarm] here: its notification, sound and cap. */
+    private fun take(alarm: TaskAlarm) {
         instance = this
         ringing = alarm.id
         TaskAlarms.put(this, alarm.copy(state = TaskAlarm.RINGING))
+        showNote(alarm)
         sound.start(alarm.sound, RAMP_SEC)
         handler.removeCallbacks(cap)
         handler.postDelayed(cap, CAP_MS)
-        return START_NOT_STICKY
     }
 
     /** Stops the sound and the service; the alarm's state is the caller's. */
@@ -62,15 +73,35 @@ class TaskRingService : Service() {
         stopSelf()
     }
 
+    /**
+     * The ringing alarm was answered: the next waiting one rings in this
+     * same service (no new start from the background), with its own
+     * notification so its full-screen screen opens; else it all stops.
+     */
+    fun next() {
+        val waiting = TaskAlarms.nextWaiting(this) ?: return silence()
+        TaskAlarmActivity.close()
+        getSystemService(NotificationManager::class.java).cancel(note)
+        take(waiting)
+    }
+
     override fun onDestroy() {
         if (instance === this) silence()
         super.onDestroy()
     }
 
+    /** The notification id of what rings now: one per alarm, so each alerts. */
+    private var note = RING_NOTE
+
     private fun startForeground(alarm: TaskAlarm?) {
         ensureChannel(this)
-        val note = if (alarm == null) bare() else ringNote(alarm)
-        startRinging(this, RING_NOTE, note)
+        if (alarm == null) return startRinging(this, note, bare())
+        showNote(alarm)
+    }
+
+    private fun showNote(alarm: TaskAlarm) {
+        note = RING_NOTE xor alarm.id.hashCode()
+        startRinging(this, note, ringNote(alarm))
     }
 
     private fun bare(): Notification = NotificationCompat.Builder(this, CHANNEL)
@@ -117,9 +148,11 @@ class TaskRingService : Service() {
             context.startForegroundService(Intent(context, TaskRingService::class.java).putExtra(EXTRA_ID, id))
         }
 
+        /** The ringing alarm ended: the next waiting one rings, or all stops. */
         fun stop(context: Context) {
-            instance?.silence()
-            context.getSystemService(NotificationManager::class.java).cancel(RING_NOTE)
+            val service = instance ?: return
+            context.getSystemService(NotificationManager::class.java).cancel(service.note)
+            service.next()
         }
 
         /** High importance, silent (the service plays the sound itself). */

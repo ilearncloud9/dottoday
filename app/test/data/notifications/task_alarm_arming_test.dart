@@ -3,6 +3,7 @@ import 'package:dottoday/data/notifications/task_alarm_arming.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/planned_notification.dart';
+import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -79,6 +80,7 @@ void main() {
       task: gym.copyWith(
         startUtc: DateTime.utc(2026, 12, 2, 9),
         durationMin: 90,
+        tzId: 'UTC',
       ),
       profile: profile.copyWith(
         settings: const Settings(use24h: false, taskAlarmSnoozeMin: 10),
@@ -90,6 +92,38 @@ void main() {
     expect(a.snoozeForLabel, 'Snooze 10 min');
     expect(a.notTodayLabel, 'Not today');
     expect(a.minimal, isTrue);
+  });
+
+  test('the live tasks: planned ones at their start; done, deleted and '
+      'Inbox ones none (M21.4 part 5)', () async {
+    final gateway = FakeAlarmGateway();
+    final start = DateTime.utc(2026, 12, 2, 9);
+    final at = gym.copyWith(startUtc: start);
+    await TaskAlarmArming(gateway, db).arm(
+      [_planned(41)],
+      profile: profile,
+      tasks: {
+        'gym': at,
+        'done': at.copyWith(id: 'done', status: OccurrenceStatus.done),
+        'gone': at.copyWith(id: 'gone', deletedAt: start),
+        'inbox': at.copyWith(id: 'inbox', startUtc: null),
+      },
+    );
+    expect(gateway.liveTasks, {TaskAlarm.liveKey('gym', start)});
+    expect(gateway.taskAlarms.single.taskStartUtc, start);
+  });
+
+  test("Android's \"until\" is in the task's own zone", () {
+    final a = composeTaskAlarm(
+      _planned(41),
+      task: gym.copyWith(
+        startUtc: DateTime.utc(2026, 12, 2, 9),
+        durationMin: 60,
+        tzId: 'Europe/Berlin',
+      ),
+      profile: profile.copyWith(settings: const Settings(use24h: true)),
+    );
+    expect(a.line, 'until 11:00 · 1 h');
   });
 
   test('the test alarm: its own id and title, never a planned one', () {

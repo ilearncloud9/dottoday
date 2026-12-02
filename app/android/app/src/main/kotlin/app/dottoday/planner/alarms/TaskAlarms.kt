@@ -1,9 +1,11 @@
 package app.dottoday.planner.alarms
 
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationManagerCompat
 import app.dottoday.planner.MainActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,21 +31,33 @@ data class TaskAlarm(
     val notToday: String,
     val snoozeMin: Int,
     val minimal: Boolean,
+    /** The task's start when armed (0 for the test): see [liveKey]. */
+    val taskStartMs: Long = 0,
     val state: String = ARMED,
 ) {
     /** The Task alarms page's test: its buttons only close it. */
     val isTest: Boolean get() = id == TEST_ID
 
+    /**
+     * How the app names this task while it is still planned at the same
+     * start (lib/domain/notifications/task_alarm.dart `liveKey`).
+     */
+    val liveKey: String get() = "$occurrenceId@$taskStartMs"
+
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("notificationId", notificationId).put("occurrenceId", occurrenceId)
         .put("fireAtMs", fireAtMs).put("sound", sound).put("title", title).put("line", line)
         .put("start", start).put("snoozeFor", snooze).put("notToday", notToday)
-        .put("snoozeMin", snoozeMin).put("minimal", minimal).put("state", state)
+        .put("snoozeMin", snoozeMin).put("minimal", minimal).put("taskStartMs", taskStartMs)
+        .put("state", state)
 
     companion object {
         const val ARMED = "armed"
         const val RINGING = "ringing"
         const val SNOOZED = "snoozed"
+
+        /** Fell due while another task alarm rang: rings once that ends. */
+        const val WAITING = "waiting"
         const val TEST_ID = "task:test"
 
         fun fromMap(m: Map<*, *>): TaskAlarm = TaskAlarm(
@@ -59,6 +73,7 @@ data class TaskAlarm(
             notToday = m["notToday"] as String,
             snoozeMin = (m["snoozeMin"] as Number).toInt(),
             minimal = m["minimal"] == true,
+            taskStartMs = (m["taskStartMs"] as? Number)?.toLong() ?: 0,
         )
 
         fun fromJson(o: JSONObject): TaskAlarm = TaskAlarm(
@@ -74,6 +89,7 @@ data class TaskAlarm(
             notToday = o.getString("notToday"),
             snoozeMin = o.getInt("snoozeMin"),
             minimal = o.optBoolean("minimal"),
+            taskStartMs = o.optLong("taskStartMs"),
             state = o.getString("state"),
         )
     }
@@ -97,12 +113,24 @@ object TaskAlarms {
 
     /**
      * Makes [incoming] the armed set; returns the notification ids armed,
-     * which the app then leaves off the notification path (R-10). One
-     * ringing or snoozed, and the test, stay until they end.
+     * which the app then leaves off the notification path (R-10). The test
+     * stays until it ends; one ringing, waiting or snoozed stays only while
+     * its task is in [live] (done, deleted or moved, it ends: M21.4 part 5)
+     * and, ringing, only while it really rings (the process may have been
+     * killed mid-ring). Without exact alarms or notifications (an alarm
+     * nobody could stop) nothing is armed and the app rings notifications.
      */
-    fun sync(context: Context, incoming: List<TaskAlarm>): List<Int> {
-        val (keep, armed) = load(context).partition { it.state != TaskAlarm.ARMED || it.isTest }
-        val exact = exactAllowed(context)
+    fun sync(context: Context, incoming: List<TaskAlarm>, live: Set<String>): List<Int> {
+        val (held, armed) = load(context).partition { it.state != TaskAlarm.ARMED || it.isTest }
+        val ringing = TaskRingService.instance?.ringingId
+        val (keep, ended) = held.partition {
+            it.isTest || (it.liveKey in live && (it.state != TaskAlarm.RINGING || it.id == ringing))
+        }
+        ended.forEach { alarms(context).cancel(ring(context, it.id)) }
+        // Forgotten before the ring stops, so none of them rings next.
+        save(context, keep + armed)
+        if (ended.any { it.id == ringing }) TaskRingService.stop(context)
+        val exact = exactAllowed(context) && notificationsAllowed(context)
         val unchanged = if (exact) armed.filter { it in incoming } else emptyList()
         (armed - unchanged.toSet()).forEach { alarms(context).cancel(ring(context, it.id)) }
         if (!exact) {
@@ -117,12 +145,16 @@ object TaskAlarms {
 
     /** Arms the page's test alarm; false when exact alarms are off. */
     fun test(context: Context, alarm: TaskAlarm): Boolean {
-        if (!exactAllowed(context)) return false
+        if (!exactAllowed(context) || !notificationsAllowed(context)) return false
         val test = alarm.copy(id = TaskAlarm.TEST_ID)
         schedule(context, test)
         put(context, test)
         return true
     }
+
+    /** The oldest task alarm waiting for the one ringing to end. */
+    fun nextWaiting(context: Context): TaskAlarm? =
+        load(context).filter { it.state == TaskAlarm.WAITING }.minByOrNull { it.fireAtMs }
 
     /** Stops and forgets every task alarm (a change of owner). */
     fun disarmAll(context: Context) {
@@ -207,6 +239,14 @@ object TaskAlarms {
             .putExtra(WakeUpAlarmReceiver.EXTRA_ID, id),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
+
+    /** Notifications on and the channel not blocked: the ring can be stopped. */
+    private fun notificationsAllowed(context: Context): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return false
+        val channel = manager.getNotificationChannel(TaskRingService.CHANNEL) ?: return true
+        return channel.importance != NotificationManager.IMPORTANCE_NONE
+    }
 
     private fun exactAllowed(context: Context): Boolean =
         android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||

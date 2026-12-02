@@ -32,6 +32,7 @@ import 'package:dottoday/domain/time/housekeeping_due.dart';
 import 'package:dottoday/features/timeline/alarm/task_alarm_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Housekeeping on app start and on every resume (docs/09 M3.2, M2.3–M2.5):
@@ -75,8 +76,12 @@ Future<void> runHousekeeping(WidgetRef ref) async {
 Future<void> _drainAlarmEvents(WidgetRef ref) async {
   try {
     final mission = await ref.read(alarmEventsDrainProvider.notifier).run();
-    // iOS's Stop opened a mission (docs/15 §8): show it.
-    if (mission != null) ref.read(routerProvider).go(mission);
+    // iOS's Stop opened a mission (docs/15 §8): show it. Choices made on
+    // task alarms wait for the next open, so nothing covers the mission.
+    if (mission != null) {
+      ref.read(routerProvider).go(mission);
+      return;
+    }
     await _openTaskAlarmCard(ref);
   } on Object catch (e, st) {
     ref
@@ -88,27 +93,38 @@ Future<void> _drainAlarmEvents(WidgetRef ref) async {
 // A choice made on a task alarm (ED-526): iPhone's Stop opens Today with
 // the card over it; Android's Start now and Not today are carried out over
 // Today. The page's test (ED-530) stays where it is, so its "Did it ring?"
-// follows. At a cold start the navigator may not be up yet, so it waits for
-// the first frame. Only the last choice opens anything.
+// follows. The choices are taken from the phone only once the navigator is
+// up (at a cold start it may not be yet), so none is lost (M21.4 part 5).
+// Only the last choice opens anything.
 Future<void> _openTaskAlarmCard(WidgetRef ref) async {
-  final events = await ref.read(alarmGatewayProvider).drainTaskAlarmEvents();
-  if (events.isEmpty) return;
-  final last = events.last;
   final router = ref.read(routerProvider);
+  final context = await _navigatorContext(router);
+  if (context == null) return;
+  final events = await ref.read(alarmGatewayProvider).drainTaskAlarmEvents();
+  if (events.isEmpty || !context.mounted) return;
+  final last = events.last;
   if (last.occurrenceId != TaskAlarm.testOccurrenceId) {
     router.go(AppRoutes.today);
+    await WidgetsBinding.instance.endOfFrame;
   }
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
+  // Earlier Not todays are carried out too; only the last opens anything.
+  for (final e in events.take(events.length - 1)) {
+    if (e.kind != TaskAlarmEventKind.notToday || !context.mounted) continue;
+    await carryOutTaskAlarmEvent(context, e);
+  }
+  if (context.mounted) await carryOutTaskAlarmEvent(context, last);
+}
+
+// The root navigator's overlay, waiting a few frames for it at a cold
+// start; each wait asks for a frame, so none depends on another redraw.
+Future<BuildContext?> _navigatorContext(GoRouter router) async {
+  for (var i = 0; i < 20; i++) {
     final context =
         router.routerDelegate.navigatorKey.currentState?.overlay?.context;
-    if (context == null) return;
-    // Earlier Not todays are carried out too; only the last opens anything.
-    for (final e in events.take(events.length - 1)) {
-      if (e.kind != TaskAlarmEventKind.notToday || !context.mounted) continue;
-      await carryOutTaskAlarmEvent(context, e);
-    }
-    if (context.mounted) await carryOutTaskAlarmEvent(context, last);
-  });
+    if (context != null) return context;
+    await WidgetsBinding.instance.endOfFrame;
+  }
+  return null;
 }
 
 // Wake Up switched on elsewhere (another device, before an update to iOS

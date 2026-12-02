@@ -75,18 +75,25 @@ bool ringsAsAlarm(
 
 /// How many alerts set to Alarm the planned tasks of [occurrences] have
 /// that start after [nowUtc]: the Task alarms row's "2 alerts ring"
-/// (ED-530). Done, skipped, deleted and Inbox tasks count none.
+/// (ED-530). Done, skipped, deleted and Inbox tasks count none. A repeat
+/// without alerts of its own counts its series' ([seriesAlerts] by series
+/// id), as the notification planner rings them (M21.4 part 5).
 ///
 /// ```dart
 /// countAlarmAlerts([task], now); // 1 when task has one Alarm alert
 /// ```
-int countAlarmAlerts(Iterable<Occurrence> occurrences, DateTime nowUtc) {
+int countAlarmAlerts(
+  Iterable<Occurrence> occurrences,
+  DateTime nowUtc, {
+  Map<String, List<Alert>> seriesAlerts = const {},
+}) {
   var count = 0;
   for (final o in occurrences) {
     final start = o.startUtc;
     if (start == null || !start.isAfter(nowUtc)) continue;
     if (o.deletedAt != null || o.status != OccurrenceStatus.planned) continue;
-    count += (o.alerts ?? const []).where((a) => a.alarm).length;
+    final alerts = o.alerts ?? seriesAlerts[o.seriesId] ?? const [];
+    count += alerts.where((a) => a.alarm).length;
   }
   return count;
 }

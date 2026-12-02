@@ -172,11 +172,16 @@ abstract interface class AlarmGateway {
   Future<void> keepMission(String id);
 
   /// Makes [alarms] the armed task alarms (ED-526), apart from Wake Up's:
-  /// arms new and changed ones and disarms the rest, except one ringing or
-  /// snoozed. Returns the notification ids armed (empty where this device
-  /// has no alarm path: the notifications ring instead), or null when the
-  /// OS side can't be reached, so the caller keeps what it knew.
-  Future<Set<int>?> syncTaskAlarms(List<TaskAlarm> alarms);
+  /// arms new and changed ones and disarms the rest. One ringing or
+  /// snoozed goes on only while its task is in [live]
+  /// ([TaskAlarm.liveTasks]): done, deleted or moved, it ends (M21.4 part
+  /// 5). Returns the notification ids armed (empty where this device has
+  /// no alarm path: the notifications ring instead), or null when the OS
+  /// side can't be reached, so the caller keeps what it knew.
+  Future<Set<int>?> syncTaskAlarms(
+    List<TaskAlarm> alarms, {
+    required Set<String> live,
+  });
 
   /// Disarms every task alarm (a change of owner); false out of reach.
   Future<bool> disarmTaskAlarms();
