@@ -926,6 +926,7 @@ Rules for every task in M18 to M22:
   - [x] Part 4, Android, done 2026-12-02 (ED-531): task alarms on the alarm clock with the full-screen ringing screen (phone and tablet frames, Minimal, Start now, Snooze, Not today), choices carried out by the app, a late ring after a restart; both ringing services use the alarm-app foreground type (`systemExempted`) on Android 14+. Play's full-screen-intent and foreground-service declarations listed in docs/08. Checked on the phone and tablet emulators.
   - [x] Part 5 done 2026-12-02 (ED-532): the full suite, a review page (https://claude.ai/artifact/KCAFK5R4JFYzyk2PP7LWz6), an independent code review and its fixes, QA ledger rows.
   - [x] Explainer fixes done 2026-12-02 (ED-533): a per-device ask on iPhone and iPad, a ring line that says when it won't ring (with Allow), and "How task alarms work" on the Task alarms page. Follow-up: devices report alarm permission apart from Wake Up, so the Mac and web always know.
+  - [x] Notifications Allow fixed 2026-12-02 (ED-534): asks the OS first, then settings. Follow-up: find why an iPhone noted "asked" though iOS never showed its question.
 
 ## Milestone 22 — Release (owner gates throughout)
 

@@ -64,9 +64,9 @@ class RemindersGroup extends ConsumerWidget {
       children: [
         PermissionNotice(
           onOpenSettings: () async {
-            final opened = await ref
-                .read(notificationPermissionProvider)
-                .openSettings();
+            final opened = await allowNotifications(
+              ref.read(notificationPermissionProvider),
+            );
             ref.invalidate(notificationPermissionStateProvider);
             return opened;
           },

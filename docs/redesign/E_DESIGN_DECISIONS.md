@@ -6453,6 +6453,13 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **Built from:** the drawing. The ring-line types moved to `shared/pickers/alerts/alarm_ring_line.dart` (files under 300 lines). New strings in en, de, fr, es.
 - **Checks:** unit tests for the blocker and each line's words, `askable`; widget tests for the per-device sheet (Continue asks iOS, Not now asks nothing, asked before shows nothing), the reread with Done, the page's card and Allow and no card when nothing is in the way; goldens `settings_task_alarms_blocked`, `task_alarm_device_ask`, the Task alarms page goldens refreshed for the new row. 9,177 tests pass, 31 skipped; the 5 Supabase files not rerun (no sync or schema change).
 
+### ED-534 · "Allow" for notifications asks the OS first
+- **Date:** 2026-12-02. **Owner:** found Reminders saying "Notifications are off" on the iPhone 17 Pro, with no Notifications row under Settings › Dottoday to turn on; "yes fix it and also check all other platforms".
+- **Cause:** iOS and macOS list an app under Notifications only once it has asked. The app keeps its own "asked" note (`notification_permission_asked`, because Apple's check can't tell "never asked" from "no"); on this iPhone the note was set but iOS never showed its question, so the app read "off" and its buttons only opened Settings. Why the note was set without the question is not found (follow-up).
+- **Built:** one action, `allowNotifications`: ask the OS, then open the settings page if still off. Used by every place that offers it: the Reminders card ("Open settings"), Notification health's Allow, and the notice in the Alerts sheet. Where the OS already has its answer, asking shows nothing and the settings page opens as before.
+- **Other platforms:** iPad and Mac: the same bug and the same fix. Android 13+: asking shows the system dialog unless it was refused twice; then, as before, the notice says where to go (Android has no public link to an app's notification page). Android 12 and older: on by default. Web: unchanged; the browser tells "not asked" from "blocked", and a blocked site is told where to go.
+- **Checks:** widget tests: the OS is asked before Settings opens; when the question is answered yes, nothing else opens; the Alerts sheet's notice asks first. 9,178 tests pass, 31 skipped; the 5 Supabase files not rerun (no sync or schema change). Installed on the owner's iPhone 17 Pro: the question showed and notifications turned on (owner, "It works").
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

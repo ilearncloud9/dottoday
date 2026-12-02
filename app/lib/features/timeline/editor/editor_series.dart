@@ -140,7 +140,7 @@ Future<void> pickAlerts(
   final picked = await showAlertsEditor(
     context,
     initial: task.alerts,
-    deniedOpenSettings: denied ? permission.openSettings : null,
+    deniedOpenSettings: denied ? () => allowNotifications(permission) : null,
     windDown: settings?.windDownReminder ?? false,
     onWindDown: (on) => unawaited(
       updateSettings(container, (s) => s.copyWith(windDownReminder: on)),

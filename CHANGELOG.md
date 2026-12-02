@@ -146,6 +146,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 - In landscape the week strip folds into the title row (redesign branch).
 
 ### Fixed
+- Turning notifications on from Dottoday now shows the system's question first when it was never shown, instead of opening a settings page with nothing to switch on.
 - On a small phone with the keyboard up, the top of the day sheet no longer runs past its edge: it scrolls with the day instead (redesign branch).
 - A tip shown just as the app restarted (after onboarding or a layout switch) no longer raises an error in the background (redesign branch).
 

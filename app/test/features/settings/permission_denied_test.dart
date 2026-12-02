@@ -10,16 +10,23 @@ import 'settings_harness.dart';
 // offer the system settings; where the app can't open them, say where.
 
 final class _Denied implements NotificationPermission {
-  _Denied({required this.opens});
+  _Denied({required this.opens, this.grants = false});
 
   final bool opens;
+
+  /// The OS's question was never shown, and the answer is yes.
+  final bool grants;
   var asked = 0;
+  var requests = 0;
 
   @override
   Future<PermissionState> status() async => PermissionState.denied;
 
   @override
-  Future<PermissionState> request() async => PermissionState.denied;
+  Future<PermissionState> request() async {
+    requests++;
+    return grants ? PermissionState.granted : PermissionState.denied;
+  }
 
   @override
   Future<bool> openSettings() async {
@@ -44,9 +51,28 @@ void main() {
     await tester.ensureVisible(find.text('Open settings'));
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
+    expect(denied.requests, 1, reason: 'the OS is asked first');
     expect(denied.asked, 1);
     expect(find.textContaining('Notifications › Dottoday'), findsOneWidget);
     await expectA11yGuidelines(tester);
+  });
+
+  // An iPhone whose iOS never showed the question, though the app noted it
+  // had asked (2026-12-02): the question shows, and no settings page opens.
+  testWidgets('never really asked: the OS asks and nothing else opens', (
+    tester,
+  ) async {
+    final denied = _Denied(opens: true, grants: true);
+    await pumpSettings(
+      tester,
+      permission: denied,
+      location: '/settings/reminders',
+    );
+    await tester.ensureVisible(find.text('Open settings'));
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(denied.requests, 1);
+    expect(denied.asked, 0);
   });
 
   testWidgets('no notice while notifications are allowed', (tester) async {
@@ -61,12 +87,13 @@ void main() {
     showAlertsEditor(
       context,
       initial: const [],
-      deniedOpenSettings: denied.openSettings,
+      deniedOpenSettings: () => allowNotifications(denied),
     ).ignore();
     await tester.pumpAndSettle();
     expect(find.text('Notifications are off'), findsOneWidget);
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
+    expect(denied.requests, 1);
     expect(denied.asked, 1);
     expect(find.textContaining('Notifications › Dottoday'), findsNothing);
   });

@@ -201,12 +201,7 @@ class HealthRow extends ConsumerWidget {
       HealthCheckKind.permission => (
         l10n.healthFixAllow,
         () async {
-          final permission = ref.read(notificationPermissionProvider);
-          if (await permission.status() == PermissionState.notAsked) {
-            await permission.request();
-          } else {
-            await permission.openSettings();
-          }
+          await allowNotifications(ref.read(notificationPermissionProvider));
           ref.invalidate(notificationPermissionStateProvider);
         },
       ),
