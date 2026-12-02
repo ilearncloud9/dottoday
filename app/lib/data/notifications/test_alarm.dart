@@ -4,6 +4,7 @@ import 'package:dottoday/data/db/database_providers.dart';
 import 'package:dottoday/data/layout/layout_providers.dart';
 import 'package:dottoday/data/notifications/notification_content.dart';
 import 'package:dottoday/data/notifications/permission_providers.dart';
+import 'package:dottoday/data/notifications/task_alarm_arming.dart';
 import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/data/writes/write_providers.dart';
 import 'package:dottoday/domain/entities/enums.dart';
@@ -94,6 +95,17 @@ class TestAlarm extends _$TestAlarm {
       id: WakeUpAlarm.testId,
     );
     if (await ref.read(alarmGatewayProvider).test(alarm)) return at;
+    return send();
+  }
+
+  /// Settings › Reminders › Task alarms' test (ED-530): a real task alarm
+  /// in [TestAlarmStore.delay], whose Stop opens the card; where the
+  /// gateway arms nothing, [send].
+  Future<DateTime> sendTask() async {
+    final at = ref.read(clockProvider).nowUtc().add(TestAlarmStore.delay);
+    final profile = await ref.read(localProfileProvider.future);
+    final alarm = composeTestTaskAlarm(profile, at);
+    if (await ref.read(alarmGatewayProvider).testTaskAlarm(alarm)) return at;
     return send();
   }
 

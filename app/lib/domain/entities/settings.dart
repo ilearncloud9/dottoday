@@ -96,6 +96,13 @@ abstract class Settings with _$Settings {
     // The task alarm explainer was seen and accepted (ED-526): later
     // alarms are set without it.
     @Default(false) bool taskAlarmsExplained,
+    // Settings › Reminders › Task alarms (ED-530): their sound (null = the
+    // Wake Up sound, varied with it), a cue of their own each day, and
+    // Snooze's length in minutes.
+    String? taskAlarmSoundId,
+    @Default(false) bool taskAlarmVarySound,
+    @Default(defaultWakeUpRotationIds) List<String> taskAlarmRotationIds,
+    @Default(5) int taskAlarmSnoozeMin,
     // Settings › Wake Up alarm (15 §9, M17.2): its sound (null = the Start
     // sound), a different start-tier cue each day, Android's volume ramp,
     // and snooze (length in minutes; limit 0 = no limit).

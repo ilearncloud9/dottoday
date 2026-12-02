@@ -72,3 +72,21 @@ bool ringsAsAlarm(
   required bool taskAlarmsOn,
   required bool ringsHere,
 }) => alert.alarm && taskAlarmsOn && ringsHere;
+
+/// How many alerts set to Alarm the planned tasks of [occurrences] have
+/// that start after [nowUtc]: the Task alarms row's "2 alerts ring"
+/// (ED-530). Done, skipped, deleted and Inbox tasks count none.
+///
+/// ```dart
+/// countAlarmAlerts([task], now); // 1 when task has one Alarm alert
+/// ```
+int countAlarmAlerts(Iterable<Occurrence> occurrences, DateTime nowUtc) {
+  var count = 0;
+  for (final o in occurrences) {
+    final start = o.startUtc;
+    if (start == null || !start.isAfter(nowUtc)) continue;
+    if (o.deletedAt != null || o.status != OccurrenceStatus.planned) continue;
+    count += (o.alerts ?? const []).where((a) => a.alarm).length;
+  }
+  return count;
+}

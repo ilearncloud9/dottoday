@@ -131,6 +131,10 @@ enum SettingsPage {
 
   /// Wake Up and Wind Down › Vary the sound (docs/15 §9; owner 2026-11-24).
   varySound,
+
+  /// Reminders › Task alarms (ED-530) and its Vary the sound.
+  taskAlarms,
+  taskAlarmVary,
   calendars,
 
   /// Routines (11 C2, M11.4), also from Today ⋯ and Add.

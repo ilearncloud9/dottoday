@@ -8694,10 +8694,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskAlarmsRow => 'Alarmes de tâches';
 
   @override
-  String get taskAlarmsRowDetail =>
-      'Les rappels réglés sur Alarme sonnent comme une alarme. Désactivé : ils arrivent en notification.';
-
-  @override
   String get taskAlarmStop => 'Arrêter';
 
   @override
@@ -8715,6 +8711,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taskAlarmNotToday => 'Pas aujourd\'hui';
+
+  @override
+  String taskAlarmsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rappels sonnent',
+      one: '1 rappel sonne',
+      zero: 'Aucun rappel ne sonne encore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskAlarmsSwitch => 'Faire sonner les rappels réglés sur Alarme';
+
+  @override
+  String get taskAlarmsSound => 'Son de l\'alarme';
+
+  @override
+  String get taskAlarmsSameAsWakeUp => 'Comme le réveil';
+
+  @override
+  String get taskAlarmsFooter =>
+      'Désactivé : les rappels réglés sur Alarme arrivent en notification et gardent leur choix. Les heures calmes ne coupent jamais une alarme que vous avez réglée.';
+
+  @override
+  String get taskAlarmTestTitle => 'Alarme de test';
+
+  @override
+  String get taskAlarmLoudTitle => 'En faire un rappel sonore ?';
+
+  @override
+  String get taskAlarmLoudPlays =>
+      'Ce rappel jouera un son plus long et plus fort qui passe la plupart des modes Concentration.';
+
+  @override
+  String get taskAlarmLoudSilent =>
+      'Cet iPhone ne peut pas sonner en mode silencieux : il vibre. Avec iOS 26, il sonne comme une vraie alarme.';
+
+  @override
+  String get taskAlarmLoudConfirm => 'En faire un rappel sonore';
 
   @override
   String get taskIconCategoryPlanning => 'Planification et rythme';

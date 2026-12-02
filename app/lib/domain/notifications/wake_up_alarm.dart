@@ -29,16 +29,28 @@ const wakeUpRotationMax = 6;
 /// wakeUpRotation(const Settings()).map((s) => s.id);
 /// // (start.bells, start.gentle, start.dawn_chorus)
 /// ```
-List<CatalogueSound> wakeUpRotation(Settings settings) {
+List<CatalogueSound> wakeUpRotation(Settings settings) =>
+    soundRotation(settings.wakeUpRotationIds);
+
+/// The Start sounds of [ids] a varied alarm rotates through (Wake Up's,
+/// and task alarms', ED-530), as [wakeUpRotation] reads them.
+List<CatalogueSound> soundRotation(List<String> ids) {
   List<CatalogueSound> of(List<String> ids) => [
     for (final s in soundCatalogue)
       if (s.category == SoundCategory.start && ids.contains(s.id)) s,
   ];
-  final picked = of(settings.wakeUpRotationIds);
+  final picked = of(ids);
   if (picked.length >= wakeUpRotationMin) {
     return picked.take(wakeUpRotationMax).toList();
   }
   return of(defaultWakeUpRotationIds);
+}
+
+/// The cue of [rotation] for the civil [date], the same all day.
+CatalogueSound soundOfDay(List<CatalogueSound> rotation, DateTime date) {
+  final day = DateTime.utc(date.year, date.month, date.day);
+  final days = day.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+  return rotation[days % rotation.length];
 }
 
 /// What the Wake Up alarm plays on the civil [date] (15 W1 "Sound
@@ -55,10 +67,7 @@ CatalogueSound wakeUpSound(Settings settings, DateTime date) {
     settings.wakeUpSoundId ?? settings.startSoundId,
   );
   if (!settings.wakeUpVarySound) return base;
-  final rotation = wakeUpRotation(settings);
-  final day = DateTime.utc(date.year, date.month, date.day);
-  final days = day.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
-  return rotation[days % rotation.length];
+  return soundOfDay(wakeUpRotation(settings), date);
 }
 
 /// One Wake Up alarm handed to the OS through `AlarmGateway.sync` (docs/15

@@ -27,6 +27,7 @@ import 'package:dottoday/data/trash/trash_providers.dart';
 import 'package:dottoday/data/wake_up/wake_up_providers.dart';
 import 'package:dottoday/data/widgets/mac_menu_actions.dart';
 import 'package:dottoday/data/widgets/mac_status_item_sink.dart';
+import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:dottoday/domain/time/housekeeping_due.dart';
 import 'package:dottoday/features/timeline/alarm/task_alarm_card.dart';
 import 'package:flutter/widgets.dart';
@@ -85,12 +86,14 @@ Future<void> _drainAlarmEvents(WidgetRef ref) async {
 }
 
 // A task alarm stopped on the alarm (ED-526): Today, with the card of the
-// last one stopped over it. At a cold start the navigator may not be up
+// last one stopped over it. The page's test (ED-530) stays where it is, so
+// its "Did it ring?" follows. At a cold start the navigator may not be up
 // yet, so the card waits for the first frame.
 Future<void> _openTaskAlarmCard(WidgetRef ref) async {
   final stops = await ref.read(alarmGatewayProvider).drainTaskAlarmStops();
   if (stops.isEmpty) return;
-  final router = ref.read(routerProvider)..go(AppRoutes.today);
+  final router = ref.read(routerProvider);
+  if (stops.last != TaskAlarm.testOccurrenceId) router.go(AppRoutes.today);
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final context =
         router.routerDelegate.navigatorKey.currentState?.overlay?.context;

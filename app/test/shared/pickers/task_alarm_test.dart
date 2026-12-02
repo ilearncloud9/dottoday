@@ -75,14 +75,31 @@ void main() {
     expect(await result, isFalse);
   });
 
-  testWidgets('an older iPhone is told it is a loud alert', (tester) async {
-    await _explain(tester, const RingsHere(loud: true));
+  testWidgets('an iPhone on iOS 16–25 gets the loud alert wording', (
+    tester,
+  ) async {
+    final result = await _explain(tester, const RingsHere(loud: true));
+    for (final text in [
+      'This alert will play a longer, louder sound that gets through most '
+          'Focus modes.',
+      "This iPhone can't ring through silent: on silent it vibrates. "
+          'iOS 26 rings like a real alarm.',
+      'Change it back on this alert, or turn task alarms off in Settings › '
+          'Reminders.',
+      'Keep it a notification',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
     expect(
       find.text(
-        "On this iPhone it's a loud alert instead: on silent it vibrates.",
+        'This alert will ring like an alarm, even on silent and in '
+        'Focus.',
       ),
-      findsOneWidget,
+      findsNothing,
     );
+    await tester.tap(find.text('Make it a loud alert'));
+    await tester.pumpAndSettle();
+    expect(await result, isTrue);
   });
 
   testWidgets('meets a11y guidelines in both themes', (tester) async {

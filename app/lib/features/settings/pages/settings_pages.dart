@@ -11,6 +11,7 @@ import 'package:dottoday/features/settings/pages/info_pages.dart';
 import 'package:dottoday/features/settings/pages/notification_health_page.dart';
 import 'package:dottoday/features/settings/pages/siri_page.dart';
 import 'package:dottoday/features/settings/pages/sounds_page.dart';
+import 'package:dottoday/features/settings/pages/task_alarms_page.dart';
 import 'package:dottoday/features/settings/wake_wind/alarm_device_page.dart';
 import 'package:dottoday/features/settings/wake_wind/missions_page.dart';
 import 'package:dottoday/features/settings/wake_wind/vary_sound_page.dart';
@@ -28,6 +29,8 @@ Widget settingsPageFor(SettingsPage page) => switch (page) {
   SettingsPage.missions => const MissionsPage(),
   SettingsPage.alarmDevice => const AlarmDevicePage(),
   SettingsPage.varySound => const VarySoundPage(),
+  SettingsPage.taskAlarms => const TaskAlarmsPage(),
+  SettingsPage.taskAlarmVary => const VarySoundPage(tasks: true),
   SettingsPage.calendars => const CalendarsPage(),
   // Composed in app_screens (features don't import each other).
   SettingsPage.routines => const SizedBox.shrink(),

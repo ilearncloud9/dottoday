@@ -58,6 +58,27 @@ void main() {
     expect(a.sound.id, 'start.bells');
   });
 
+  test("the Task alarms page's sound and snooze length (ED-530)", () {
+    final own = profile.copyWith(
+      settings: const Settings(
+        wakeUpSoundId: 'start.bells',
+        taskAlarmSoundId: 'start.rain',
+        taskAlarmSnoozeMin: 15,
+      ),
+    );
+    final a = composeTaskAlarm(_planned(41), task: gym, profile: own);
+    expect(a.sound.id, 'start.rain');
+    expect(a.snoozeMinutes, 15);
+  });
+
+  test('the test alarm: its own id and title, never a planned one', () {
+    final a = composeTestTaskAlarm(profile, _at);
+    expect(a.id, 'task:test');
+    expect(a.title, 'Test alarm');
+    expect(a.fireAtUtc, _at);
+    expect(a.sound.id, 'start.bells');
+  });
+
   test('out of reach: what the last reachable sync armed stays out', () async {
     final gateway = FakeAlarmGateway();
     final arming = TaskAlarmArming(gateway, db);

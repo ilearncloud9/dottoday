@@ -6917,9 +6917,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get taskAlarmsRow => pseudo(super.taskAlarmsRow);
 
   @override
-  String get taskAlarmsRowDetail => pseudo(super.taskAlarmsRowDetail);
-
-  @override
   String get taskAlarmStop => pseudo(super.taskAlarmStop);
 
   @override
@@ -6935,6 +6932,36 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get taskAlarmNotToday => pseudo(super.taskAlarmNotToday);
+
+  @override
+  String taskAlarmsCount(int count) => pseudo(super.taskAlarmsCount(count));
+
+  @override
+  String get taskAlarmsSwitch => pseudo(super.taskAlarmsSwitch);
+
+  @override
+  String get taskAlarmsSound => pseudo(super.taskAlarmsSound);
+
+  @override
+  String get taskAlarmsSameAsWakeUp => pseudo(super.taskAlarmsSameAsWakeUp);
+
+  @override
+  String get taskAlarmsFooter => pseudo(super.taskAlarmsFooter);
+
+  @override
+  String get taskAlarmTestTitle => pseudo(super.taskAlarmTestTitle);
+
+  @override
+  String get taskAlarmLoudTitle => pseudo(super.taskAlarmLoudTitle);
+
+  @override
+  String get taskAlarmLoudPlays => pseudo(super.taskAlarmLoudPlays);
+
+  @override
+  String get taskAlarmLoudSilent => pseudo(super.taskAlarmLoudSilent);
+
+  @override
+  String get taskAlarmLoudConfirm => pseudo(super.taskAlarmLoudConfirm);
 
   @override
   String get taskIconCategoryPlanning => pseudo(super.taskIconCategoryPlanning);

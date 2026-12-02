@@ -4,6 +4,7 @@ import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/router/app_routes.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/data/notifications/permission_providers.dart';
+import 'package:dottoday/data/notifications/task_alarm_count.dart';
 import 'package:dottoday/domain/entities/alert.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/settings.dart';
@@ -111,16 +112,18 @@ class RemindersGroup extends ConsumerWidget {
             context.push(AppRoutes.settingsPage(SettingsPage.sounds)),
           ),
         ),
-        // Off: every alert set to Alarm arrives as a notification, the
-        // choices kept (ED-526).
+        // Its page holds the switch and the alarm's sound (ED-530); the
+        // line says how many alerts ring.
         SettingsRow(
           glyph: DotGlyphs.bell,
           tint: t.tasks[TaskColor.amber].ink,
           title: l10n.taskAlarmsRow,
-          subtitle: l10n.taskAlarmsRowDetail,
-          toggle: settings.taskAlarms,
-          onToggle: (on) =>
-              changeSettings(context, (s) => s.copyWith(taskAlarms: on)),
+          subtitle: _taskAlarmsLine(l10n, ref),
+          value: settings.taskAlarms ? l10n.wwdOn : l10n.wwdOff,
+          formButton: l10n.settingsFormOpen(l10n.schChange),
+          onTap: () => unawaited(
+            context.push(AppRoutes.settingsPage(SettingsPage.taskAlarms)),
+          ),
         ),
         QuietHoursRow(settings: settings),
         SettingsRow(
@@ -133,6 +136,13 @@ class RemindersGroup extends ConsumerWidget {
         const HealthSummaryRow(),
       ],
     );
+  }
+
+  /// "2 alerts ring" while on; nothing while off or still counting.
+  String? _taskAlarmsLine(AppLocalizations l10n, WidgetRef ref) {
+    if (!settings.taskAlarms) return null;
+    final count = ref.watch(taskAlarmCountProvider).value;
+    return count == null ? null : l10n.taskAlarmsCount(count);
   }
 
   List<FormChoice> _soundChoices(

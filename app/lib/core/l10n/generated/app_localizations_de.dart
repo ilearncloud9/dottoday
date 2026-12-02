@@ -8684,10 +8684,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskAlarmsRow => 'Aufgaben-Alarme';
 
   @override
-  String get taskAlarmsRowDetail =>
-      'Auf Alarm gestellte Erinnerungen klingeln wie ein Wecker. Aus: sie kommen als Mitteilungen.';
-
-  @override
   String get taskAlarmStop => 'Stopp';
 
   @override
@@ -8705,6 +8701,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get taskAlarmNotToday => 'Heute nicht';
+
+  @override
+  String taskAlarmsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Erinnerungen klingeln',
+      one: '1 Erinnerung klingelt',
+      zero: 'Noch klingelt keine Erinnerung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskAlarmsSwitch =>
+      'Auf Alarm gestellte Erinnerungen klingeln lassen';
+
+  @override
+  String get taskAlarmsSound => 'Alarmton';
+
+  @override
+  String get taskAlarmsSameAsWakeUp => 'Wie der Aufstehen-Wecker';
+
+  @override
+  String get taskAlarmsFooter =>
+      'Aus: Auf Alarm gestellte Erinnerungen kommen als Mitteilungen und behalten ihre Wahl. Ruhezeiten machen einen gestellten Alarm nie stumm.';
+
+  @override
+  String get taskAlarmTestTitle => 'Testalarm';
+
+  @override
+  String get taskAlarmLoudTitle => 'Zu einer lauten Erinnerung machen?';
+
+  @override
+  String get taskAlarmLoudPlays =>
+      'Diese Erinnerung spielt einen längeren, lauteren Ton, der die meisten Fokus-Modi durchdringt.';
+
+  @override
+  String get taskAlarmLoudSilent =>
+      'Dieses iPhone kann im Stumm-Modus nicht klingeln: Dann vibriert es. Mit iOS 26 klingelt es wie ein echter Wecker.';
+
+  @override
+  String get taskAlarmLoudConfirm => 'Laute Erinnerung';
 
   @override
   String get taskIconCategoryPlanning => 'Planung & Rhythmus';

@@ -78,6 +78,10 @@ enum AlarmBridge {
         let specs = (args?["alarms"] as? [[String: Any]] ?? []).compactMap(TaskAlarmSpec.init)
         guard #available(iOS 26.0, *) else { return result([Int]()) }
         Task { result(await TaskAlarms.sync(specs)) }
+      case "testTask":
+        guard #available(iOS 26.0, *), let spec = (call.arguments as? [String: Any]).flatMap(TaskAlarmSpec.init)
+        else { return result(false) }
+        Task { result(await TaskAlarms.test(spec)) }
       case "drainTaskStops":
         guard #available(iOS 26.0, *) else { return result([String]()) }
         result(TaskAlarms.drainStops())

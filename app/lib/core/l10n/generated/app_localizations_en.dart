@@ -8633,10 +8633,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAlarmsRow => 'Task alarms';
 
   @override
-  String get taskAlarmsRowDetail =>
-      'Alerts set to Alarm ring like an alarm. Off: they arrive as notifications.';
-
-  @override
   String get taskAlarmStop => 'Stop';
 
   @override
@@ -8654,6 +8650,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskAlarmNotToday => 'Not today';
+
+  @override
+  String taskAlarmsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alerts ring',
+      one: '1 alert rings',
+      zero: 'No alerts ring yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskAlarmsSwitch => 'Ring alerts set to Alarm';
+
+  @override
+  String get taskAlarmsSound => 'Alarm sound';
+
+  @override
+  String get taskAlarmsSameAsWakeUp => 'Same as Wake Up';
+
+  @override
+  String get taskAlarmsFooter =>
+      'Off: alerts set to Alarm arrive as notifications, and keep their choice. Quiet hours never silence an alarm you set.';
+
+  @override
+  String get taskAlarmTestTitle => 'Test alarm';
+
+  @override
+  String get taskAlarmLoudTitle => 'Make this a loud alert?';
+
+  @override
+  String get taskAlarmLoudPlays =>
+      'This alert will play a longer, louder sound that gets through most Focus modes.';
+
+  @override
+  String get taskAlarmLoudSilent =>
+      'This iPhone can\'t ring through silent: on silent it vibrates. iOS 26 rings like a real alarm.';
+
+  @override
+  String get taskAlarmLoudConfirm => 'Make it a loud alert';
 
   @override
   String get taskIconCategoryPlanning => 'Planning & rhythm';

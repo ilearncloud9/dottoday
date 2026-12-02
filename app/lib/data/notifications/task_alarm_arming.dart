@@ -5,7 +5,6 @@ import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:dottoday/domain/notifications/planned_notification.dart';
 import 'package:dottoday/domain/notifications/task_alarm.dart';
-import 'package:dottoday/domain/notifications/wake_up_alarm.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Hands the task alerts set to Alarm to [AlarmGateway] (ED-526, M21.4
@@ -75,25 +74,47 @@ final class TaskAlarmArming {
 }
 
 /// [planned] (an alert set to Alarm) as the alarm the OS rings: the
-/// task's title, Stop and Snooze in [profile]'s language, and Wake Up's
-/// sound for that day.
+/// task's title, Stop and Snooze in [profile]'s language, and the Task
+/// alarms page's sound and snooze length (ED-530).
 TaskAlarm composeTaskAlarm(
   PlannedNotification planned, {
   required Occurrence task,
   required Profile profile,
+}) => _compose(
+  profile,
+  notificationId: planned.id,
+  occurrenceId: task.id,
+  fireAtUtc: planned.fireAtUtc,
+  title: task.title,
+);
+
+/// Task alarms' test (ED-530): a real task alarm at [fireAtUtc] titled
+/// "Test alarm", whose Stop opens the card.
+TaskAlarm composeTestTaskAlarm(Profile profile, DateTime fireAtUtc) => _compose(
+  profile,
+  notificationId: TaskAlarm.testNotificationId,
+  occurrenceId: TaskAlarm.testOccurrenceId,
+  fireAtUtc: fireAtUtc,
+  title: notificationL10n(profile.locale).taskAlarmTestTitle,
+);
+
+TaskAlarm _compose(
+  Profile profile, {
+  required int notificationId,
+  required String occurrenceId,
+  required DateTime fireAtUtc,
+  required String title,
 }) {
   final l10n = notificationL10n(profile.locale);
-  final day = tz.TZDateTime.from(
-    planned.fireAtUtc,
-    tz.getLocation(profile.tzId),
-  );
+  final day = tz.TZDateTime.from(fireAtUtc, tz.getLocation(profile.tzId));
   return TaskAlarm(
-    notificationId: planned.id,
-    occurrenceId: task.id,
-    fireAtUtc: planned.fireAtUtc,
-    sound: wakeUpSound(profile.settings, day),
-    title: task.title,
+    notificationId: notificationId,
+    occurrenceId: occurrenceId,
+    fireAtUtc: fireAtUtc,
+    sound: taskAlarmSound(profile.settings, day),
+    title: title,
     stopLabel: l10n.taskAlarmStop,
     snoozeLabel: l10n.wakeUpSnooze,
+    snoozeMinutes: profile.settings.taskAlarmSnoozeMin,
   );
 }

@@ -8674,10 +8674,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskAlarmsRow => 'Alarmas de tareas';
 
   @override
-  String get taskAlarmsRowDetail =>
-      'Los avisos en Alarma suenan como una alarma. Desactivado: llegan como notificaciones.';
-
-  @override
   String get taskAlarmStop => 'Detener';
 
   @override
@@ -8695,6 +8691,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get taskAlarmNotToday => 'Hoy no';
+
+  @override
+  String taskAlarmsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Suenan $count avisos',
+      one: 'Suena 1 aviso',
+      zero: 'Aún no suena ningún aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskAlarmsSwitch => 'Hacer sonar los avisos en Alarma';
+
+  @override
+  String get taskAlarmsSound => 'Sonido de alarma';
+
+  @override
+  String get taskAlarmsSameAsWakeUp => 'Igual que el despertar';
+
+  @override
+  String get taskAlarmsFooter =>
+      'Desactivado: los avisos en Alarma llegan como notificaciones y conservan su elección. Las horas de silencio nunca silencian una alarma que hayas puesto.';
+
+  @override
+  String get taskAlarmTestTitle => 'Alarma de prueba';
+
+  @override
+  String get taskAlarmLoudTitle => '¿Convertirlo en un aviso sonoro?';
+
+  @override
+  String get taskAlarmLoudPlays =>
+      'Este aviso sonará más largo y más fuerte, y atravesará la mayoría de los modos de concentración.';
+
+  @override
+  String get taskAlarmLoudSilent =>
+      'Este iPhone no puede sonar en silencio: en silencio vibra. Con iOS 26 suena como una alarma de verdad.';
+
+  @override
+  String get taskAlarmLoudConfirm => 'Convertir en aviso sonoro';
 
   @override
   String get taskIconCategoryPlanning => 'Planificación y ritmo';

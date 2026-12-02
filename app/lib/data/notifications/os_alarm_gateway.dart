@@ -129,6 +129,20 @@ final class OsAlarmGateway implements AlarmGateway {
   }
 
   @override
+  Future<bool> testTaskAlarm(TaskAlarm alarm) async {
+    if (platform != HealthPlatform.iphone) return false;
+    try {
+      return await _channel.invokeMethod<bool>(
+            'testTask',
+            _taskToChannel(alarm),
+          ) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
   Future<bool> disarmTaskAlarms() async {
     if (platform != HealthPlatform.iphone) return true;
     try {

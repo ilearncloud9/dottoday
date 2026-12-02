@@ -13110,12 +13110,6 @@ abstract class AppLocalizations {
   /// **'Task alarms'**
   String get taskAlarmsRow;
 
-  /// Under the Task alarms switch (ED-526).
-  ///
-  /// In en, this message translates to:
-  /// **'Alerts set to Alarm ring like an alarm. Off: they arrive as notifications.'**
-  String get taskAlarmsRowDetail;
-
   /// A task alarm's Stop button on the iPhone alarm (ED-526).
   ///
   /// In en, this message translates to:
@@ -13145,6 +13139,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not today'**
   String get taskAlarmNotToday;
+
+  /// Task alarms row and switch: alerts set to Alarm on tasks in the next 7 days (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No alerts ring yet} =1{1 alert rings} other{{count} alerts ring}}'**
+  String taskAlarmsCount(int count);
+
+  /// Task alarms page: the master switch (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Ring alerts set to Alarm'**
+  String get taskAlarmsSwitch;
+
+  /// Task alarms page: the sound row and its picker title (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get taskAlarmsSound;
+
+  /// Task alarms sound: no sound of its own, the Wake Up sound (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Same as Wake Up'**
+  String get taskAlarmsSameAsWakeUp;
+
+  /// Task alarms page footer (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Off: alerts set to Alarm arrive as notifications, and keep their choice. Quiet hours never silence an alarm you set.'**
+  String get taskAlarmsFooter;
+
+  /// The Task alarms test alarm: its title on the alarm and on the card (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm'**
+  String get taskAlarmTestTitle;
+
+  /// Task alarm explainer on iOS 16–25, which cannot ring AlarmKit alarms (ED-526, ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Make this a loud alert?'**
+  String get taskAlarmLoudTitle;
+
+  /// Loud alert explainer, line 1 (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'This alert will play a longer, louder sound that gets through most Focus modes.'**
+  String get taskAlarmLoudPlays;
+
+  /// Loud alert explainer, line 2 (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'This iPhone can\'t ring through silent: on silent it vibrates. iOS 26 rings like a real alarm.'**
+  String get taskAlarmLoudSilent;
+
+  /// Loud alert explainer: yes (ED-530).
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a loud alert'**
+  String get taskAlarmLoudConfirm;
 
   /// Section title in the task icon picker.
   ///

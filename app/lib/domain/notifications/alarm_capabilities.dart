@@ -185,6 +185,11 @@ abstract interface class AlarmGateway {
   /// the app opens the last one's card (Start now, Snooze, Not today).
   Future<List<String>> drainTaskAlarmStops();
 
+  /// Arms the Task alarms page's test [alarm] apart from
+  /// [syncTaskAlarms]' set (ED-530); false when this device has no alarm
+  /// path, so the caller falls back to the notification test alarm.
+  Future<bool> testTaskAlarm(TaskAlarm alarm);
+
   /// Arms [alarm] (a [WakeUpAlarm.testId] one) apart from [sync]'s set;
   /// false when this device has no alarm path, so the caller falls back to
   /// the notification test alarm.

@@ -110,6 +110,20 @@ SettingsPlace settingsPlace(AppLocalizations l10n, SettingsPage page) =>
         colour: TaskColor.violet,
         parent: SettingsPage.wakeWindDown,
       ),
+      SettingsPage.taskAlarms => (
+        title: l10n.taskAlarmsRow,
+        summary: null,
+        glyph: DotGlyphs.bell,
+        colour: TaskColor.amber,
+        parent: SettingsPage.reminders,
+      ),
+      SettingsPage.taskAlarmVary => (
+        title: l10n.wakeUpVary,
+        summary: null,
+        glyph: DotGlyphs.repeat,
+        colour: TaskColor.violet,
+        parent: SettingsPage.taskAlarms,
+      ),
       // The health row's all-good check, as E-R2-20 §4 draws the title.
       SettingsPage.notifications => (
         title: l10n.healthTitle,

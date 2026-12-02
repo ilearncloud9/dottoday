@@ -914,6 +914,16 @@ final class FakeAlarmGateway implements AlarmGateway {
     return out;
   }
 
+  /// The Task alarms page's tests, in order; armed while [arms].
+  final taskTests = <TaskAlarm>[];
+
+  @override
+  Future<bool> testTaskAlarm(TaskAlarm alarm) async {
+    if (!arms) return false;
+    taskTests.add(alarm);
+    return true;
+  }
+
   /// Alarms ended from a mission screen, in order.
   final dismissed = <String>[];
 

@@ -81,9 +81,12 @@ Future<bool> confirmTaskAlarm(BuildContext context) async {
   if (settings?.taskAlarmsExplained ?? false) return true;
   final line = await alarmRingLine(context);
   if (!context.mounted) return false;
+  final loud = line is RingsHere && line.loud;
   final yes = await showAppSheet<bool>(
     context: context,
-    title: context.l10n.taskAlarmExplainTitle,
+    title: loud
+        ? context.l10n.taskAlarmLoudTitle
+        : context.l10n.taskAlarmExplainTitle,
     builder: (_) => TaskAlarmExplain(line: line),
   );
   if (yes != true) return false;
@@ -97,7 +100,9 @@ Future<bool> confirmTaskAlarm(BuildContext context) async {
 
 /// The explainer's body (ED-526): what happens, in four lines as Wake
 /// Up's (ED-344), this device's line, then Make it an alarm and Keep it a
-/// notification. The OS asks for its permission right after a yes.
+/// notification. The OS asks for its permission right after a yes. An
+/// iPhone on iOS 16–25 ([RingsHere.loud]) gets the board's loud-alert
+/// wording instead, its silent line in place of the ring line (ED-530).
 class TaskAlarmExplain extends StatelessWidget {
   const TaskAlarmExplain({this.line, super.key});
 
@@ -108,18 +113,29 @@ class TaskAlarmExplain extends StatelessWidget {
     final t = DotTheme.of(context);
     final l10n = context.l10n;
     final body = t.styles.body.copyWith(color: t.colors.ink);
+    final loud = switch (line) {
+      RingsHere(:final loud) => loud,
+      _ => false,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: DotSpace.m,
       children: [
-        for (final text in [
-          l10n.taskAlarmExplainRings,
-          l10n.taskAlarmExplainKeeps,
-          l10n.taskAlarmExplainStop,
-          l10n.taskAlarmExplainOff,
-        ])
+        for (final text
+            in loud
+                ? [
+                    l10n.taskAlarmLoudPlays,
+                    l10n.taskAlarmLoudSilent,
+                    l10n.taskAlarmExplainOff,
+                  ]
+                : [
+                    l10n.taskAlarmExplainRings,
+                    l10n.taskAlarmExplainKeeps,
+                    l10n.taskAlarmExplainStop,
+                    l10n.taskAlarmExplainOff,
+                  ])
           Text(text, style: body),
-        if (line case final l?)
+        if (line case final l? when !loud)
           Text(
             alarmRingText(l10n, l),
             style: t.styles.rowMeta.copyWith(color: t.colors.secondary),
@@ -127,7 +143,9 @@ class TaskAlarmExplain extends StatelessWidget {
         const SizedBox(height: DotSpace.xs),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.taskAlarmExplainConfirm),
+          child: Text(
+            loud ? l10n.taskAlarmLoudConfirm : l10n.taskAlarmExplainConfirm,
+          ),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

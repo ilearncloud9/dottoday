@@ -41,6 +41,7 @@ Future<TaskAlarmChoice?> Function() _open(
         task: _deepWork(),
         location: tz.getLocation('UTC'),
         use24h: use24h,
+        snoozeMinutes: 5,
       ),
     );
 

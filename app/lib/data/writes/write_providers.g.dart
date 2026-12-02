@@ -164,7 +164,7 @@ final class NotificationSyncProvider
   }
 }
 
-String _$notificationSyncHash() => r'abcc855ba042ac81118f7042fadf972a626ff0e7';
+String _$notificationSyncHash() => r'a88bd9b919901e0e11b31883268eacdda59a2325';
 
 @ProviderFor(daySnapshotWriter)
 final daySnapshotWriterProvider = DaySnapshotWriterProvider._();

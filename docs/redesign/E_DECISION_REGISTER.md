@@ -1444,3 +1444,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-01, ED-527:** M21.4 part 1: `Alert.alarm`, `Settings.taskAlarms`, `FeatureId.taskAlarms`, `ringsAsAlarm`; the planner rings an Alarm alert loud on the device that rings only.
 - **2026-12-01, ED-528:** M21.4 part 2: the Notification / Alarm pill on every alert, the first-time explainer, the ring line, "(alarm)" in summaries, Settings › Reminders › Task alarms; Minimal mode Simplified.
 - **2026-12-01, ED-529:** M21.4 part 3: task alarms in AlarmKit with their own ids (Wake Up skips them); Stop opens the card over Today (Start now, Snooze 5 min, Not today); a snoozed alarm task rings as an alarm; the Task alarms page is part 3b.
+- **2026-12-02, ED-530:** M21.4 part 3b: Reminders › Task alarms opens a page (the count, Alarm sounds on, Alarm sound "Same as Wake Up", its own Vary the sound, Snooze length 5/10/15, a test alarm); the iOS 16–25 explainer's loud-alert wording.

@@ -56,6 +56,7 @@ import os
   enum TaskAlarms {
     private static let storeKey = "task_alarms"
     private static let stopsKey = "task_alarm_stops"
+    private static let testId = "task:test"
     private static var manager: AlarmManager { .shared }
 
     /// Whether AlarmKit [id] is a task alarm (Wake Up leaves it alone).
@@ -68,8 +69,10 @@ import os
       let stored = load()
       let live = (try? manager.alarms) ?? []
       let wanted = manager.authorizationState == .authorized ? specs : []
+      // The page's test (ED-530) is no planned alarm: a sync leaves it.
       func held(_ alarm: Alarm) -> Bool {
         alarm.state != .scheduled || stored[alarm.id.uuidString]?.snoozed == true
+          || alarm.id == WakeUpAlarms.uuid(testId)
       }
       var next: [String: TaskAlarmSpec] = [:]
       for alarm in live where stored[alarm.id.uuidString] != nil {
@@ -94,6 +97,22 @@ import os
       }
       save(next)
       return armed
+    }
+
+    /// The Task alarms page's test (ED-530): rings [spec] apart from the
+    /// synced set; false without permission, so the app sends a
+    /// notification instead.
+    static func test(_ spec: TaskAlarmSpec) async -> Bool {
+      guard manager.authorizationState == .authorized else { return false }
+      let id = WakeUpAlarms.uuid(testId)
+      try? manager.cancel(id: id)
+      var test = spec
+      test.id = testId
+      guard await tryArm(test) else { return false }
+      var stored = load()
+      stored[id.uuidString] = test
+      save(stored)
+      return true
     }
 
     /// Stop (`StopTaskAlarmIntent`): ends the ring and notes the task, so

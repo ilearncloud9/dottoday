@@ -10,6 +10,7 @@ import 'package:dottoday/data/trash/trash_providers.dart';
 import 'package:dottoday/data/writes/write_providers.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/occurrence.dart';
+import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/task_alarm.dart';
 import 'package:dottoday/domain/writes/write_batch.dart';
 import 'package:dottoday/features/timeline/state/late_actions.dart';
@@ -26,12 +27,20 @@ enum TaskAlarmChoice { start, snooze, notToday }
 
 /// Opens the card for task [id] over Today after its alarm was stopped
 /// (ED-526 step 3, M21.4 part 3): Start now opens Focus, which records the
-/// real start; Snooze rings the alarm again in 5 min; Not today moves the
-/// task to the Inbox, with Undo. A task gone, done or skipped since gets no
-/// card. Dismissing it leaves the task as it is.
+/// real start; Snooze rings the alarm again after the Task alarms page's
+/// snooze length (ED-530); Not today moves the task to the Inbox, with
+/// Undo. A task gone, done or skipped since gets no card. Dismissing it
+/// leaves the task as it is. The page's test ([TaskAlarm.testOccurrenceId])
+/// shows the card for "Test alarm", whose choices only close it.
 Future<void> showTaskAlarmCard(BuildContext context, String id) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final profile = await readProfile(container);
+  final now = container.read(clockProvider).nowUtc();
+  if (id == TaskAlarm.testOccurrenceId) {
+    if (!context.mounted) return;
+    await _show(context, profile, _testTask(context, profile, now));
+    return;
+  }
   final task = await container
       .read(occurrenceRepositoryProvider)
       .findById(profile.id, id);
@@ -42,25 +51,16 @@ Future<void> showTaskAlarmCard(BuildContext context, String id) async {
   if (task.startUtc == null) return;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final choice = await showAppSheet<TaskAlarmChoice>(
-    context: context,
-    builder: (_) => TaskAlarmCard(
-      task: task,
-      location: tz.getLocation(task.tzId),
-      use24h: profile.settings.use24h,
-    ),
-  );
+  final choice = await _show(context, profile, task);
   if (choice == null) return;
-  final now = container.read(clockProvider).nowUtc();
   switch (choice) {
     case TaskAlarmChoice.start:
       if (context.mounted) openFocus(context, task.id);
     case TaskAlarmChoice.snooze:
       // The planner rings a snoozed task with an Alarm alert as an alarm.
+      final minutes = profile.settings.taskAlarmSnoozeMin;
       final snoozed = task.copyWith(
-        snoozedUntilUtc: now.add(
-          const Duration(minutes: TaskAlarm.defaultSnoozeMinutes),
-        ),
+        snoozedUntilUtc: now.add(Duration(minutes: minutes)),
         updatedAt: now,
       );
       await container
@@ -78,17 +78,48 @@ Future<void> showTaskAlarmCard(BuildContext context, String id) async {
   }
 }
 
+Future<TaskAlarmChoice?> _show(
+  BuildContext context,
+  Profile profile,
+  Occurrence task,
+) => showAppSheet<TaskAlarmChoice>(
+  context: context,
+  builder: (_) => TaskAlarmCard(
+    task: task,
+    location: tz.getLocation(task.tzId),
+    use24h: profile.settings.use24h,
+    snoozeMinutes: profile.settings.taskAlarmSnoozeMin,
+  ),
+);
+
+/// The test's card: "Test alarm", now for half an hour, never written.
+Occurrence _testTask(BuildContext context, Profile profile, DateTime now) =>
+    Occurrence(
+      id: TaskAlarm.testOccurrenceId,
+      userId: profile.id,
+      title: context.l10n.taskAlarmTestTitle,
+      startUtc: now,
+      tzId: profile.tzId,
+      durationMin: 30,
+      createdAt: now,
+      updatedAt: now,
+    );
+
 /// The card's body: the task's dot and title, its time "· now", and the
 /// three choices, the first filled. Pops with the [TaskAlarmChoice].
 class TaskAlarmCard extends StatelessWidget {
   const TaskAlarmCard({
     required this.task,
     required this.location,
+    required this.snoozeMinutes,
     this.use24h,
     super.key,
   });
 
   final Occurrence task;
+
+  /// "Snooze N min": the Task alarms page's length (ED-530).
+  final int snoozeMinutes;
   final tz.Location location;
   final bool? use24h;
 
@@ -142,7 +173,7 @@ class TaskAlarmCard extends StatelessWidget {
         ),
         OutlinedButton(
           onPressed: () => pick(TaskAlarmChoice.snooze),
-          child: Text(l10n.taskAlarmSnoozeFor(TaskAlarm.defaultSnoozeMinutes)),
+          child: Text(l10n.taskAlarmSnoozeFor(snoozeMinutes)),
         ),
         TextButton(
           onPressed: () => pick(TaskAlarmChoice.notToday),

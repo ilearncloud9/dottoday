@@ -1,4 +1,27 @@
+import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/sound_catalogue.dart';
+import 'package:dottoday/domain/notifications/sound_resolution.dart';
+import 'package:dottoday/domain/notifications/wake_up_alarm.dart';
+
+/// Snooze lengths the Task alarms page offers, in minutes (ED-530).
+const taskAlarmSnoozeChoices = [5, 10, 15];
+
+/// What a task alarm plays on the civil [date] (ED-530): with
+/// `taskAlarmVarySound`, one cue of its own rotation per day; else
+/// `taskAlarmSoundId`; unset, the Wake Up sound of that day.
+///
+/// ```dart
+/// taskAlarmSound(const Settings(taskAlarmSoundId: 'start.bells'), day);
+/// // start.bells
+/// ```
+CatalogueSound taskAlarmSound(Settings settings, DateTime date) {
+  if (settings.taskAlarmVarySound) {
+    return soundOfDay(soundRotation(settings.taskAlarmRotationIds), date);
+  }
+  final id = settings.taskAlarmSoundId;
+  if (id == null) return wakeUpSound(settings, date);
+  return resolveStartSound(id);
+}
 
 /// One task alert set to Alarm, as the OS alarm path arms it (ED-526,
 /// M21.4 part 3): AlarmKit on iOS 26+. Built from a planned notification
@@ -13,11 +36,14 @@ final class TaskAlarm {
     required this.title,
     required this.stopLabel,
     required this.snoozeLabel,
-    this.snoozeMinutes = defaultSnoozeMinutes,
+    required this.snoozeMinutes,
   });
 
-  /// The board's "Snooze 5 min" (ED-526 step 3).
-  static const defaultSnoozeMinutes = 5;
+  /// Stopping the test alarm opens its card with this id (ED-530).
+  static const testOccurrenceId = 'test';
+
+  /// The test alarm's notification id: never a planned one's.
+  static const testNotificationId = 0;
 
   /// The planned notification's OS id: what the notification path leaves
   /// out once this is armed, so the alert rings exactly once (R-10).
@@ -28,16 +54,20 @@ final class TaskAlarm {
 
   final DateTime fireAtUtc;
 
-  /// The alarm sound: Wake Up's (`wakeUpSound`, varied with it) until
-  /// task alarms get their own on the Task alarms page.
+  /// The alarm sound ([taskAlarmSound]).
   final CatalogueSound sound;
 
   /// The task's title: shown by the OS on the alarm, never logged.
   final String title;
   final String stopLabel;
   final String snoozeLabel;
+
+  /// Snooze's length, `taskAlarmSnoozeMin` (ED-530).
   final int snoozeMinutes;
 
-  /// The alarm's own id on the OS side, never a Wake Up's (`wakeup:…`).
-  String get id => 'task:$notificationId';
+  /// The alarm's own id on the OS side, never a Wake Up's (`wakeup:…`);
+  /// the test's is `task:test`, which a sync leaves alone.
+  String get id => occurrenceId == testOccurrenceId
+      ? 'task:$testOccurrenceId'
+      : 'task:$notificationId';
 }

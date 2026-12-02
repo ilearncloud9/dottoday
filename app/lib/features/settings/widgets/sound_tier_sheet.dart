@@ -13,13 +13,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Start or Done list in a sheet under "title · Done" (E-R2-33's
 /// Start sound): a tap picks, saves and plays; Done closes and stops the
-/// preview. No Cancel: each tap is already saved.
+/// preview. No Cancel: each tap is already saved. [preview] names the
+/// sound a pick plays when its key is not a sound's ("Same as Wake Up").
 Future<void> showSoundTierSheet(
   BuildContext context, {
   required String title,
   required List<SoundSection> sections,
   required String Function(Settings) selected,
   required Settings Function(Settings, String) write,
+  String Function(Settings, String)? preview,
 }) => showAppSheet<void>(
   context: context,
   // The bar stays put; only the list scrolls under it.
@@ -49,7 +51,7 @@ Future<void> showSoundTierSheet(
                   onPick: (key) {
                     if (key == null) return;
                     changeSettings(context, (s) => write(s, key));
-                    previewSound(ref, key);
+                    previewSound(ref, preview?.call(settings, key) ?? key);
                   },
                 ),
               ),

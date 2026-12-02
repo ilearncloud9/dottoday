@@ -78,6 +78,14 @@ _Settings _$SettingsFromJson(Map<String, dynamic> json) => _Settings(
   alarmDeviceId: json['alarmDeviceId'] as String?,
   taskAlarms: json['taskAlarms'] as bool? ?? true,
   taskAlarmsExplained: json['taskAlarmsExplained'] as bool? ?? false,
+  taskAlarmSoundId: json['taskAlarmSoundId'] as String?,
+  taskAlarmVarySound: json['taskAlarmVarySound'] as bool? ?? false,
+  taskAlarmRotationIds:
+      (json['taskAlarmRotationIds'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      defaultWakeUpRotationIds,
+  taskAlarmSnoozeMin: (json['taskAlarmSnoozeMin'] as num?)?.toInt() ?? 5,
   wakeUpSoundId: json['wakeUpSoundId'] as String?,
   wakeUpVarySound: json['wakeUpVarySound'] as bool? ?? false,
   wakeUpRotationIds:
@@ -185,6 +193,10 @@ Map<String, dynamic> _$SettingsToJson(_Settings instance) => <String, dynamic>{
   'alarmDeviceId': instance.alarmDeviceId,
   'taskAlarms': instance.taskAlarms,
   'taskAlarmsExplained': instance.taskAlarmsExplained,
+  'taskAlarmSoundId': instance.taskAlarmSoundId,
+  'taskAlarmVarySound': instance.taskAlarmVarySound,
+  'taskAlarmRotationIds': instance.taskAlarmRotationIds,
+  'taskAlarmSnoozeMin': instance.taskAlarmSnoozeMin,
   'wakeUpSoundId': instance.wakeUpSoundId,
   'wakeUpVarySound': instance.wakeUpVarySound,
   'wakeUpRotationIds': instance.wakeUpRotationIds,
