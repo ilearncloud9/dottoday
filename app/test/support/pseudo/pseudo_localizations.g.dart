@@ -6964,6 +6964,51 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudo(super.taskAlarmExplainKeepsAndroid);
 
   @override
+  String get taskAlarmOffAlarms => pseudo(super.taskAlarmOffAlarms);
+
+  @override
+  String get taskAlarmOffExact => pseudo(super.taskAlarmOffExact);
+
+  @override
+  String get taskAlarmOffNotifications =>
+      pseudo(super.taskAlarmOffNotifications);
+
+  @override
+  String get taskAlarmOffFullScreen => pseudo(super.taskAlarmOffFullScreen);
+
+  @override
+  String get taskAlarmsOffAlarms => pseudo(super.taskAlarmsOffAlarms);
+
+  @override
+  String get taskAlarmsOffExact => pseudo(super.taskAlarmsOffExact);
+
+  @override
+  String get taskAlarmsOffNotifications =>
+      pseudo(super.taskAlarmsOffNotifications);
+
+  @override
+  String get taskAlarmsOffFullScreen => pseudo(super.taskAlarmsOffFullScreen);
+
+  @override
+  String taskAlarmDeviceTitle(String device) =>
+      pseudo(super.taskAlarmDeviceTitle(device));
+
+  @override
+  String get taskAlarmDeviceBody => pseudo(super.taskAlarmDeviceBody);
+
+  @override
+  String get taskAlarmDeviceContinue => pseudo(super.taskAlarmDeviceContinue);
+
+  @override
+  String get taskAlarmDeviceNotNow => pseudo(super.taskAlarmDeviceNotNow);
+
+  @override
+  String get taskAlarmsHowItWorks => pseudo(super.taskAlarmsHowItWorks);
+
+  @override
+  String get taskAlarmsHowDone => pseudo(super.taskAlarmsHowDone);
+
+  @override
   String get taskAlarmLoudTitle => pseudo(super.taskAlarmLoudTitle);
 
   @override

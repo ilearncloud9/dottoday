@@ -3,6 +3,7 @@ import 'package:dottoday/domain/entities/alert.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/occurrence.dart';
 import 'package:dottoday/domain/entities/settings.dart';
+import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
@@ -150,5 +151,47 @@ void main() {
     expect(test.id, 'task:test');
     expect(test.title, 'Test alarm');
     expect(test.snoozeMinutes, 5);
+  });
+
+  testWidgets('How task alarms work reopens the explainer with Done (M21.4)', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _tap(tester, 'How task alarms work');
+    expect(
+      find.textContaining('keeps ringing until you stop it'),
+      findsOneWidget,
+    );
+    expect(find.text('Make it an alarm'), findsNothing);
+    await _tap(tester, 'Done');
+    expect(
+      find.textContaining('keeps ringing until you stop it'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('alarms off here: the card says so and Allow fixes it (M21.4)', (
+    tester,
+  ) async {
+    final gateway = FakeAlarmGateway(
+      const AlarmCapabilities(AlarmTier.timeSensitive, [
+        AlarmBlocker.alarmsDenied,
+      ]),
+    );
+    await _pump(tester, gateway: gateway);
+    expect(
+      find.text(
+        'Alarms are off for Dottoday in Settings, so alerts set to Alarm '
+        'arrive as notifications.',
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, 'Allow');
+    expect(gateway.fixed, [AlarmBlocker.alarmsDenied]);
+  });
+
+  testWidgets('nothing in the way: no card', (tester) async {
+    await _pump(tester, gateway: FakeAlarmGateway());
+    expect(find.text('Allow'), findsNothing);
   });
 }

@@ -127,20 +127,22 @@ void main() {
       );
     });
 
-    test('not asked or turned off: allowing alarms is the first fix', () {
+    test('not asked or turned off: allowing alarms is the first fix; only '
+        'never asked can still show iOS\'s question (M21.4)', () {
       for (final kit in [AlarmKitStatus.notAsked, AlarmKitStatus.denied]) {
+        final askable = kit == AlarmKitStatus.notAsked;
         expect(
           iphone(kit),
-          const AlarmCapabilities(AlarmTier.timeSensitive, [
+          AlarmCapabilities(AlarmTier.timeSensitive, const [
             AlarmBlocker.alarmsDenied,
-          ]),
+          ], askable),
         );
         expect(
           iphone(kit, permission: PermissionState.denied),
-          const AlarmCapabilities(AlarmTier.none, [
+          AlarmCapabilities(AlarmTier.none, const [
             AlarmBlocker.alarmsDenied,
             AlarmBlocker.permissionDenied,
-          ]),
+          ], askable),
         );
       }
     });

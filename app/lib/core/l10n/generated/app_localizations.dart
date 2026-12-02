@@ -13194,6 +13194,90 @@ abstract class AppLocalizations {
   /// **'It keeps ringing until you stop it or snooze it, with Start, Snooze and Not today right there.'**
   String get taskAlarmExplainKeepsAndroid;
 
+  /// Alerts sheet line under the alerts: an iPhone with Dottoday's alarms off or not yet allowed; Allow follows (M21.4).
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms are off for Dottoday in Settings, so this arrives as a notification.'**
+  String get taskAlarmOffAlarms;
+
+  /// Alerts sheet line: Android with Alarms & reminders off; Allow follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms & reminders is off, so this arrives as a notification.'**
+  String get taskAlarmOffExact;
+
+  /// Alerts sheet line: notifications off for Dottoday; Allow follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off, so this can\'t ring.'**
+  String get taskAlarmOffNotifications;
+
+  /// Alerts sheet line: Android with the full-screen intent revoked; Allow follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alarms are off, so this arrives as a notification.'**
+  String get taskAlarmOffFullScreen;
+
+  /// Task alarms page, card at the top: alarms off; Allow follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms are off for Dottoday in Settings, so alerts set to Alarm arrive as notifications.'**
+  String get taskAlarmsOffAlarms;
+
+  /// Task alarms page card: Alarms & reminders off.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms & reminders is off, so alerts set to Alarm arrive as notifications.'**
+  String get taskAlarmsOffExact;
+
+  /// Task alarms page card: notifications off.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off, so alerts set to Alarm can\'t ring.'**
+  String get taskAlarmsOffNotifications;
+
+  /// Task alarms page card: full-screen alarms off.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alarms are off, so alerts set to Alarm arrive as notifications.'**
+  String get taskAlarmsOffFullScreen;
+
+  /// Sheet on a second iPhone/iPad before iOS asks for alarm permission. {device} is iPhone or iPad.
+  ///
+  /// In en, this message translates to:
+  /// **'Let this {device} ring alarms?'**
+  String taskAlarmDeviceTitle(String device);
+
+  /// Body of that sheet; iOS's own question follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Your task alarms ring here like your other phone\'s: through silent and Focus, until you stop or snooze them. iOS asks next.'**
+  String get taskAlarmDeviceBody;
+
+  /// That sheet's main button; then iOS asks.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get taskAlarmDeviceContinue;
+
+  /// That sheet's second button: the alert stays a notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get taskAlarmDeviceNotNow;
+
+  /// Task alarms page row that reopens the explainer.
+  ///
+  /// In en, this message translates to:
+  /// **'How task alarms work'**
+  String get taskAlarmsHowItWorks;
+
+  /// Closes the reopened explainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get taskAlarmsHowDone;
+
   /// Task alarm explainer on iOS 16–25, which cannot ring AlarmKit alarms (ED-526, ED-530).
   ///
   /// In en, this message translates to:

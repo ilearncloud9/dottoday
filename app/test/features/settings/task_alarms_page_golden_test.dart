@@ -11,6 +11,7 @@ import 'package:dottoday/domain/devices/device.dart';
 import 'package:dottoday/domain/entities/alert.dart';
 import 'package:dottoday/domain/entities/enums.dart';
 import 'package:dottoday/domain/entities/settings.dart';
+import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:dottoday/features/settings/pages/task_alarms_page.dart';
 import 'package:dottoday/features/settings/wake_wind/vary_sound_page.dart';
 import 'package:dottoday/shared/pickers/alerts/task_alarm.dart';
@@ -30,9 +31,13 @@ import '../../support/timeline_fakes.dart';
 
 final _now = DateTime.utc(2026, 10, 21, 9);
 
-List<Override> _overrides(Settings settings) => [
+List<Override> _overrides(
+  Settings settings, {
+  AlarmCapabilities caps = const AlarmCapabilities(AlarmTier.alarm),
+}) => [
   ...timelineOverrides(
     now: _now,
+    wakeUpAlarm: caps,
     profile: testProfile(settings: settings.copyWith(alarmDeviceId: 'self')),
     occurrences: FakeOccurrenceRepository([
       for (final (i, alarm) in [true, true, false].indexed)
@@ -76,6 +81,42 @@ void main() {
     a11yVariants: true,
     overrides: _overrides(const Settings(startSoundId: 'start.sunrise')),
     build: (_) => const TaskAlarmsPage(),
+  );
+  // Alarms off for Dottoday: the card at the top with Allow (M21.4).
+  goldenMatrix(
+    'settings_task_alarms_blocked',
+    height: 1000,
+    widths: const {'compact'},
+    overrides: _overrides(
+      const Settings(startSoundId: 'start.sunrise'),
+      caps: const AlarmCapabilities(AlarmTier.timeSensitive, [
+        AlarmBlocker.alarmsDenied,
+      ]),
+    ),
+    build: (_) => const TaskAlarmsPage(),
+  );
+  // A second iPhone, before iOS asks (M21.4).
+  goldenMatrix(
+    'task_alarm_device_ask',
+    height: 700,
+    widths: const {'compact'},
+    act: (tester) => tester.tap(find.text('open')),
+    build: (_) => Builder(
+      builder: (context) => Center(
+        child: TextButton(
+          onPressed: () => unawaited(
+            showAppSheet<bool>(
+              context: context,
+              title: context.l10n.taskAlarmDeviceTitle(
+                context.l10n.deviceIphone,
+              ),
+              builder: (_) => const TaskAlarmDeviceAsk(),
+            ),
+          ),
+          child: const Text('open'), // l10n-ignore: test fixture
+        ),
+      ),
+    ),
   );
   goldenMatrix(
     'settings_task_alarms_off',

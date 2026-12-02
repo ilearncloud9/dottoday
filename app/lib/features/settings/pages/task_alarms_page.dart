@@ -15,7 +15,9 @@ import 'package:dottoday/features/settings/pages/page_frame.dart';
 import 'package:dottoday/features/settings/widgets/alarm_device_row.dart';
 import 'package:dottoday/features/settings/widgets/settings_change.dart';
 import 'package:dottoday/features/settings/widgets/sound_tier_sheet.dart';
+import 'package:dottoday/features/settings/widgets/task_alarm_status_group.dart';
 import 'package:dottoday/shared/notifications/test_alarm_card.dart';
+import 'package:dottoday/shared/pickers/alerts/task_alarm.dart';
 import 'package:dottoday/shared/settings/settings_form.dart';
 import 'package:dottoday/shared/settings/settings_group.dart';
 import 'package:dottoday/shared/sheets/choice_sheet.dart';
@@ -50,6 +52,7 @@ class TaskAlarmsPage extends ConsumerWidget {
       page: SettingsPage.taskAlarms,
       form: true,
       children: [
+        if (on) const TaskAlarmStatusGroup(),
         SettingsGroup(
           caption: '',
           footer: l10n.taskAlarmsFooter,
@@ -102,6 +105,18 @@ class TaskAlarmsPage extends ConsumerWidget {
                 now: ref.read(clockProvider).nowUtc,
                 afterNo: l10n.wakeUpTestLookHere,
               ),
+          ],
+        ),
+        // The explainer, to read again (M21.4).
+        SettingsGroup(
+          caption: '',
+          children: [
+            SettingsRow(
+              glyph: DotGlyphs.bulb,
+              tint: t.tasks[TaskColor.sky].ink,
+              title: l10n.taskAlarmsHowItWorks,
+              onTap: () => unawaited(showTaskAlarmHowItWorks(context)),
+            ),
           ],
         ),
       ],

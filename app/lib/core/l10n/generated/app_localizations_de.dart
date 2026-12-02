@@ -8745,6 +8745,59 @@ class AppLocalizationsDe extends AppLocalizations {
       'Er klingelt, bis du ihn stoppst oder schlummern lässt, mit Starten, Schlummern und Heute nicht direkt dabei.';
 
   @override
+  String get taskAlarmOffAlarms =>
+      'Wecker sind für Dottoday in den Einstellungen aus, daher kommt dies als Mitteilung.';
+
+  @override
+  String get taskAlarmOffExact =>
+      '„Wecker und Erinnerungen“ ist aus, daher kommt dies als Mitteilung.';
+
+  @override
+  String get taskAlarmOffNotifications =>
+      'Mitteilungen sind aus, daher kann dies nicht klingeln.';
+
+  @override
+  String get taskAlarmOffFullScreen =>
+      'Vollbild-Wecker sind aus, daher kommt dies als Mitteilung.';
+
+  @override
+  String get taskAlarmsOffAlarms =>
+      'Wecker sind für Dottoday in den Einstellungen aus, daher kommen auf Alarm gestellte Erinnerungen als Mitteilungen.';
+
+  @override
+  String get taskAlarmsOffExact =>
+      '„Wecker und Erinnerungen“ ist aus, daher kommen auf Alarm gestellte Erinnerungen als Mitteilungen.';
+
+  @override
+  String get taskAlarmsOffNotifications =>
+      'Mitteilungen sind aus, daher können auf Alarm gestellte Erinnerungen nicht klingeln.';
+
+  @override
+  String get taskAlarmsOffFullScreen =>
+      'Vollbild-Wecker sind aus, daher kommen auf Alarm gestellte Erinnerungen als Mitteilungen.';
+
+  @override
+  String taskAlarmDeviceTitle(String device) {
+    return 'Darf dieses $device Alarme klingeln lassen?';
+  }
+
+  @override
+  String get taskAlarmDeviceBody =>
+      'Deine Aufgaben-Alarme klingeln hier wie auf deinem anderen Telefon: auch im Stummmodus und im Fokus, bis du sie stoppst oder schlummern lässt. Danach fragt iOS.';
+
+  @override
+  String get taskAlarmDeviceContinue => 'Weiter';
+
+  @override
+  String get taskAlarmDeviceNotNow => 'Nicht jetzt';
+
+  @override
+  String get taskAlarmsHowItWorks => 'So funktionieren Aufgaben-Alarme';
+
+  @override
+  String get taskAlarmsHowDone => 'Fertig';
+
+  @override
   String get taskAlarmLoudTitle => 'Zu einer lauten Erinnerung machen?';
 
   @override

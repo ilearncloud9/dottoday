@@ -8693,6 +8693,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'It keeps ringing until you stop it or snooze it, with Start, Snooze and Not today right there.';
 
   @override
+  String get taskAlarmOffAlarms =>
+      'Alarms are off for Dottoday in Settings, so this arrives as a notification.';
+
+  @override
+  String get taskAlarmOffExact =>
+      'Alarms & reminders is off, so this arrives as a notification.';
+
+  @override
+  String get taskAlarmOffNotifications =>
+      'Notifications are off, so this can\'t ring.';
+
+  @override
+  String get taskAlarmOffFullScreen =>
+      'Full-screen alarms are off, so this arrives as a notification.';
+
+  @override
+  String get taskAlarmsOffAlarms =>
+      'Alarms are off for Dottoday in Settings, so alerts set to Alarm arrive as notifications.';
+
+  @override
+  String get taskAlarmsOffExact =>
+      'Alarms & reminders is off, so alerts set to Alarm arrive as notifications.';
+
+  @override
+  String get taskAlarmsOffNotifications =>
+      'Notifications are off, so alerts set to Alarm can\'t ring.';
+
+  @override
+  String get taskAlarmsOffFullScreen =>
+      'Full-screen alarms are off, so alerts set to Alarm arrive as notifications.';
+
+  @override
+  String taskAlarmDeviceTitle(String device) {
+    return 'Let this $device ring alarms?';
+  }
+
+  @override
+  String get taskAlarmDeviceBody =>
+      'Your task alarms ring here like your other phone\'s: through silent and Focus, until you stop or snooze them. iOS asks next.';
+
+  @override
+  String get taskAlarmDeviceContinue => 'Continue';
+
+  @override
+  String get taskAlarmDeviceNotNow => 'Not now';
+
+  @override
+  String get taskAlarmsHowItWorks => 'How task alarms work';
+
+  @override
+  String get taskAlarmsHowDone => 'Done';
+
+  @override
   String get taskAlarmLoudTitle => 'Make this a loud alert?';
 
   @override

@@ -8754,6 +8754,60 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elle sonne jusqu\'à ce que vous l\'arrêtiez ou la répétiez, avec Commencer, Répéter et Pas aujourd\'hui juste là.';
 
   @override
+  String get taskAlarmOffAlarms =>
+      'Les alarmes sont désactivées pour Dottoday dans Réglages, donc ceci arrive en notification.';
+
+  @override
+  String get taskAlarmOffExact =>
+      '« Alarmes et rappels » est désactivé, donc ceci arrive en notification.';
+
+  @override
+  String get taskAlarmOffNotifications =>
+      'Les notifications sont désactivées, donc ceci ne peut pas sonner.';
+
+  @override
+  String get taskAlarmOffFullScreen =>
+      'Les alarmes en plein écran sont désactivées, donc ceci arrive en notification.';
+
+  @override
+  String get taskAlarmsOffAlarms =>
+      'Les alarmes sont désactivées pour Dottoday dans Réglages, donc les rappels réglés sur Alarme arrivent en notification.';
+
+  @override
+  String get taskAlarmsOffExact =>
+      '« Alarmes et rappels » est désactivé, donc les rappels réglés sur Alarme arrivent en notification.';
+
+  @override
+  String get taskAlarmsOffNotifications =>
+      'Les notifications sont désactivées, donc les rappels réglés sur Alarme ne peuvent pas sonner.';
+
+  @override
+  String get taskAlarmsOffFullScreen =>
+      'Les alarmes en plein écran sont désactivées, donc les rappels réglés sur Alarme arrivent en notification.';
+
+  @override
+  String taskAlarmDeviceTitle(String device) {
+    return 'Laisser cet $device faire sonner les alarmes ?';
+  }
+
+  @override
+  String get taskAlarmDeviceBody =>
+      'Vos alarmes de tâches sonnent ici comme sur votre autre téléphone : en mode silencieux et en concentration, jusqu\'à ce que vous les arrêtiez ou les répétiez. iOS demande ensuite.';
+
+  @override
+  String get taskAlarmDeviceContinue => 'Continuer';
+
+  @override
+  String get taskAlarmDeviceNotNow => 'Pas maintenant';
+
+  @override
+  String get taskAlarmsHowItWorks =>
+      'Comment fonctionnent les alarmes de tâches';
+
+  @override
+  String get taskAlarmsHowDone => 'OK';
+
+  @override
   String get taskAlarmLoudTitle => 'En faire un rappel sonore ?';
 
   @override

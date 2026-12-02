@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dottoday/core/l10n/l10n.dart';
 import 'package:dottoday/core/theme/dot_theme.dart';
 import 'package:dottoday/domain/entities/alert.dart';
@@ -160,7 +162,7 @@ class _AlertsState extends State<_Alerts> {
             ],
           ),
         // Where the alarms ring (ED-526), once one is set.
-        if (_alerts.any((a) => a.alarm)) const _RingLine(),
+        if (_alerts.any((a) => a.alarm)) const AlarmRingLineView(),
         Text(l10n.alertsAdd.toUpperCase(), style: t.styles.caption),
         Wrap(
           spacing: DotSpace.xs,
@@ -301,27 +303,6 @@ class _KindButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// "Alarms ring on your iPhone. Here it's a notification." under the
-/// alerts (ED-526); nothing until it is known.
-class _RingLine extends StatelessWidget {
-  const _RingLine();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = DotTheme.of(context);
-    return FutureBuilder<AlarmRingLine?>(
-      future: alarmRingLine(context),
-      builder: (context, snap) => switch (snap.data) {
-        final line? => Text(
-          alarmRingText(context.l10n, line),
-          style: t.styles.rowMeta.copyWith(color: t.colors.secondary),
-        ),
-        null => const SizedBox.shrink(),
-      },
     );
   }
 }

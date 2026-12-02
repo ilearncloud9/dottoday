@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 - Settings › Reminders › Task alarms is now its own page: how many alerts ring, the alarm sound (the Wake Up sound until you pick one), Vary the sound, snooze length and a test alarm. On iPhones before iOS 26 the first-time explainer says it will be a loud alert.
 - Task alarms ring on Android full screen, even in Do Not Disturb, with Start now, Snooze and Not today. A task or Wake Up alarm that comes due while the phone restarts rings as soon as it is back.
 - Task alarms: a snoozed alarm no longer rings for a task you finished, deleted or moved; two alarms at the same minute ring one after the other on Android; the Task alarms count includes repeating tasks.
+- Task alarms say when they can't ring: under an alert set to Alarm, and at the top of Settings › Reminders › Task alarms, with Allow. A second iPhone or iPad asks before iOS's alarm question, and "How task alarms work" can be read again from the Task alarms page.
 
 ### Changed
 - The keyboard now closes when you tap anywhere outside the text field or scroll the page, on every screen.

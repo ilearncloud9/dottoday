@@ -69,24 +69,34 @@ enum AlarmKitStatus {
 /// The single answer every Wake Up surface reads (15 §2): no screen checks
 /// an OS version or permission itself.
 final class AlarmCapabilities {
-  const AlarmCapabilities(this.tier, [this.blockers = const []]);
+  const AlarmCapabilities(
+    this.tier, [
+    this.blockers = const [],
+    this.askable = false,
+  ]);
 
   final AlarmTier tier;
 
   /// In the order the UI offers fixes: the first is the one to do now.
   final List<AlarmBlocker> blockers;
 
+  /// iOS 26+ has never asked about Dottoday's alarms on this device: its
+  /// own question can still be shown (task alarms ask per device, M21.4).
+  final bool askable;
+
   @override
   bool operator ==(Object other) =>
       other is AlarmCapabilities &&
       other.tier == tier &&
+      other.askable == askable &&
       _sameList(other.blockers, blockers);
 
   @override
-  int get hashCode => Object.hash(tier, Object.hashAll(blockers));
+  int get hashCode => Object.hash(tier, askable, Object.hashAll(blockers));
 
   @override
-  String toString() => 'AlarmCapabilities(${tier.name}, $blockers)';
+  String toString() =>
+      'AlarmCapabilities(${tier.name}, $blockers${askable ? ', askable' : ''})';
 }
 
 /// What the OS allows now → the Wake Up alarm's tier and blockers.
@@ -218,7 +228,7 @@ AlarmCapabilities _iphone(PermissionState permission, AlarmKitStatus kit) {
   final tier = permission == PermissionState.granted
       ? AlarmTier.timeSensitive
       : AlarmTier.none;
-  return AlarmCapabilities(tier, blockers);
+  return AlarmCapabilities(tier, blockers, kit == AlarmKitStatus.notAsked);
 }
 
 bool _sameList(List<AlarmBlocker> a, List<AlarmBlocker> b) {

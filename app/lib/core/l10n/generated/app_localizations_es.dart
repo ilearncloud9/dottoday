@@ -8734,6 +8734,59 @@ class AppLocalizationsEs extends AppLocalizations {
       'Suena hasta que la detengas o la pospongas, con Empezar, Posponer y Hoy no ahí mismo.';
 
   @override
+  String get taskAlarmOffAlarms =>
+      'Las alarmas están desactivadas para Dottoday en Ajustes, así que esto llega como notificación.';
+
+  @override
+  String get taskAlarmOffExact =>
+      '«Alarmas y recordatorios» está desactivado, así que esto llega como notificación.';
+
+  @override
+  String get taskAlarmOffNotifications =>
+      'Las notificaciones están desactivadas, así que esto no puede sonar.';
+
+  @override
+  String get taskAlarmOffFullScreen =>
+      'Las alarmas a pantalla completa están desactivadas, así que esto llega como notificación.';
+
+  @override
+  String get taskAlarmsOffAlarms =>
+      'Las alarmas están desactivadas para Dottoday en Ajustes, así que los avisos en Alarma llegan como notificaciones.';
+
+  @override
+  String get taskAlarmsOffExact =>
+      '«Alarmas y recordatorios» está desactivado, así que los avisos en Alarma llegan como notificaciones.';
+
+  @override
+  String get taskAlarmsOffNotifications =>
+      'Las notificaciones están desactivadas, así que los avisos en Alarma no pueden sonar.';
+
+  @override
+  String get taskAlarmsOffFullScreen =>
+      'Las alarmas a pantalla completa están desactivadas, así que los avisos en Alarma llegan como notificaciones.';
+
+  @override
+  String taskAlarmDeviceTitle(String device) {
+    return '¿Dejar que este $device haga sonar alarmas?';
+  }
+
+  @override
+  String get taskAlarmDeviceBody =>
+      'Tus alarmas de tareas suenan aquí como en tu otro teléfono: en silencio y en Concentración, hasta que las detengas o las pospongas. Después pregunta iOS.';
+
+  @override
+  String get taskAlarmDeviceContinue => 'Continuar';
+
+  @override
+  String get taskAlarmDeviceNotNow => 'Ahora no';
+
+  @override
+  String get taskAlarmsHowItWorks => 'Cómo funcionan las alarmas de tareas';
+
+  @override
+  String get taskAlarmsHowDone => 'Listo';
+
+  @override
   String get taskAlarmLoudTitle => '¿Convertirlo en un aviso sonoro?';
 
   @override
