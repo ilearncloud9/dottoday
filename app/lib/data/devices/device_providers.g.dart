@@ -149,7 +149,7 @@ final class DeviceReporterProvider
   }
 }
 
-String _$deviceReporterHash() => r'e634e9bc87cbf4acbedd2b1228db24fbc15dce1c';
+String _$deviceReporterHash() => r'aa5dbbbba27cece1639823db147e259b37790e38';
 
 /// [userId]'s devices as last seen, most recent first.
 

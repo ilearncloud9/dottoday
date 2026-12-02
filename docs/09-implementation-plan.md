@@ -925,12 +925,12 @@ Rules for every task in M18 to M22:
   - [x] Part 3b, the Task alarms page, done 2026-12-02 (ED-526 step 4, ED-530): Settings › Reminders › Task alarms opens a page with the count, Alarm sounds on, the alarm sound ("Same as Wake Up" by default), its own Vary the sound, snooze length (5/10/15) and Send a test alarm; the explainer's iOS 16–25 wording ("Make it a loud alert"). Goldens on every width.
   - [x] Part 4, Android, done 2026-12-02 (ED-531): task alarms on the alarm clock with the full-screen ringing screen (phone and tablet frames, Minimal, Start now, Snooze, Not today), choices carried out by the app, a late ring after a restart; both ringing services use the alarm-app foreground type (`systemExempted`) on Android 14+. Play's full-screen-intent and foreground-service declarations listed in docs/08. Checked on the phone and tablet emulators.
   - [x] Part 5 done 2026-12-02 (ED-532): the full suite, a review page (https://claude.ai/artifact/KCAFK5R4JFYzyk2PP7LWz6), an independent code review and its fixes, QA ledger rows.
-  - [x] Explainer fixes done 2026-12-02 (ED-533): a per-device ask on iPhone and iPad, a ring line that says when it won't ring (with Allow), and "How task alarms work" on the Task alarms page. Follow-up: devices report alarm permission apart from Wake Up, so the Mac and web always know.
-  - [x] Notifications Allow fixed 2026-12-02 (ED-534): asks the OS first, then settings. Follow-up: find why an iPhone noted "asked" though iOS never showed its question.
+  - [x] Explainer fixes done 2026-12-02 (ED-533): a per-device ask on iPhone and iPad, a ring line that says when it won't ring (with Allow), and "How task alarms work" on the Task alarms page. Follow-up done 2026-12-02 (ED-535): devices report `alarms_allowed` apart from Wake Up (server 0018: push with M22.1).
+  - [x] Notifications Allow fixed 2026-12-02 (ED-534): asks the OS first, then settings. Follow-up done 2026-12-02 (ED-535): a migrated iPhone keeps the note; iOS and macOS now report the permission themselves.
 
 ## Milestone 22 — Release (owner gates throughout)
 
-- [ ] M22.1 Hosted Supabase: push the redesign's migrations (must-ask; includes ED-221 if built) and run `tool/hosted_rls_test.sh`.
+- [ ] M22.1 Hosted Supabase: push the redesign's migrations (must-ask; includes ED-221 if built, and 0018 `devices.alarms_allowed`, ED-535) and run `tool/hosted_rls_test.sh`.
 - [ ] M22.2 Owner setup: web push delivery (Q11) and calendar change webhooks (Q13).
 - [ ] M22.3 Copy: native-speaker pass on the new de/fr/es strings, store descriptions (the 13+ note), and the release note for the new task-colour shades (ED-161, colour review Decision 1).
 - [ ] M22.4 Brand rollout (MASTER_PLAYBOOK step 15, owner gate): the app icon, launch marks and launch colours move to Concept E. Until then `tool/gen_app_icons.dart` keeps the shipped indigo mark and `#FAFAF8` / `#121214` launch surfaces (pinned in M18.1).

@@ -59,7 +59,7 @@ through `sync_push` (0007 adds the entity); purged like other tombstones after 3
 
 ### `devices`  (the account's device list, "Alarm sounds on", ED-084, migration 0016)
 `id (uuid v7, one per install and account), user_id, platform ('ios'|'android'|'macos'|'web'),
-form ('phone'|'tablet'|'desktop'), can_ring bool, alarm_on bool, rings bool, armed_wake_utc?,
+form ('phone'|'tablet'|'desktop'), can_ring bool, alarm_on bool, rings bool, alarms_allowed bool?, armed_wake_utc?,
 last_seen_utc, created_at, updated_at, deleted_at?`
 
 One row per install, written only by that install: it **upserts its own row straight to the table**
@@ -68,7 +68,7 @@ versions. That also keeps `sync_push` untouched (the open CR-160 change rewrites
 model is stored (06 §1); the app labels a row from platform and form ("This iPhone", "Android
 tablet"). Checks: iOS/Android are a phone or tablet, Mac/web a desktop; a desktop never has
 `can_ring`, `alarm_on`, `rings` or `armed_wake_utc`. At most 50 live rows per account (trigger,
-54000). `alarm_on`: Wake Up is on and alarms are allowed there; `rings`: it has read
+54000). `alarm_on`: Wake Up is on and alarms are allowed there; `alarms_allowed` (0018, ED-535): an alarm can ring as one there, Wake Up on or not (null from an older app; never true on a desktop), read by the Mac and web for task alarms; `rings`: it has read
 `settings.alarmDeviceId` naming it and arms Wake Up; `armed_wake_utc`: its next planned Wake Up.
 A row is re-sent when it changes, or every 6 h to refresh `last_seen_utc` (24 h unseen reads
 "Offline"). RLS: own rows only; realtime on. Not exported (it describes installs, not the user's

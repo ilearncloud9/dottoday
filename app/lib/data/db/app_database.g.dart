@@ -13517,6 +13517,20 @@ class $DevicesTableTable extends DevicesTable
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _alarmsAllowedMeta = const VerificationMeta(
+    'alarmsAllowed',
+  );
+  @override
+  late final GeneratedColumn<bool> alarmsAllowed = GeneratedColumn<bool>(
+    'alarms_allowed',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("alarms_allowed" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _armedWakeUtcMeta = const VerificationMeta(
     'armedWakeUtc',
   );
@@ -13559,6 +13573,7 @@ class $DevicesTableTable extends DevicesTable
     canRing,
     alarmOn,
     rings,
+    alarmsAllowed,
     armedWakeUtc,
     lastSeenUtc,
     deletedAt,
@@ -13620,6 +13635,15 @@ class $DevicesTableTable extends DevicesTable
       context.handle(
         _ringsMeta,
         rings.isAcceptableOrUnknown(data['rings']!, _ringsMeta),
+      );
+    }
+    if (data.containsKey('alarms_allowed')) {
+      context.handle(
+        _alarmsAllowedMeta,
+        alarmsAllowed.isAcceptableOrUnknown(
+          data['alarms_allowed']!,
+          _alarmsAllowedMeta,
+        ),
       );
     }
     if (data.containsKey('armed_wake_utc')) {
@@ -13685,6 +13709,10 @@ class $DevicesTableTable extends DevicesTable
         DriftSqlType.bool,
         data['${effectivePrefix}rings'],
       )!,
+      alarmsAllowed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}alarms_allowed'],
+      ),
       armedWakeUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}armed_wake_utc'],
@@ -13717,6 +13745,10 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
   final bool canRing;
   final bool alarmOn;
   final bool rings;
+
+  /// Whether alarms can ring here, Wake Up on or not (server 0018, schema
+  /// 25); null from an app that doesn't report it.
+  final bool? alarmsAllowed;
   final int? armedWakeUtc;
   final int lastSeenUtc;
   final int? deletedAt;
@@ -13728,6 +13760,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
     required this.canRing,
     required this.alarmOn,
     required this.rings,
+    this.alarmsAllowed,
     this.armedWakeUtc,
     required this.lastSeenUtc,
     this.deletedAt,
@@ -13742,6 +13775,9 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
     map['can_ring'] = Variable<bool>(canRing);
     map['alarm_on'] = Variable<bool>(alarmOn);
     map['rings'] = Variable<bool>(rings);
+    if (!nullToAbsent || alarmsAllowed != null) {
+      map['alarms_allowed'] = Variable<bool>(alarmsAllowed);
+    }
     if (!nullToAbsent || armedWakeUtc != null) {
       map['armed_wake_utc'] = Variable<int>(armedWakeUtc);
     }
@@ -13761,6 +13797,9 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
       canRing: Value(canRing),
       alarmOn: Value(alarmOn),
       rings: Value(rings),
+      alarmsAllowed: alarmsAllowed == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alarmsAllowed),
       armedWakeUtc: armedWakeUtc == null && nullToAbsent
           ? const Value.absent()
           : Value(armedWakeUtc),
@@ -13784,6 +13823,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
       canRing: serializer.fromJson<bool>(json['canRing']),
       alarmOn: serializer.fromJson<bool>(json['alarmOn']),
       rings: serializer.fromJson<bool>(json['rings']),
+      alarmsAllowed: serializer.fromJson<bool?>(json['alarmsAllowed']),
       armedWakeUtc: serializer.fromJson<int?>(json['armedWakeUtc']),
       lastSeenUtc: serializer.fromJson<int>(json['lastSeenUtc']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -13800,6 +13840,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
       'canRing': serializer.toJson<bool>(canRing),
       'alarmOn': serializer.toJson<bool>(alarmOn),
       'rings': serializer.toJson<bool>(rings),
+      'alarmsAllowed': serializer.toJson<bool?>(alarmsAllowed),
       'armedWakeUtc': serializer.toJson<int?>(armedWakeUtc),
       'lastSeenUtc': serializer.toJson<int>(lastSeenUtc),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -13814,6 +13855,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
     bool? canRing,
     bool? alarmOn,
     bool? rings,
+    Value<bool?> alarmsAllowed = const Value.absent(),
     Value<int?> armedWakeUtc = const Value.absent(),
     int? lastSeenUtc,
     Value<int?> deletedAt = const Value.absent(),
@@ -13825,6 +13867,9 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
     canRing: canRing ?? this.canRing,
     alarmOn: alarmOn ?? this.alarmOn,
     rings: rings ?? this.rings,
+    alarmsAllowed: alarmsAllowed.present
+        ? alarmsAllowed.value
+        : this.alarmsAllowed,
     armedWakeUtc: armedWakeUtc.present ? armedWakeUtc.value : this.armedWakeUtc,
     lastSeenUtc: lastSeenUtc ?? this.lastSeenUtc,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -13838,6 +13883,9 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
       canRing: data.canRing.present ? data.canRing.value : this.canRing,
       alarmOn: data.alarmOn.present ? data.alarmOn.value : this.alarmOn,
       rings: data.rings.present ? data.rings.value : this.rings,
+      alarmsAllowed: data.alarmsAllowed.present
+          ? data.alarmsAllowed.value
+          : this.alarmsAllowed,
       armedWakeUtc: data.armedWakeUtc.present
           ? data.armedWakeUtc.value
           : this.armedWakeUtc,
@@ -13858,6 +13906,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
           ..write('canRing: $canRing, ')
           ..write('alarmOn: $alarmOn, ')
           ..write('rings: $rings, ')
+          ..write('alarmsAllowed: $alarmsAllowed, ')
           ..write('armedWakeUtc: $armedWakeUtc, ')
           ..write('lastSeenUtc: $lastSeenUtc, ')
           ..write('deletedAt: $deletedAt')
@@ -13874,6 +13923,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
     canRing,
     alarmOn,
     rings,
+    alarmsAllowed,
     armedWakeUtc,
     lastSeenUtc,
     deletedAt,
@@ -13889,6 +13939,7 @@ class DeviceRow extends DataClass implements Insertable<DeviceRow> {
           other.canRing == this.canRing &&
           other.alarmOn == this.alarmOn &&
           other.rings == this.rings &&
+          other.alarmsAllowed == this.alarmsAllowed &&
           other.armedWakeUtc == this.armedWakeUtc &&
           other.lastSeenUtc == this.lastSeenUtc &&
           other.deletedAt == this.deletedAt);
@@ -13902,6 +13953,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
   final Value<bool> canRing;
   final Value<bool> alarmOn;
   final Value<bool> rings;
+  final Value<bool?> alarmsAllowed;
   final Value<int?> armedWakeUtc;
   final Value<int> lastSeenUtc;
   final Value<int?> deletedAt;
@@ -13914,6 +13966,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
     this.canRing = const Value.absent(),
     this.alarmOn = const Value.absent(),
     this.rings = const Value.absent(),
+    this.alarmsAllowed = const Value.absent(),
     this.armedWakeUtc = const Value.absent(),
     this.lastSeenUtc = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -13927,6 +13980,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
     this.canRing = const Value.absent(),
     this.alarmOn = const Value.absent(),
     this.rings = const Value.absent(),
+    this.alarmsAllowed = const Value.absent(),
     this.armedWakeUtc = const Value.absent(),
     required int lastSeenUtc,
     this.deletedAt = const Value.absent(),
@@ -13944,6 +13998,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
     Expression<bool>? canRing,
     Expression<bool>? alarmOn,
     Expression<bool>? rings,
+    Expression<bool>? alarmsAllowed,
     Expression<int>? armedWakeUtc,
     Expression<int>? lastSeenUtc,
     Expression<int>? deletedAt,
@@ -13957,6 +14012,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
       if (canRing != null) 'can_ring': canRing,
       if (alarmOn != null) 'alarm_on': alarmOn,
       if (rings != null) 'rings': rings,
+      if (alarmsAllowed != null) 'alarms_allowed': alarmsAllowed,
       if (armedWakeUtc != null) 'armed_wake_utc': armedWakeUtc,
       if (lastSeenUtc != null) 'last_seen_utc': lastSeenUtc,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -13972,6 +14028,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
     Value<bool>? canRing,
     Value<bool>? alarmOn,
     Value<bool>? rings,
+    Value<bool?>? alarmsAllowed,
     Value<int?>? armedWakeUtc,
     Value<int>? lastSeenUtc,
     Value<int?>? deletedAt,
@@ -13985,6 +14042,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
       canRing: canRing ?? this.canRing,
       alarmOn: alarmOn ?? this.alarmOn,
       rings: rings ?? this.rings,
+      alarmsAllowed: alarmsAllowed ?? this.alarmsAllowed,
       armedWakeUtc: armedWakeUtc ?? this.armedWakeUtc,
       lastSeenUtc: lastSeenUtc ?? this.lastSeenUtc,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -14016,6 +14074,9 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
     if (rings.present) {
       map['rings'] = Variable<bool>(rings.value);
     }
+    if (alarmsAllowed.present) {
+      map['alarms_allowed'] = Variable<bool>(alarmsAllowed.value);
+    }
     if (armedWakeUtc.present) {
       map['armed_wake_utc'] = Variable<int>(armedWakeUtc.value);
     }
@@ -14041,6 +14102,7 @@ class DevicesTableCompanion extends UpdateCompanion<DeviceRow> {
           ..write('canRing: $canRing, ')
           ..write('alarmOn: $alarmOn, ')
           ..write('rings: $rings, ')
+          ..write('alarmsAllowed: $alarmsAllowed, ')
           ..write('armedWakeUtc: $armedWakeUtc, ')
           ..write('lastSeenUtc: $lastSeenUtc, ')
           ..write('deletedAt: $deletedAt, ')
@@ -24434,6 +24496,7 @@ typedef $$DevicesTableTableCreateCompanionBuilder =
       Value<bool> canRing,
       Value<bool> alarmOn,
       Value<bool> rings,
+      Value<bool?> alarmsAllowed,
       Value<int?> armedWakeUtc,
       required int lastSeenUtc,
       Value<int?> deletedAt,
@@ -24448,6 +24511,7 @@ typedef $$DevicesTableTableUpdateCompanionBuilder =
       Value<bool> canRing,
       Value<bool> alarmOn,
       Value<bool> rings,
+      Value<bool?> alarmsAllowed,
       Value<int?> armedWakeUtc,
       Value<int> lastSeenUtc,
       Value<int?> deletedAt,
@@ -24512,6 +24576,11 @@ class $$DevicesTableTableFilterComposer
 
   ColumnFilters<bool> get rings => $composableBuilder(
     column: $table.rings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get alarmsAllowed => $composableBuilder(
+    column: $table.alarmsAllowed,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24593,6 +24662,11 @@ class $$DevicesTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get alarmsAllowed => $composableBuilder(
+    column: $table.alarmsAllowed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get armedWakeUtc => $composableBuilder(
     column: $table.armedWakeUtc,
     builder: (column) => ColumnOrderings(column),
@@ -24658,6 +24732,11 @@ class $$DevicesTableTableAnnotationComposer
 
   GeneratedColumn<bool> get rings =>
       $composableBuilder(column: $table.rings, builder: (column) => column);
+
+  GeneratedColumn<bool> get alarmsAllowed => $composableBuilder(
+    column: $table.alarmsAllowed,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get armedWakeUtc => $composableBuilder(
     column: $table.armedWakeUtc,
@@ -24731,6 +24810,7 @@ class $$DevicesTableTableTableManager
                 Value<bool> canRing = const Value.absent(),
                 Value<bool> alarmOn = const Value.absent(),
                 Value<bool> rings = const Value.absent(),
+                Value<bool?> alarmsAllowed = const Value.absent(),
                 Value<int?> armedWakeUtc = const Value.absent(),
                 Value<int> lastSeenUtc = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -24743,6 +24823,7 @@ class $$DevicesTableTableTableManager
                 canRing: canRing,
                 alarmOn: alarmOn,
                 rings: rings,
+                alarmsAllowed: alarmsAllowed,
                 armedWakeUtc: armedWakeUtc,
                 lastSeenUtc: lastSeenUtc,
                 deletedAt: deletedAt,
@@ -24757,6 +24838,7 @@ class $$DevicesTableTableTableManager
                 Value<bool> canRing = const Value.absent(),
                 Value<bool> alarmOn = const Value.absent(),
                 Value<bool> rings = const Value.absent(),
+                Value<bool?> alarmsAllowed = const Value.absent(),
                 Value<int?> armedWakeUtc = const Value.absent(),
                 required int lastSeenUtc,
                 Value<int?> deletedAt = const Value.absent(),
@@ -24769,6 +24851,7 @@ class $$DevicesTableTableTableManager
                 canRing: canRing,
                 alarmOn: alarmOn,
                 rings: rings,
+                alarmsAllowed: alarmsAllowed,
                 armedWakeUtc: armedWakeUtc,
                 lastSeenUtc: lastSeenUtc,
                 deletedAt: deletedAt,

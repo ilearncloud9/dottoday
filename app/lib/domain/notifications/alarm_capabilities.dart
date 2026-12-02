@@ -84,6 +84,14 @@ final class AlarmCapabilities {
   /// own question can still be shown (task alarms ask per device, M21.4).
   final bool askable;
 
+  /// What keeps an alarm from ringing as one here, or null: the first
+  /// blocker but an older iPhone's update (it rings a loud alert) and a
+  /// desktop's (it never rings). Task alarms' line and the device report
+  /// read it (ED-533, ED-535).
+  AlarmBlocker? get ringBlocker => blockers
+      .where((b) => b != AlarmBlocker.osTooOld && b != AlarmBlocker.notAPhone)
+      .firstOrNull;
+
   @override
   bool operator ==(Object other) =>
       other is AlarmCapabilities &&

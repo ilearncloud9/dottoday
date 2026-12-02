@@ -18,6 +18,7 @@ final class DeviceReporter {
     required Future<void> Function(Profile profile, String deviceId) claim,
     DeviceRemote? remote,
     Future<bool> Function()? alarmsAllowed,
+    Future<bool> Function()? alarmsReady,
     Logger? logger,
   }) : _identity = identity,
        _devices = devices,
@@ -25,6 +26,7 @@ final class DeviceReporter {
        _claim = claim,
        _remote = remote,
        _alarmsAllowed = alarmsAllowed,
+       _alarmsReady = alarmsReady,
        _logger = logger;
 
   final DeviceIdentity _identity;
@@ -33,6 +35,9 @@ final class DeviceReporter {
   final Future<void> Function(Profile profile, String deviceId) _claim;
   final DeviceRemote? _remote;
   final Future<bool> Function()? _alarmsAllowed;
+
+  /// Whether an alarm can ring as one here, Wake Up on or not (ED-535).
+  final Future<bool> Function()? _alarmsReady;
   final Logger? _logger;
 
   /// The row last sent, per account; null after a launch, so the first
@@ -106,6 +111,7 @@ final class DeviceReporter {
       canRing: canRing,
       alarmOn: alarmOn,
       rings: rings,
+      alarmsAllowed: canRing ? await _alarmsReady?.call() : null,
       armedWakeUtc: rings ? nextWakeUtc : null,
       lastSeenUtc: _clock.nowUtc(),
     );

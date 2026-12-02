@@ -258,11 +258,7 @@ final class OsAlarmGateway implements AlarmGateway {
       case AlarmBlocker.notAPhone:
         return;
       case AlarmBlocker.permissionDenied:
-        if (await permission.status() == PermissionState.notAsked) {
-          await permission.request();
-        } else {
-          await permission.openSettings();
-        }
+        await allowNotifications(permission);
       case AlarmBlocker.fullScreenIntentRevoked:
         await _channel.invokeMethod<void>('openFullScreenIntentSettings');
       case AlarmBlocker.exactAlarmDenied:

@@ -31,6 +31,7 @@ final class SupabaseDeviceRemote implements DeviceRemote {
       'can_ring': device.canRing,
       'alarm_on': device.alarmOn,
       'rings': device.rings,
+      'alarms_allowed': device.alarmsAllowed,
       'armed_wake_utc': device.armedWakeUtc?.toIso8601String(),
       'last_seen_utc': device.lastSeenUtc.toIso8601String(),
     });
@@ -43,7 +44,7 @@ final class SupabaseDeviceRemote implements DeviceRemote {
         .from('devices')
         .select(
           'id, user_id, platform, form, can_ring, alarm_on, rings, '
-          'armed_wake_utc, last_seen_utc, deleted_at',
+          'alarms_allowed, armed_wake_utc, last_seen_utc, deleted_at',
         )
         .isFilter('deleted_at', null);
     return [for (final r in rows) deviceFromServer(r)];
@@ -59,6 +60,7 @@ Device deviceFromServer(Map<String, dynamic> r) => Device(
   canRing: r['can_ring'] as bool? ?? false,
   alarmOn: r['alarm_on'] as bool? ?? false,
   rings: r['rings'] as bool? ?? false,
+  alarmsAllowed: r['alarms_allowed'] as bool?,
   armedWakeUtc: _instant(r['armed_wake_utc']),
   lastSeenUtc: _instant(r['last_seen_utc'])!,
   deletedAt: _instant(r['deleted_at']),

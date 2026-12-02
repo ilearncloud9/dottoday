@@ -24,6 +24,10 @@ class DevicesTable extends Table {
   BoolColumn get canRing => boolean().withDefault(const Constant(false))();
   BoolColumn get alarmOn => boolean().withDefault(const Constant(false))();
   BoolColumn get rings => boolean().withDefault(const Constant(false))();
+
+  /// Whether alarms can ring here, Wake Up on or not (server 0018, schema
+  /// 25); null from an app that doesn't report it.
+  BoolColumn get alarmsAllowed => boolean().nullable()();
   IntColumn get armedWakeUtc => integer().nullable()();
   IntColumn get lastSeenUtc => integer()();
   IntColumn get deletedAt => integer().nullable()();

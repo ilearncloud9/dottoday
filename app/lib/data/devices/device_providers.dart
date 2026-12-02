@@ -58,6 +58,9 @@ DeviceReporter deviceReporter(Ref ref) {
       final caps = await ref.read(alarmGatewayProvider).capabilities();
       return !caps.blockers.contains(AlarmBlocker.permissionDenied);
     },
+    alarmsReady: () async =>
+        (await ref.read(alarmGatewayProvider).capabilities()).ringBlocker ==
+        null,
     logger: ref.watch(loggerProvider),
   );
 }

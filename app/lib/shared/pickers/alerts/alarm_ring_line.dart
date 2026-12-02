@@ -6,6 +6,8 @@ import 'package:dottoday/data/devices/device_providers.dart';
 import 'package:dottoday/data/notifications/permission_providers.dart';
 import 'package:dottoday/data/profile/profile_providers.dart';
 import 'package:dottoday/domain/devices/alarm_device.dart';
+import 'package:dottoday/domain/devices/device.dart';
+import 'package:dottoday/domain/entities/settings.dart';
 import 'package:dottoday/domain/notifications/alarm_capabilities.dart';
 import 'package:dottoday/shared/settings/device_label.dart';
 import 'package:flutter/material.dart';
@@ -73,9 +75,22 @@ String? taskAlarmsBlockedText(AppLocalizations l10n, AlarmRingLine line) =>
 
 /// What keeps task alarms from ringing as alarms here, or null: the first
 /// blocker but an older iPhone's (a loud alert, [RingsHere.loud]).
-AlarmBlocker? taskAlarmBlocker(AlarmCapabilities caps) => caps.blockers
-    .where((b) => b != AlarmBlocker.osTooOld && b != AlarmBlocker.notAPhone)
-    .firstOrNull;
+AlarmBlocker? taskAlarmBlocker(AlarmCapabilities caps) => caps.ringBlocker;
+
+/// Whether [device] (the one that rings) says its alarms can't ring as
+/// alarms. It reports that itself (ED-535); an older app doesn't, and then
+/// only Wake Up's report can say, while Wake Up is on.
+///
+/// ```dart
+/// deviceAlarmsOff(settings, phone.copyWith(alarmsAllowed: false)); // true
+/// ```
+bool deviceAlarmsOff(Settings settings, Device device) {
+  if (!device.canRing) return false;
+  return switch (device.alarmsAllowed) {
+    final allowed? => !allowed,
+    null => settings.wakeUpAlarm && !device.alarmOn,
+  };
+}
 
 /// Allow on a blocked line: the OS's prompt or settings page for
 /// [blocker], then the capabilities are read again.
@@ -119,11 +134,9 @@ Future<AlarmRingLine?> alarmRingLine(BuildContext context) async {
   final devices = await c.read(devicesProvider(profile.id).future);
   final device = devices.where((d) => d.id == chosen).firstOrNull;
   if (device == null) return const RingsElsewhere(null);
-  // A phone reports its alarms on only with Wake Up on, so "off" is known
-  // only then (a separate report is a follow-up).
   return RingsElsewhere(
     deviceKind(l10n, device),
-    alarmsOff: settings.wakeUpAlarm && device.canRing && !device.alarmOn,
+    alarmsOff: deviceAlarmsOff(settings, device),
   );
 }
 

@@ -50,6 +50,7 @@ void main() {
     Settings settings, {
     DevicePlatform platform = DevicePlatform.ios,
     DeviceForm form = DeviceForm.phone,
+    bool alarmsReady = true,
   }) async {
     h = WriteHarness(now);
     addTearDown(h.dispose);
@@ -89,6 +90,7 @@ void main() {
         devices: devices,
         clock: h.clock,
         remote: remote,
+        alarmsReady: () async => alarmsReady,
         claim: (profile, id) => h.writes.apply(
           WriteBatch(
             userId: profile.id,
@@ -163,6 +165,21 @@ void main() {
     expect(remote.puts.single.alarmOn, isFalse);
   });
 
+  // ED-535: alarms off on the phone are reported with Wake Up off too,
+  // so a Mac can say "fix it on the iPhone" for task alarms.
+  test(
+    'Wake Up off: the phone still reports whether alarms can ring',
+    () async {
+      var sync = await setUpSync(const Settings(), alarmsReady: false);
+      await sync.resync(userId);
+      expect(remote.puts.single.alarmsAllowed, isFalse);
+      expect((await devices.findById(userId, 'self'))!.alarmsAllowed, isFalse);
+      sync = await setUpSync(const Settings());
+      await sync.resync(userId);
+      expect(remote.puts.single.alarmsAllowed, isTrue);
+    },
+  );
+
   test('a Mac is listed but never claims or rings', () async {
     final sync = await setUpSync(
       const Settings(wakeUpAlarm: true),
@@ -173,6 +190,7 @@ void main() {
     expect((await stored()).alarmDeviceId, isNull);
     final row = remote.puts.single;
     expect((row.canRing, row.alarmOn, row.rings), (false, false, false));
+    expect(row.alarmsAllowed, isNull, reason: 'a Mac never rings');
     expect(alarms.armed, isEmpty);
   });
 

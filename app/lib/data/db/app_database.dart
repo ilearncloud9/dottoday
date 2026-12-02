@@ -55,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Bump with every migration step (persistence-drift: forward-only).
-  static const latestSchemaVersion = 24;
+  static const latestSchemaVersion = 25;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -186,6 +186,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 24) {
         await _addColumnOnce(m, profiles, profiles.yourColours);
         await _addColumnOnce(m, profiles, profiles.accentHex);
+      }
+      // 25 (ED-535, server 0018): devices report alarms allowed apart from
+      // Wake Up; unknown (null) on upgrade.
+      if (from < 25) {
+        await _addColumnOnce(m, devicesTable, devicesTable.alarmsAllowed);
       }
     },
     beforeOpen: (details) async {

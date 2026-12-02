@@ -32,6 +32,10 @@ abstract class Device with _$Device {
     /// read `alarmDeviceId` naming it. False while a switch is pending.
     @Default(false) bool rings,
 
+    /// Whether an alarm can ring as one here, Wake Up on or not (ED-535):
+    /// null from an app that doesn't report it.
+    bool? alarmsAllowed,
+
     /// The next Wake Up this device has armed, for "Ready · 06:30".
     DateTime? armedWakeUtc,
     DateTime? deletedAt,

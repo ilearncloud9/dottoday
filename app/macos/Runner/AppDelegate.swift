@@ -1,5 +1,6 @@
 import AudioToolbox
 import Cocoa
+import UserNotifications
 import EventKit
 import FlutterMacOS
 
@@ -200,6 +201,21 @@ final class SoundBridge {
       if call.method == "stop" {
         self.stop()
         result(nil)
+        return
+      }
+      // The notification permission as the OS has it (ED-534 follow-up):
+      // a restored or migrated device keeps the app's own "asked" note
+      // but starts over here, so Dart asks the OS, not the note.
+      if call.method == "permission" {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+          let name: String
+          switch settings.authorizationStatus {
+          case .notDetermined: name = "notAsked"
+          case .denied: name = "denied"
+          default: name = "granted"
+          }
+          DispatchQueue.main.async { result(name) }
+        }
         return
       }
       guard call.method == "play", let name = call.arguments as? String else {

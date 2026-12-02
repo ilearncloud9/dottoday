@@ -1,26 +1,52 @@
 import 'package:dottoday/data/db/app_database.dart';
 import 'package:dottoday/domain/notifications/notification_permission.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The OS notification permission (docs/09 M5.1) on iOS, Android and macOS.
 ///
-/// Neither Apple's check nor Android 13's tells "never asked" from "said
-/// no", so whether Dottoday has asked on this device is kept in
-/// `local_meta` (never synced, like onboarding progress).
+/// iOS and macOS say themselves whether they ever asked (`dottoday/sound`
+/// `permission`): a restored or migrated iPhone keeps the app's data but
+/// starts over on the permission, so their answer wins (ED-534). Android
+/// 13's check can't tell "never asked" from "said no", so whether Dottoday
+/// has asked on this device is kept in `local_meta` (never synced, and
+/// never backed up on Android).
 final class FlnNotificationPermission implements NotificationPermission {
-  FlnNotificationPermission(this._plugin, this._db);
+  FlnNotificationPermission(
+    this._plugin,
+    this._db, {
+    MethodChannel apple = const MethodChannel('dottoday/sound'),
+  }) : _apple = apple;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final AppDatabase _db;
+  final MethodChannel _apple;
 
   static const _askedKey = 'notification_permission_asked';
 
   @override
   Future<PermissionState> status() async {
+    if (await _appleStatus() case final apple?) return apple;
     if (await _enabled()) return PermissionState.granted;
     return await _asked() ? PermissionState.denied : PermissionState.notAsked;
+  }
+
+  /// iOS's or macOS's own answer; null elsewhere or out of reach.
+  Future<PermissionState?> _appleStatus() async {
+    final apple =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+    if (!apple) return null;
+    try {
+      final name = await _apple.invokeMethod<String>('permission');
+      return PermissionState.values.asNameMap()[name];
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
   }
 
   @override
