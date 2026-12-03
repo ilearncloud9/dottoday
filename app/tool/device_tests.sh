@@ -32,8 +32,10 @@ cd "$(dirname "$0")/.."
 platform="${1:?android | ios}"
 shift
 device=""
-# A device id is an emulator serial or a simulator UDID.
-if [[ $# -gt 0 && ( "$1" == emulator-* || "$1" =~ ^[0-9A-F-]{36}$ ) ]]; then
+# A device id is an emulator serial, a simulator UDID, or a USB device's
+# serial (anything that names no test in integration_test/).
+if [[ $# -gt 0 && ( "$1" == emulator-* || "$1" =~ ^[0-9A-F-]{36}$ \
+  || ! -f "integration_test/$1_test.dart" ) ]]; then
   device="$1"
   shift
 fi
