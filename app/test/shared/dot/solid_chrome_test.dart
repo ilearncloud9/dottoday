@@ -80,4 +80,31 @@ void main() {
     final c = DotTheme.of(tester.element(find.byType(DayMenuChip))).colors;
     expect(c.secondary, DotColors.light().secondary);
   });
+
+  // ED-536: the Mac's Increase Contrast reaches MediaQuery, so DotTheme's
+  // stronger secondary (ED-248 C) and solid chrome apply as on iOS.
+  testWidgets('IncreaseContrastScope turns high contrast on, and only then', (
+    tester,
+  ) async {
+    late bool high;
+    late bool solid;
+    Future<void> pump({required bool on}) => tester.pumpWidget(
+      MaterialApp(
+        home: IncreaseContrastScope(
+          on: on,
+          child: Builder(
+            builder: (context) {
+              high = MediaQuery.highContrastOf(context);
+              solid = solidChrome(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+    await pump(on: true);
+    expect((high, solid), (true, true));
+    await pump(on: false);
+    expect((high, solid), (false, false));
+  });
 }

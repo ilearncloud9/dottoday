@@ -6466,6 +6466,12 @@ Source for ED-065 to ED-070: the owner's Group 1 reply, 2026-11-04 (session mess
 - **2, phones report alarms apart from Wake Up:** `devices.alarms_allowed` (server migration 0018, local schema 25; nullable, null from an older app; a desktop never reports true): true when nothing keeps an alarm from ringing as one there (`AlarmCapabilities.ringBlocker`, an older iPhone's loud alert counts). The Mac and web's "Alarms off for Dottoday · fix it on the iPhone" reads it, so it shows with Wake Up off too; for an older phone (null) they fall back to Wake Up's report as before. Not pushed to the hosted project: that is M22.1 (must-ask).
 - **Checks:** `fln_notification_permission_test` (iOS and macOS say never asked whatever the note; denied and granted as the OS has them); the 24 → 25 migration, the server row's mapping and the Mac's reading (`device_alarms_allowed_migration_test`); the device report with Wake Up off and on a Mac (`alarm_device_sync_test`); pgTAP `0018_device_alarms_allowed` (6) on the local test stack. 9,185 tests pass, 31 skipped; on the local test stack the 5 Supabase files pass (11 client tests) and pgTAP 257, with 0018.
 
+### ED-536 · Increase Contrast on the Mac
+- **Date:** 2026-12-03. **Owner:** "Yes, fix it" after QA box 186 showed the Mac app's Increase Contrast roles never switching on.
+- **Cause:** the app reads Increase Contrast from `MediaQuery.highContrast` (ED-248 C: `DotTheme`'s stronger secondary and the solid chrome's outlines). Flutter fills it in on iOS but not on macOS, so the Mac app only got the native window's solid material.
+- **Built:** the Reduce Transparency bridge (one Swift file in both Runners) also answers `contrast` on the Mac (`accessibilityDisplayShouldIncreaseContrast`) and sends it when the setting changes; `macIncreaseContrastProvider` reads it; `IncreaseContrastScope` at the app root sets `highContrast` for everything below, sheets and popovers included. iOS keeps Flutter's own report.
+- **Checks:** provider tests (the Mac's answer and its change; iOS not asked), a widget test for the scope; on this Mac with the owner switching Increase Contrast: secondary text #656568 → #4D4656 (the design's #4E4757), outlined buttons' border #D6D6D5 → #89898D. 9,188 tests pass, 31 skipped; the 5 Supabase files not rerun (no sync or schema change).
+
 ## Pending owner answers
 
 > **Round 2 close-out (2026-11-14, ED-335).** Rows answered by later decisions are marked. The decisions still waiting on the owner are listed in ED-335.

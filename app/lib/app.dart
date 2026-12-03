@@ -143,41 +143,47 @@ class DottodayApp extends ConsumerWidget {
         return _StatusBar(
           // Tap outside or scroll closes the keyboard everywhere (ED-523).
           child: KeyboardDismiss(
-            child: ReduceTransparencyScope(
-              on: ref.watch(reduceTransparencyProvider).value ?? false,
-              child: withAddModes(
-                MacWindowChrome(
-                  // Above every route, so a plain widget asks AppHaptics (docs/12 §2.6).
-                  child: LayoutSwitchGuard(
-                    child: HapticsScope(
-                      enabled: settings?.inAppHapticsEnabled ?? true,
-                      child: AppLifecycleScope(
-                        // The Mac menu bar (M5.5) runs the same handlers as the keys.
-                        child: AppMenuBar(
-                          router: router,
-                          handlers: handlers,
-                          child: AppCommandScope(
+            // Increase Contrast on the Mac, which Flutter doesn't report
+            // there (ED-536).
+            child: IncreaseContrastScope(
+              on: ref.watch(macIncreaseContrastProvider).value ?? false,
+              child: ReduceTransparencyScope(
+                on: ref.watch(reduceTransparencyProvider).value ?? false,
+                child: withAddModes(
+                  MacWindowChrome(
+                    // Above every route, so a plain widget asks AppHaptics (docs/12 §2.6).
+                    child: LayoutSwitchGuard(
+                      child: HapticsScope(
+                        enabled: settings?.inAppHapticsEnabled ?? true,
+                        child: AppLifecycleScope(
+                          // The Mac menu bar (M5.5) runs the same handlers as the keys.
+                          child: AppMenuBar(
+                            router: router,
                             handlers: handlers,
-                            singleKeys: settings?.webSingleKeys ?? true,
-                            // The tablets' + menus (E-R2-3): Add on a tab.
-                            onAddMode: (mode) =>
-                                openQuickAdd(router, mode: mode),
-                            child: UndoKeys(
-                              child: Actions(
-                                actions: _intents(router),
-                                // An unreadable database replaces every screen (M3f.9).
-                                child: DatabaseGate(
-                                  // The optional app lock over everything else (M5.8).
-                                  child: LockGate(
-                                    // After a change of owner: signed out, guest work,
-                                    // settings, an unfinished removal (CR-160).
-                                    child: AccountGateView(
-                                      // First run on this device (M4).
-                                      child: OnboardingGate(
-                                        child: TaskLinkHost(
-                                          router: router,
-                                          child:
-                                              child ?? const SizedBox.shrink(),
+                            child: AppCommandScope(
+                              handlers: handlers,
+                              singleKeys: settings?.webSingleKeys ?? true,
+                              // The tablets' + menus (E-R2-3): Add on a tab.
+                              onAddMode: (mode) =>
+                                  openQuickAdd(router, mode: mode),
+                              child: UndoKeys(
+                                child: Actions(
+                                  actions: _intents(router),
+                                  // An unreadable database replaces every screen (M3f.9).
+                                  child: DatabaseGate(
+                                    // The optional app lock over everything else (M5.8).
+                                    child: LockGate(
+                                      // After a change of owner: signed out, guest work,
+                                      // settings, an unfinished removal (CR-160).
+                                      child: AccountGateView(
+                                        // First run on this device (M4).
+                                        child: OnboardingGate(
+                                          child: TaskLinkHost(
+                                            router: router,
+                                            child:
+                                                child ??
+                                                const SizedBox.shrink(),
+                                          ),
                                         ),
                                       ),
                                     ),

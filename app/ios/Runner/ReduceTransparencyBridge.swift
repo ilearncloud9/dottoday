@@ -11,7 +11,9 @@ import Foundation
 /// `dottoday/reduce_transparency` (lib/data/layout/reduce_transparency.dart,
 /// ED-248 C): whether the system's Reduce Transparency is on, which Flutter
 /// does not report. `get` answers now; `changed` is sent when it changes.
-/// Compiled into the iOS and the macOS Runner (one file, R-13).
+/// On the Mac also Increase Contrast, which Flutter reports on iOS but not
+/// on macOS (QA box 186, ED-536): `contrast` answers now and is sent when
+/// it changes. Compiled into the iOS and the macOS Runner (one file, R-13).
 final class ReduceTransparencyBridge: NSObject {
   static let shared = ReduceTransparencyBridge()
 
@@ -22,7 +24,13 @@ final class ReduceTransparencyBridge: NSObject {
     let channel = FlutterMethodChannel(
       name: "dottoday/reduce_transparency", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      call.method == "get" ? result(Self.on) : result(FlutterMethodNotImplemented)
+      switch call.method {
+      case "get": result(Self.on)
+      #if os(macOS)
+        case "contrast": result(Self.contrast)
+      #endif
+      default: result(FlutterMethodNotImplemented)
+      }
     }
     self.channel = channel
     #if os(iOS)
@@ -34,9 +42,16 @@ final class ReduceTransparencyBridge: NSObject {
       observer = NSWorkspace.shared.notificationCenter.addObserver(
         forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
         object: nil, queue: .main
-      ) { [weak self] _ in self?.channel?.invokeMethod("changed", arguments: Self.on) }
+      ) { [weak self] _ in
+        self?.channel?.invokeMethod("changed", arguments: Self.on)
+        self?.channel?.invokeMethod("contrast", arguments: Self.contrast)
+      }
     #endif
   }
+
+  #if os(macOS)
+    static var contrast: Bool { NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast }
+  #endif
 
   static var on: Bool {
     #if os(iOS)

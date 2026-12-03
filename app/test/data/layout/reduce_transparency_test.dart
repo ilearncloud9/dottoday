@@ -92,4 +92,57 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(seen, [true, false]);
   });
+
+  // QA box 186 (ED-536): Flutter reports Increase Contrast on iOS, not on
+  // macOS, so the Mac asks for it on the same channel.
+  test('Mac: Increase Contrast now, then its changes', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'contrast',
+    );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final seen = <bool>[];
+    final sub = container.listen(
+      macIncreaseContrastProvider,
+      (_, next) => next.whenData(seen.add),
+      fireImmediately: true,
+    );
+    addTearDown(sub.close);
+    for (var i = 0; i < 20 && seen.isEmpty; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(seen, [true]);
+    await messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(const MethodCall('contrast', false)),
+      (_) {},
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(seen, [true, false]);
+  });
+
+  test('iOS: Increase Contrast is left to Flutter, not asked', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      asked.add(call.method);
+      return true;
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final seen = <bool>[];
+    final sub = container.listen(
+      macIncreaseContrastProvider,
+      (_, next) => next.whenData(seen.add),
+      fireImmediately: true,
+    );
+    addTearDown(sub.close);
+    for (var i = 0; i < 20 && seen.isEmpty; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(seen, [false]);
+    expect(asked, isNot(contains('contrast')));
+  });
 }

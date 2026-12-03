@@ -17,6 +17,29 @@ class ReduceTransparencyScope extends InheritedWidget {
   bool updateShouldNotify(ReduceTransparencyScope old) => old.on != on;
 }
 
+/// Sets `MediaQuery.highContrast` where the OS has Increase Contrast on but
+/// Flutter doesn't say so (the Mac, QA box 186, ED-536), so everything that
+/// reads it (`DotTheme`'s stronger roles, [solidChrome]) behaves as on iOS.
+class IncreaseContrastScope extends StatelessWidget {
+  const IncreaseContrastScope({
+    required this.on,
+    required this.child,
+    super.key,
+  });
+
+  final bool on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!on) return child;
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(highContrast: true),
+      child: child,
+    );
+  }
+}
+
 /// Whether floating glass is painted solid (ED-248 C, E-G4-7-States D4):
 /// with Reduce Transparency or Increase Contrast on.
 bool solidChrome(BuildContext context) {

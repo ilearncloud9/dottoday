@@ -1450,3 +1450,4 @@ Each is recorded in full in `E_DESIGN_DECISIONS.md`; listed here so the register
 - **2026-12-02, ED-533:** M21.4 explainer fixes: iPhone/iPad ask per device before iOS's alarm question; the ring line names what keeps an alarm from ringing, with Allow (Mac and web: fix it on the phone); "How task alarms work" and a blocker card on the Task alarms page.
 - **2026-12-02, ED-534:** Allow for notifications asks the OS before opening settings, everywhere it is offered (an iPhone had no Notifications row to turn on).
 - **2026-12-02, ED-535:** iOS and macOS report notification permission themselves (a migrated iPhone keeps the app's "asked" note); devices report `alarms_allowed` apart from Wake Up (server 0018, schema 25), so the Mac and web know when the ringing phone's alarms are off.
+- **2026-12-03, ED-536:** the Mac reports Increase Contrast, which Flutter doesn't on macOS; the app root sets high contrast from it (QA box 186).

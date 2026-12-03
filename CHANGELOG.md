@@ -146,6 +146,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 - In landscape the week strip folds into the title row (redesign branch).
 
 ### Fixed
+- On the Mac, Increase Contrast now darkens Dottoday's grey text and outlines, as it already did on iPhone.
 - On an iPhone or Mac set up from another one, Dottoday no longer thinks it already asked about notifications: it reads the system's answer.
 - On a Mac or the web, task alarms say when alarms are off on the phone that rings them, with Wake Up off too.
 - Turning notifications on from Dottoday now shows the system's question first when it was never shown, instead of opening a settings page with nothing to switch on.
