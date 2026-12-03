@@ -886,7 +886,7 @@ Rules for every task in M18 to M22:
 
 ## Milestone 21 — Platform QA (Prompt H)
 
-- [ ] M21.1 Run every pending box in `E_IMPLEMENTATION_HANDOFF.md`, recording each run. Never mark a box passed without a run. This covers:
+- [x] M21.1 Run every pending box in `E_IMPLEMENTATION_HANDOFF.md`, recording each run. Never mark a box passed without a run. This covers:
   - glass, blur and vibrancy on devices;
   - Reduce Transparency and Increase Contrast;
   - VoiceOver, TalkBack and NVDA;
@@ -902,7 +902,7 @@ Rules for every task in M18 to M22:
   - [x] Mac settings run done 2026-12-03: 184 Reduce Transparency and 190 wallpapers, resizing, full screen pass; 186 Increase Contrast passes after ED-536 (the Mac now reports it; Flutter doesn't on macOS). Real Android tablet (Galaxy Tab S8+, Android 16): task alarms pass.
 - [x] M21.2 Sweep: every screen in light and dark, LTR and pseudo-locale, at the largest text size and with Reduce Motion. On the iPhone and Android simulators, Mac, web, and iPad and Android-tablet widths. Screenshots go next to the boards; findings are graded BLOCKER / FIX / NOTE, with one fix round.
   - [x] Done 2026-11-29 (ED-509): the sweep on iPhone, Android and iPad at 200 % with Reduce Motion, light and dark (2 blockers, 6 fixes, 4 notes, `M21_QA_LEDGER.md`); the one fix round built and checked on the same devices; 200 % and right-to-left goldens for the fixed screens and the coverage gaps. Mac and web have no system text size: their 200 % goldens stand in. Left: the Mac settings run (184, 186, 190), then M21.3.
-- [ ] M21.3 Real-device gates: the Wake Up alarm (M17 follow-up), H1 landscape, the foldable hinge, Stage Manager, and the iOS 16/17 fallbacks (ED-131).
+- [x] M21.3 Real-device gates: the Wake Up alarm (M17 follow-up), H1 landscape, the foldable hinge, Stage Manager, and the iOS 16/17 fallbacks (ED-131).
   - [x] Part 1 done 2026-11-29 (ED-510): Stage Manager on the iPadOS 26 simulator, two fixes (a narrow window's four phone tabs; content below the window buttons). Left: the owner's iPhone runs (Wake Up alarm, landscape, VoiceOver; the build is installed), iOS 16/17 on a device (no runtime for Xcode 27.2), a foldable device.
   - [x] Part 2 done 2026-11-30 (ED-511): on the owner's iPhone 17 Pro over the cable: AlarmKit, Live Activity, notification exactness and landscape PASS; the first-Today tip fixed. Left: Silent, the bundled sound looping and VoiceOver (owner's hands), iOS 16/17 on a device, a foldable.
   - [x] Glass pull-up sheets done 2026-11-30 (ED-513, owner request): `showPullUpSheet` and `SheetGlass` (shared/sheets), iOS's glass through `SheetGlass.swift`, Android's blur behind on 12+; `pull_up_sheet_test`, goldens regenerated, `integration_test/sheet_glass_test.dart` on the owner's iPhone.
@@ -918,7 +918,7 @@ Rules for every task in M18 to M22:
   - [x] Keyboard behaviour done 2026-12-01 (ED-523, owner request): `KeyboardDismiss` at the app root; the mic in its field's tap region; `keyboard_dismiss_test`. ED-524: the iPhone's bar fades under sheets.
   - [x] iPad and iOS 18 checks done 2026-12-01 (ED-525): today's changes pass on iPadOS 26.5 and iOS 18.6; the empty day's in-thread buttons clear Day ▾.
   - [x] iOS 16/17 fallbacks closed 2026-12-01 (owner): Xcode 27.2 runs no iOS 16 or 17 simulator; iOS 18.6 accepted as the oldest checked; a real iOS 16/17 device would still cover it (`M21_QA_LEDGER.md`).
-  - [x] Owner's hands done 2026-12-03: on the iPhone 17 Pro the Silent switch (task alarm and Wake Up), the alarm sound looping and VoiceOver pass. Left: a foldable device.
+  - [x] Owner's hands done 2026-12-03: on the iPhone 17 Pro the Silent switch (task alarm and Wake Up), the alarm sound looping and VoiceOver pass. Foldable closed 2026-12-03 (owner: no foldable device; not available, as iOS 16/17).
 
 - [x] M21.4 Task alarms (ED-526, owner request, approved design): any alert can ring as an alarm.
   - [x] Part 1 done 2026-12-01 (ED-527), model and rules: `Alert.alarm` (a field in the alerts JSON: no schema change, no migration); `Settings.taskAlarms` (the master switch); `FeatureId.taskAlarms` and its docs/14 §3 row (Simplified in Minimal, ED-528) before any view; `alarm_policy.dart` reads it (quiet hours never silence it); the ringing device is Wake Up's (ED-084). Unit tests.
