@@ -918,6 +918,7 @@ Rules for every task in M18 to M22:
   - [x] Keyboard behaviour done 2026-12-01 (ED-523, owner request): `KeyboardDismiss` at the app root; the mic in its field's tap region; `keyboard_dismiss_test`. ED-524: the iPhone's bar fades under sheets.
   - [x] iPad and iOS 18 checks done 2026-12-01 (ED-525): today's changes pass on iPadOS 26.5 and iOS 18.6; the empty day's in-thread buttons clear Day ▾.
   - [x] iOS 16/17 fallbacks closed 2026-12-01 (owner): Xcode 27.2 runs no iOS 16 or 17 simulator; iOS 18.6 accepted as the oldest checked; a real iOS 16/17 device would still cover it (`M21_QA_LEDGER.md`).
+  - [x] Owner's hands done 2026-12-03: on the iPhone 17 Pro the Silent switch (task alarm and Wake Up), the alarm sound looping and VoiceOver pass. Left: a foldable device.
 
 - [x] M21.4 Task alarms (ED-526, owner request, approved design): any alert can ring as an alarm.
   - [x] Part 1 done 2026-12-01 (ED-527), model and rules: `Alert.alarm` (a field in the alerts JSON: no schema change, no migration); `Settings.taskAlarms` (the master switch); `FeatureId.taskAlarms` and its docs/14 §3 row (Simplified in Minimal, ED-528) before any view; `alarm_policy.dart` reads it (quiet hours never silence it); the ringing device is Wake Up's (ED-084). Unit tests.
