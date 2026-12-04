@@ -932,7 +932,8 @@ Rules for every task in M18 to M22:
 
 ## Milestone 22 — Release (owner gates throughout)
 
-- [ ] M22.1 Hosted Supabase: push the redesign's migrations (must-ask; includes ED-221 if built, and 0018 `devices.alarms_allowed`, ED-535) and run `tool/hosted_rls_test.sh`.
+- [x] M22.1 Hosted Supabase: push the redesign's migrations (must-ask; includes ED-221 if built, and 0018 `devices.alarms_allowed`, ED-535) and run `tool/hosted_rls_test.sh`.
+  - [x] Done 2026-12-04 (owner: "Production directly", "Yes, push"): production `pmwgtwosihtcvfrzvobu` linked, dry run showed 0014–0018 only (no drop, retype or rename), pushed; remote list matches local through 0018. Hosted pgTAP 257/257 pass after `tool/hosted_rls_test.sh` re-enters `postgres` after each `reset role` (0015–0017 had failed on the CLI login role, not on the schema). Open for review, as 0015 notes: `purge_old_tombstones()` is a definer function still executable by API roles.
 - [ ] M22.2 Owner setup: web push delivery (Q11) and calendar change webhooks (Q13).
 - [ ] M22.3 Copy: native-speaker pass on the new de/fr/es strings, store descriptions (the 13+ note), and the release note for the new task-colour shades (ED-161, colour review Decision 1).
 - [ ] M22.4 Brand rollout (MASTER_PLAYBOOK step 15, owner gate): the app icon, launch marks and launch colours move to Concept E. Until then `tool/gen_app_icons.dart` keeps the shipped indigo mark and `#FAFAF8` / `#121214` launch surfaces (pinned in M18.1).

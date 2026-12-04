@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file (Keep a Chan
 - Task alarms say when they can't ring: under an alert set to Alarm, and at the top of Settings › Reminders › Task alarms, with Allow. A second iPhone or iPad asks before iOS's alarm question, and "How task alarms work" can be read again from the Task alarms page.
 
 ### Changed
+- The hosted server now has the redesign's data changes (devices, your colours, account safety and whether alarms are allowed on each device).
 - The keyboard now closes when you tap anywhere outside the text field or scroll the page, on every screen.
 - On iPhone, the tab bar no longer shows over sheets such as Create task.
 - On phones, Settings opened from its tab no longer shows a back arrow.
